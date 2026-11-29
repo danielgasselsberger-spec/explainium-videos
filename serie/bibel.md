@@ -32,7 +32,10 @@ Bild-Prompt (Variante B):
 - Bunte Stadt bei Tag mit riesiger **Ranglisten-Tafel** (#1 MAX_OFFICIAL 3,1 MIO … #10.000 ???)
 - Die **Mauer**: graue Steinmauer mit Stacheldraht, rotes Tor, Schild „⚠ FREITAG 18:00 – AUSSORTIERUNG“
 
+## Format
+Keine Abstimmung mit Optionen am Ende. Jede Folge endet mit einem Cliffhanger und „Teil N kommt …“.
+
 ## Folgen
 | Nr. | Titel | Ende / Optionen | Gewählt |
 |---|---|---|---|
-| 1 | 0 Follower | 1: Virales Video faken · 2: Account vom Star (@MAX_OFFICIAL) klauen · 3: Nachts über die Mauer klettern, Jonas zurückholen | offen |
+| 1 | 0 Follower | Cliffhanger: Nachricht von Jonas „ich lebe. komm NICHT zur mauer.“ → „Teil 2 kommt, wenn ich Freitag noch da bin.“ | – |

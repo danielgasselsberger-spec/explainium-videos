@@ -1,4 +1,4 @@
-# Folge 1: „0 Follower“  (≈ 41 s, Stimme: Andrew Multilingual)
+# Folge 1: „0 Follower“  (≈ 28 s, Stimme: Andrew Multilingual)
 
 ## Skript
 1. In meiner Stadt fliegt jeden Freitag raus, wer die wenigsten Follower hat.
@@ -8,11 +8,8 @@
 5. Ich. Mit null Followern.
 6. Freitag ist in drei Tagen.
 7. Jeder Follow hier zählt bei uns. Du kannst mich retten.
-8. Ich habe drei Pläne. Aber nur einer überlebt den Freitag.
-9. Plan eins: Ich fake ein virales Video.
-10. Plan zwei: Ich klaue den Account vom beliebtesten Typen der Stadt.
-11. Plan drei: Ich klettere heute Nacht über die Mauer und hole meinen Freund zurück.
-12. Schreib die Nummer. Wählst du falsch, bin ich Freitag weg.
+8. Und dann, heute Nacht, kommt eine Nachricht. Von Jonas.
+9. Teil zwei kommt, wenn ich Freitag noch da bin.
 
 ## Szenenliste
 | # | Bild | Figur | Kamera / Effekt |
@@ -24,19 +21,12 @@
 | 5 | Rote Strahlen | Held geschockt | Riesige „👥 0“ knallt bei „null“ rein, Screenshake |
 | 6 | Countdown 71:59:59 läuft, Kalender MO–FR, 💀 über FR | – | ⏳ blinkt |
 | 7 | Handy mit Profil @der_letzte, „+ FOLGEN“-Button | – | Finger tippt → „✓ FOLGE ICH“, +1, Herzen |
-| 8 | Pinnwand mit PLAN 1/2/3, rote Fäden | Held entschlossen, Faust | „NUR 1 ÜBERLEBT“ |
-| 9 | Handy LIVE, Aufrufe zählen hoch bis 2,4 Mio | Held jubelt im Video | fliegende 🔥❤️😂 |
-| 10 | Matrix-Code, lila | @MAX_OFFICIAL mit 3,1 MIO, 🔒 → 🔓 | Zoom rein |
-| 11 | Nacht, Mauer, Leiter, Drohnen-Scheinwerfer | Held in dunklem Hoodie klettert | Kamera folgt nach oben |
-| 12 | 3 Plan-Karten | Held mit „👥 0“, zittert | „FALSCH = ICH BIN WEG 💀“, „1, 2 ODER 3? 👇“ |
+| 8 | Nachts im Zimmer, Fenster mit Mauer + roten Augen | Held mit Handy, wird geschockt | Benachrichtigung „UNBEKANNT“ → „JONAS: ich lebe. komm NICHT zur mauer.“, Vibrieren, Wackler |
+| 9 | Nacht vor der Mauer, Drohnen, Countdown | Held entschlossen, „👥 0“ | Endkarte „TEIL 2 – WENN ICH FREITAG NOCH DA BIN“ |
 
 ## Caption (TikTok / Instagram)
 In meiner Stadt fliegt jeden Freitag raus, wer die wenigsten Follower hat. Ich hab 0. 💀
-Nur EIN Plan rettet mich:
-1️⃣ Virales Video faken
-2️⃣ Den Account vom beliebtesten Typen klauen
-3️⃣ Nachts über die Mauer & Jonas zurückholen
-Schreib die Nummer 👇 Die meisten Stimmen entscheiden Folge 2.
-(Und jeder Follow zählt in meiner Stadt. Wirklich.)
+Und heute Nacht schreibt mir mein bester Freund. Von hinter der Mauer.
+Teil 2 kommt – wenn ich Freitag noch da bin. (Jeder Follow zählt. Wirklich.)
 
-#0follower #duentscheidest #interaktiv #storytime #animation #cartoon #serie #fyp
+#0follower #storytime #animation #cartoon #serie #teil1 #fyp

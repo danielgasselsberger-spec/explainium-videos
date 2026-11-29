@@ -10,7 +10,7 @@ import edge_tts
 OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True)
 VOICE, RATE = "en-US-AndrewMultilingualNeural", "+6%"
 SR = 24000
-GAP, SCENE_GAP, END_HOLD = 0.18, 0.32, 2.8
+GAP, SCENE_GAP, END_HOLD = 0.18, 0.32, 2.2
 
 SEGS = [  # (Szene, gesprochen, Untertitel)
  (1, "In meiner Stadt fliegt jeden Freitag raus, wer die wenigsten Follower hat.", None),
@@ -23,13 +23,9 @@ SEGS = [  # (Szene, gesprochen, Untertitel)
  (6, "Freitag ist in drei Tagen.", "Freitag ist in 3 Tagen."),
  (7, "Jeder Follow hier zählt bei uns.", None),
  (7, "Du kannst mich retten.", None),
- (8, "Ich habe drei Pläne.", "Ich habe 3 Pläne."),
- (8, "Aber nur einer überlebt den Freitag.", None),
- (9, "Plan eins: Ich fake ein virales Video.", "Plan 1: Ich fake ein virales Video."),
- (10, "Plan zwei: Ich klaue den Account vom beliebtesten Typen der Stadt.", "Plan 2: Ich klaue den Account vom beliebtesten Typen der Stadt."),
- (11, "Plan drei: Ich klettere heute Nacht über die Mauer und hole meinen Freund zurück.", "Plan 3: Ich klettere heute Nacht über die Mauer und hole meinen Freund zurück."),
- (12, "Schreib die Nummer.", None),
- (12, "Wählst du falsch, bin ich Freitag weg.", None),
+ (8, "Und dann, heute Nacht, kommt eine Nachricht.", None),
+ (8, "Von Jonas.", None),
+ (9, "Teil zwei kommt, wenn ich Freitag noch da bin.", "Teil 2 kommt, wenn ich Freitag noch da bin."),
 ]
 
 def synth(text, path):
