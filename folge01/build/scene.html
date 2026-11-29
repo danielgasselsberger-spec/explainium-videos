@@ -14,490 +14,420 @@ const W = 1080, H = 1920, OL = '#1a1a2e';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-const easeOutBack = t => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
+const easeOutBack = t => { t = clamp(t); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
 const rnd = (seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647)(42);
 const STARS = Array.from({length: 70}, () => [rnd() * W, rnd() * 1000, 1 + rnd() * 2.5, rnd() * 6]);
+const _mctx = document.createElement('canvas').getContext('2d');
+function measure(txt, fs) { _mctx.font = `900 ${fs}px "Inter Display"`; return _mctx.measureText(txt).width; }
 function mixHex(a, b, t) {
   const pa = [1,3,5].map(i => parseInt(a.substr(i,2),16)), pb = [1,3,5].map(i => parseInt(b.substr(i,2),16));
   return '#' + pa.map((v,i) => Math.round(lerp(v,pb[i],t)).toString(16).padStart(2,'0')).join('');
 }
+const fitText = (txt, maxW, fs) => Math.min(fs, fs * maxW / measure(txt, fs));
 
-const DEFS = `
-<defs>
+const DEFS = `<defs>
   <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-  <filter id="bigglow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="22"/></filter>
-  <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
-  <radialGradient id="vign" cx="50%" cy="50%" r="75%"><stop offset="55%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity=".65"/></radialGradient>
-  <radialGradient id="lampglow"><stop offset="0%" stop-color="#fff6b0" stop-opacity=".95"/><stop offset="100%" stop-color="#ffd23f" stop-opacity="0"/></radialGradient>
-  <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#fff6b0" stop-opacity=".85"/><stop offset="100%" stop-color="#fff6b0" stop-opacity="0"/></linearGradient>
-  <linearGradient id="beamV" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff6b0" stop-opacity=".55"/><stop offset="100%" stop-color="#fff6b0" stop-opacity="0"/></linearGradient>
-  <radialGradient id="spot" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="#fff3c4" stop-opacity=".55"/><stop offset="100%" stop-color="#fff3c4" stop-opacity="0"/></radialGradient>
-  <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1b2a55"/><stop offset="100%" stop-color="#0a1230"/></linearGradient>
+  <radialGradient id="vign" cx="50%" cy="50%" r="75%"><stop offset="55%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity=".6"/></radialGradient>
+  <radialGradient id="redvign" cx="50%" cy="50%" r="75%"><stop offset="45%" stop-color="#ff0030" stop-opacity="0"/><stop offset="100%" stop-color="#ff0030" stop-opacity=".55"/></radialGradient>
+  <radialGradient id="softglow"><stop offset="0%" stop-color="#fff6b0" stop-opacity=".9"/><stop offset="100%" stop-color="#ffd23f" stop-opacity="0"/></radialGradient>
+  <radialGradient id="pinkglow"><stop offset="0%" stop-color="#ff5c8a" stop-opacity=".8"/><stop offset="100%" stop-color="#ff5c8a" stop-opacity="0"/></radialGradient>
+  <radialGradient id="spot" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="#fff3c4" stop-opacity=".5"/><stop offset="100%" stop-color="#fff3c4" stop-opacity="0"/></radialGradient>
 </defs>`;
 
-// ===================== Figur: der Junge =====================
-// Ursprung = zwischen den Füßen. Höhe ≈ 520 bei s=1.
-function boy({x, y, s = 1, expr = 'neutral', lamp = true, shake = 0, t = 0, pose = 'down', look = 0}) {
+// ===================== Figuren =====================
+// Ursprung = zwischen den Füßen. Höhe ≈ 510 bei s=1.
+const HERO = {hair: '#5a3a22', top: '#ff4d4d', topShade: '#d63a3a', pants: '#3a5fae', shoes: '#ffffff', sole: '#c9c9d6'};
+const FRIEND = {hair: '#1c1c28', top: '#3fbf6a', topShade: '#2f9a54', pants: '#4a4a6a', shoes: '#ffd23f', sole: '#c9a52c', glasses: true};
+const STAR = {hair: '#ffd86b', top: '#8a4dff', topShade: '#6b35d6', pants: '#222233', shoes: '#ffffff', sole: '#c9c9d6', sunglasses: true, chain: true};
+function person(o) {
+  const {x, y, s = 1, expr = 'neutral', shake = 0, t = 0, pose = 'down', look = 0, look_y = 0} = o;
+  const c = Object.assign({}, HERO, o.look_ || {}, o.c || {});
   const sx = shake ? Math.sin(t * 70) * shake : 0;
-  const bob = Math.sin(t * 3) * 3;
-  // Arme
-  let arms;
-  const arm = (d) => `<path d="${d}" fill="none" stroke="${OL}" stroke-width="40" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#ffd23f" stroke-width="28" stroke-linecap="round"/>`;
+  const bob = Math.sin(t * 3 + (o.ph || 0)) * 3;
+  const arm = (d) => `<path d="${d}" fill="none" stroke="${OL}" stroke-width="40" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c.top}" stroke-width="28" stroke-linecap="round"/>`;
   const hand = (hx, hy) => `<circle cx="${hx}" cy="${hy}" r="22" fill="#ffd9b8" stroke="${OL}" stroke-width="6"/>`;
-  if (pose === 'scared') {
-    arms = arm('M-78,-195 Q-130,-170 -105,-255') + arm('M78,-195 Q130,-170 105,-255') + hand(-105,-262) + hand(105,-262);
-  } else if (pose === 'point') {
-    arms = arm('M-78,-195 Q-110,-140 -100,-95') + hand(-100,-90) + arm('M78,-195 Q150,-210 200,-250') + hand(205,-255);
-  } else if (pose === 'cheer') {
-    arms = arm('M-78,-195 Q-140,-230 -150,-300') + arm('M78,-195 Q140,-230 150,-300') + hand(-152,-306) + hand(152,-306);
-  } else {
-    arms = arm('M-78,-195 Q-110,-140 -100,-95') + arm('M78,-195 Q110,-140 100,-95') + hand(-100,-90) + hand(100,-90);
-  }
-  // Gesicht
+  let arms;
+  if (pose === 'scared') arms = arm('M-78,-195 Q-130,-170 -105,-255') + arm('M78,-195 Q130,-170 105,-255') + hand(-105,-262) + hand(105,-262);
+  else if (pose === 'point') arms = arm('M-78,-195 Q-110,-140 -100,-95') + hand(-100,-90) + arm('M78,-195 Q150,-210 200,-250') + hand(205,-255);
+  else if (pose === 'cheer') arms = arm('M-78,-195 Q-140,-230 -150,-300') + arm('M78,-195 Q140,-230 150,-300') + hand(-152,-306) + hand(152,-306);
+  else if (pose === 'phone') arms = arm('M-78,-195 Q-60,-120 -20,-140') + arm('M78,-195 Q60,-120 20,-140') + `<rect x="-36" y="-205" width="72" height="110" rx="12" fill="#222" stroke="${OL}" stroke-width="6"/><rect x="-28" y="-196" width="56" height="88" rx="6" fill="#7fd6ff"/>` + hand(-26,-140) + hand(26,-140);
+  else if (pose === 'fist') arms = arm('M-78,-195 Q-110,-140 -100,-95') + hand(-100,-90) + arm('M78,-195 Q140,-170 130,-245') + `<circle cx="130" cy="-255" r="27" fill="#ffd9b8" stroke="${OL}" stroke-width="6"/>`;
+  else arms = arm('M-78,-195 Q-110,-140 -100,-95') + arm('M78,-195 Q110,-140 100,-95') + hand(-100,-90) + hand(100,-90);
   const ey = -330, ex = 55;
   let eyes, brows, mouth, extra = '';
   const eyeN = (cx) => `<ellipse cx="${cx}" cy="${ey}" rx="26" ry="34" fill="${OL}"/><circle cx="${cx+8}" cy="${ey-12}" r="10" fill="#fff"/><circle cx="${cx-8}" cy="${ey+12}" r="5" fill="#fff"/>`;
-  const eyeW = (cx) => `<ellipse cx="${cx}" cy="${ey}" rx="30" ry="38" fill="#fff" stroke="${OL}" stroke-width="6"/><circle cx="${cx+look*8}" cy="${ey+2}" r="11" fill="${OL}"/>`;
+  const eyeW = (cx) => `<ellipse cx="${cx}" cy="${ey}" rx="30" ry="38" fill="#fff" stroke="${OL}" stroke-width="6"/><circle cx="${cx+look*8}" cy="${ey+2+look_y*8}" r="11" fill="${OL}"/>`;
+  const br = (d, w = 9) => `<path d="${d}" fill="none" stroke="${OL}" stroke-width="${w}" stroke-linecap="round"/>`;
   switch (expr) {
-    case 'sad':
-      eyes = eyeN(-ex) + eyeN(ex);
-      brows = `<path d="M-85,-390 L-30,-405" stroke="${OL}" stroke-width="9" stroke-linecap="round"/><path d="M85,-390 L30,-405" stroke="${OL}" stroke-width="9" stroke-linecap="round"/>`;
-      mouth = `<path d="M-22,-262 Q0,-280 22,-262" fill="none" stroke="${OL}" stroke-width="8" stroke-linecap="round"/>`;
-      break;
-    case 'scared':
-      eyes = eyeW(-ex) + eyeW(ex);
-      brows = `<path d="M-90,-400 Q-55,-425 -25,-408" fill="none" stroke="${OL}" stroke-width="9" stroke-linecap="round"/><path d="M90,-400 Q55,-425 25,-408" fill="none" stroke="${OL}" stroke-width="9" stroke-linecap="round"/>`;
+    case 'sad': eyes = eyeN(-ex) + eyeN(ex); brows = br('M-85,-390 L-30,-405') + br('M85,-390 L30,-405'); mouth = br('M-22,-262 Q0,-280 22,-262', 8);
+      extra = `<path d="M-70,-300 q-6,30 4,40" fill="none" stroke="#7fd6ff" stroke-width="10" stroke-linecap="round"/>`; break;
+    case 'scared': eyes = eyeW(-ex) + eyeW(ex); brows = br('M-90,-400 Q-55,-425 -25,-408') + br('M90,-400 Q55,-425 25,-408');
       mouth = `<ellipse cx="0" cy="-262" rx="20" ry="26" fill="#7a2230" stroke="${OL}" stroke-width="7"/>`;
-      extra = `<path d="M125,-410 q14,26 0,40 q-14,-14 0,-40z" fill="#9fe3ff" stroke="${OL}" stroke-width="5"/>`;
-      break;
-    case 'determined':
-      eyes = eyeN(-ex) + eyeN(ex);
-      brows = `<path d="M-88,-405 L-28,-385" stroke="${OL}" stroke-width="11" stroke-linecap="round"/><path d="M88,-405 L28,-385" stroke="${OL}" stroke-width="11" stroke-linecap="round"/>`;
-      mouth = `<path d="M-24,-265 Q4,-258 26,-272" fill="none" stroke="${OL}" stroke-width="8" stroke-linecap="round"/>`;
-      break;
-    case 'happy':
-      eyes = `<path d="M-80,-325 Q-55,-360 -30,-325" fill="none" stroke="${OL}" stroke-width="10" stroke-linecap="round"/><path d="M80,-325 Q55,-360 30,-325" fill="none" stroke="${OL}" stroke-width="10" stroke-linecap="round"/>`;
-      brows = `<path d="M-82,-395 Q-55,-410 -30,-398" fill="none" stroke="${OL}" stroke-width="8" stroke-linecap="round"/><path d="M82,-395 Q55,-410 30,-398" fill="none" stroke="${OL}" stroke-width="8" stroke-linecap="round"/>`;
-      mouth = `<path d="M-32,-275 Q0,-232 32,-275 Z" fill="#7a2230" stroke="${OL}" stroke-width="7" stroke-linejoin="round"/>`;
-      break;
-    case 'hopeful':
-      eyes = eyeN(-ex) + eyeN(ex);
-      brows = `<path d="M-85,-398 Q-55,-412 -28,-402" fill="none" stroke="${OL}" stroke-width="8" stroke-linecap="round"/><path d="M85,-398 Q55,-412 28,-402" fill="none" stroke="${OL}" stroke-width="8" stroke-linecap="round"/>`;
-      mouth = `<path d="M-26,-272 Q0,-245 26,-272" fill="none" stroke="${OL}" stroke-width="8" stroke-linecap="round"/>`;
-      break;
-    default:
-      eyes = eyeN(-ex) + eyeN(ex);
-      brows = `<path d="M-82,-398 L-30,-400" stroke="${OL}" stroke-width="8" stroke-linecap="round"/><path d="M82,-398 L30,-400" stroke="${OL}" stroke-width="8" stroke-linecap="round"/>`;
-      mouth = `<path d="M-18,-266 Q0,-256 18,-266" fill="none" stroke="${OL}" stroke-width="8" stroke-linecap="round"/>`;
+      extra = `<path d="M125,-410 q14,26 0,40 q-14,-14 0,-40z" fill="#9fe3ff" stroke="${OL}" stroke-width="5"/>`; break;
+    case 'shock': eyes = eyeW(-ex) + eyeW(ex); brows = br('M-90,-410 Q-55,-435 -25,-418') + br('M90,-410 Q55,-435 25,-418');
+      mouth = `<path d="M-30,-280 Q0,-300 30,-280 L22,-238 Q0,-228 -22,-238 Z" fill="#7a2230" stroke="${OL}" stroke-width="7" stroke-linejoin="round"/>`;
+      extra = `<path d="M125,-410 q14,26 0,40 q-14,-14 0,-40z" fill="#9fe3ff" stroke="${OL}" stroke-width="5"/><path d="M-130,-420 q-14,26 0,40 q14,-14 0,-40z" fill="#9fe3ff" stroke="${OL}" stroke-width="5"/>`; break;
+    case 'determined': eyes = eyeN(-ex) + eyeN(ex); brows = br('M-88,-405 L-28,-385', 11) + br('M88,-405 L28,-385', 11); mouth = br('M-24,-265 Q4,-258 26,-272', 8); break;
+    case 'smug': eyes = eyeN(-ex) + eyeN(ex); brows = br('M-85,-398 L-30,-395', 8) + br('M85,-408 L30,-398', 8); mouth = br('M-26,-272 Q10,-250 30,-282', 8); break;
+    case 'happy': eyes = br('M-80,-325 Q-55,-360 -30,-325', 10) + br('M80,-325 Q55,-360 30,-325', 10); brows = br('M-82,-395 Q-55,-410 -30,-398', 8) + br('M82,-395 Q55,-410 30,-398', 8);
+      mouth = `<path d="M-32,-275 Q0,-232 32,-275 Z" fill="#7a2230" stroke="${OL}" stroke-width="7" stroke-linejoin="round"/>`; break;
+    default: eyes = eyeN(-ex) + eyeN(ex); brows = br('M-82,-398 L-30,-400', 8) + br('M82,-398 L30,-400', 8); mouth = br('M-18,-266 Q0,-256 18,-266', 8);
   }
-  const lampLight = lamp ? `
-    <circle cx="0" cy="-455" r="70" fill="url(#lampglow)"/>
-    <circle cx="0" cy="-455" r="15" fill="#fff27a" filter="url(#glow)"/>` : `<circle cx="0" cy="-455" r="15" fill="#8a8a7a"/>`;
+  if (c.sunglasses) { eyes = `<rect x="-100" y="-362" width="88" height="56" rx="18" fill="#111" stroke="${OL}" stroke-width="6"/><rect x="12" y="-362" width="88" height="56" rx="18" fill="#111" stroke="${OL}" stroke-width="6"/><path d="M-12,-345 h24" stroke="${OL}" stroke-width="7"/><path d="M-85,-350 l20,-8" stroke="#fff" stroke-width="6" opacity=".6"/><path d="M27,-350 l20,-8" stroke="#fff" stroke-width="6" opacity=".6"/>`; }
+  const glasses = c.glasses ? `<circle cx="-55" cy="-330" r="44" fill="none" stroke="${OL}" stroke-width="7"/><circle cx="55" cy="-330" r="44" fill="none" stroke="${OL}" stroke-width="7"/><path d="M-11,-332 h22" stroke="${OL}" stroke-width="7"/>` : '';
+  const chain = c.chain ? `<path d="M-50,-215 Q0,-140 50,-215" fill="none" stroke="#ffd23f" stroke-width="9"/><circle cx="0" cy="-160" r="14" fill="#ffd23f" stroke="${OL}" stroke-width="5"/>` : '';
   return `<g transform="translate(${x + sx},${y}) scale(${s})">
-    <ellipse cx="0" cy="4" rx="120" ry="18" fill="#000" opacity=".35"/>
-    <g transform="translate(0,${bob * 0.3})">
-    <!-- Stiefel -->
-    <path d="M-72,-80 h56 v68 h10 q4,14 -6,14 h-68 q-8,0 -8,-10 z" fill="#3fae4a" stroke="${OL}" stroke-width="7" stroke-linejoin="round"/>
-    <path d="M16,-80 h56 v70 q0,10 -8,10 h-68 q-10,0 -6,-14 h10 z" fill="#3fae4a" stroke="${OL}" stroke-width="7" stroke-linejoin="round"/>
-    <rect x="-82" y="-16" width="76" height="14" rx="6" fill="#2a7a33"/><rect x="6" y="-16" width="76" height="14" rx="6" fill="#2a7a33"/>
-    <!-- Jacke -->
-    <path d="M-80,-215 Q0,-232 80,-215 L108,-72 Q0,-52 -108,-72 Z" fill="#ffd23f" stroke="${OL}" stroke-width="8" stroke-linejoin="round"/>
-    <path d="M40,-220 Q75,-216 80,-215 L108,-72 Q80,-66 55,-63 Z" fill="#e8b923"/>
-    <path d="M0,-222 L0,-62" stroke="${OL}" stroke-width="5"/>
-    <circle cx="-14" cy="-180" r="7" fill="${OL}"/><circle cx="-14" cy="-140" r="7" fill="${OL}"/><circle cx="-14" cy="-100" r="7" fill="${OL}"/>
-    <path d="M-80,-120 h40" stroke="${OL}" stroke-width="5" stroke-linecap="round"/><path d="M40,-120 h40" stroke="${OL}" stroke-width="5" stroke-linecap="round"/>
-    ${arms}
-    <!-- Kapuze im Nacken -->
-    <ellipse cx="0" cy="-222" rx="105" ry="36" fill="#ffd23f" stroke="${OL}" stroke-width="8"/>
+    <ellipse cx="0" cy="4" rx="120" ry="18" fill="#000" opacity=".3"/>
+    <g transform="translate(0,${bob * .3})">
+    <rect x="-62" y="-90" width="52" height="70" fill="${c.pants}" stroke="${OL}" stroke-width="7"/><rect x="10" y="-90" width="52" height="70" fill="${c.pants}" stroke="${OL}" stroke-width="7"/>
+    <path d="M-80,-30 h70 v22 q0,10 -10,10 h-60 q-12,0 -12,-12 q0,-20 12,-20z" fill="${c.shoes}" stroke="${OL}" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M10,-30 h70 q12,0 12,20 q0,12 -12,12 h-60 q-10,0 -10,-10z" fill="${c.shoes}" stroke="${OL}" stroke-width="7" stroke-linejoin="round"/>
+    <rect x="-88" y="-14" width="82" height="10" rx="5" fill="${c.sole}"/><rect x="6" y="-14" width="82" height="10" rx="5" fill="${c.sole}"/>
+    <path d="M-80,-215 Q0,-232 80,-215 L100,-80 Q0,-62 -100,-80 Z" fill="${c.top}" stroke="${OL}" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M40,-220 Q75,-216 80,-215 L100,-80 Q80,-74 55,-71 Z" fill="${c.topShade}"/>
+    <path d="M-50,-140 h100 l10,50 h-120 z" fill="${c.topShade}" stroke="${OL}" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M-18,-215 v45 M18,-215 v45" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+    ${chain}${arms}
+    <ellipse cx="0" cy="-222" rx="100" ry="34" fill="${c.top}" stroke="${OL}" stroke-width="8"/>
     </g>
     <g transform="translate(0,${bob})">
-    <!-- Kopf -->
     <circle cx="0" cy="-345" r="150" fill="#ffd9b8" stroke="${OL}" stroke-width="8"/>
-    <!-- Haare -->
-    <path d="M-150,-350 Q-160,-500 0,-505 Q160,-500 150,-350 Q140,-400 110,-420 Q90,-385 60,-400 Q40,-370 10,-395 Q-20,-368 -45,-398 Q-80,-375 -100,-412 Q-135,-395 -150,-350 Z" fill="#5a3a22" stroke="${OL}" stroke-width="8" stroke-linejoin="round"/>
-    <path d="M-30,-498 q10,-30 30,-35 q-5,20 8,30" fill="#5a3a22" stroke="${OL}" stroke-width="7" stroke-linejoin="round"/>
-    <!-- Stirnlampe -->
-    <path d="M-148,-440 Q0,-480 148,-440" fill="none" stroke="#222" stroke-width="22"/>
-    ${lampLight}
-    <rect x="-34" y="-482" width="68" height="52" rx="14" fill="#9aa3ad" stroke="${OL}" stroke-width="7"/>
-    <circle cx="0" cy="-456" r="17" fill="${lamp ? '#fff27a' : '#6d6d64'}" stroke="${OL}" stroke-width="5"/>
-    <!-- Gesicht -->
+    <path d="M-150,-350 Q-160,-500 0,-505 Q160,-500 150,-350 Q140,-400 110,-420 Q90,-385 60,-400 Q40,-370 10,-395 Q-20,-368 -45,-398 Q-80,-375 -100,-412 Q-135,-395 -150,-350 Z" fill="${c.hair}" stroke="${OL}" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M-30,-498 q10,-30 30,-35 q-5,20 8,30" fill="${c.hair}" stroke="${OL}" stroke-width="7" stroke-linejoin="round"/>
     <ellipse cx="-95" cy="-285" rx="24" ry="14" fill="#ff8a8a" opacity=".55"/><ellipse cx="95" cy="-285" rx="24" ry="14" fill="#ff8a8a" opacity=".55"/>
-    ${eyes}${brows}${mouth}${extra}
+    ${eyes}${glasses}${brows}${mouth}${extra}
     </g>
   </g>`;
 }
-
-// ===================== Schatten =====================
-function shadowEyes(x, y, s, open, t, ph = 0) {
-  // open: 0..1 (Aufgehen), plus Blinzeln
-  const blink = (Math.sin(t * 1.3 + ph * 3) > 0.985) ? 0.1 : 1;
-  const sy = open * blink;
-  if (sy <= 0.01) return '';
-  return `<g transform="translate(${x},${y}) scale(${s})" opacity="${clamp(open*1.2)}">
-    <g filter="url(#glow)">
-    <ellipse cx="-22" cy="0" rx="14" ry="${17 * sy}" fill="#fff27a" transform="rotate(12 -22 0)"/>
-    <ellipse cx="22" cy="0" rx="14" ry="${17 * sy}" fill="#fff27a" transform="rotate(-12 22 0)"/>
-    </g>
-    <ellipse cx="-20" cy="2" rx="4" ry="${7*sy}" fill="#1a1400"/><ellipse cx="20" cy="2" rx="4" ry="${7*sy}" fill="#1a1400"/>
-  </g>`;
-}
-function shadowBlob(x, y, s, t, op = .92, eyes = 1, ph = 0) {
-  const w = (k) => Math.sin(t * 4 + k + ph) * 10;
-  return `<g transform="translate(${x},${y}) scale(${s})" opacity="${op}">
-    <path d="M-90,40 Q-110,-120 0,-150 Q110,-120 90,40 Q70,${70 + w(1)} 45,${45 + w(2)} Q22,${80 + w(3)} 0,${48 + w(4)} Q-22,${80 + w(5)} -45,${45 + w(6)} Q-70,${70 + w(7)} -90,40 Z" fill="#0b0b18" stroke="#2c2350" stroke-width="5"/>
-    <path d="M-60,-60 Q-90,-110 -110,-100" stroke="#0b0b18" stroke-width="18" stroke-linecap="round" fill="none"/>
-    <path d="M60,-60 Q95,-105 115,-90" stroke="#0b0b18" stroke-width="18" stroke-linecap="round" fill="none"/>
-    ${shadowEyes(0, -60, 1.3, eyes, t, ph)}
-  </g>`;
+// Follower-Zahl über dem Kopf
+function tag(x, y, txt, col = '#ffffff', fg = OL, sc = 1) {
+  const w = measure(txt, 46) + 70;
+  return `<g transform="translate(${x},${y}) scale(${sc})"><rect x="${-w/2}" y="-38" width="${w}" height="76" rx="38" fill="${col}" stroke="${OL}" stroke-width="6"/>
+    <text x="14" y="16" text-anchor="middle" font-size="46" fill="${fg}">${txt}</text><text x="${-w/2 + 34}" y="15" text-anchor="middle" font-size="34" class="emoji">👥</text></g>`;
 }
 
-// ===================== Hintergründe =====================
-function sky(top, bottom, starsOp = 1, t = 0) {
-  let s = `<defs><linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient></defs>
-  <rect width="${W}" height="${H}" fill="url(#skyg)"/>`;
+// ===================== Kulissen =====================
+function sky(top, bottom, starsOp = 0, t = 0, id = 'skyg') {
+  let s = `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#${id})"/>`;
   if (starsOp > 0) s += STARS.map(([x, y, r, p]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity="${starsOp * (.5 + .5 * Math.sin(t * 2 + p))}"/>`).join('');
   return s;
 }
-function moon(x, y, r) {
-  return `<circle cx="${x}" cy="${y}" r="${r * 1.8}" fill="#cfd8ff" opacity=".12"/><circle cx="${x}" cy="${y}" r="${r}" fill="#e9edff" stroke="${OL}" stroke-width="6"/>
-  <circle cx="${x - r * .3}" cy="${y - r * .2}" r="${r * .18}" fill="#c9d0ee"/><circle cx="${x + r * .3}" cy="${y + r * .25}" r="${r * .12}" fill="#c9d0ee"/>`;
-}
-function building(x, yBase, w, h, col, roof = 'flat', winLit = []) {
+function building(x, yBase, w, h, col) {
   let s = `<rect x="${x}" y="${yBase - h}" width="${w}" height="${h}" fill="${col}" stroke="${OL}" stroke-width="6"/>`;
-  if (roof === 'tri') s += `<path d="M${x - 10},${yBase - h} L${x + w / 2},${yBase - h - w * .45} L${x + w + 10},${yBase - h} Z" fill="${mixHex(col, '#000000', .25)}" stroke="${OL}" stroke-width="6" stroke-linejoin="round"/>`;
   const cols = Math.max(1, Math.floor((w - 30) / 60)), rows = Math.max(1, Math.floor((h - 60) / 90));
-  let k = 0;
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
     const wx = x + 25 + c * ((w - 50) / cols) + ((w - 50) / cols - 36) / 2, wy = yBase - h + 40 + r * 90;
-    const lit = winLit.includes(k++);
-    s += `<rect x="${wx}" y="${wy}" width="36" height="50" rx="4" fill="${lit ? '#fff27a' : '#141432'}" stroke="${OL}" stroke-width="4"/>`;
-    if (!lit) s += `<path d="M${wx + 18},${wy} v50 M${wx},${wy + 25} h36" stroke="${OL}" stroke-width="3"/>`;
+    s += `<rect x="${wx}" y="${wy}" width="36" height="50" rx="4" fill="#bfe6ff" stroke="${OL}" stroke-width="4"/>`;
   }
   return s;
 }
-function street(t) {
-  // Straße mit Häusern beidseitig + Fluchtpunkt
-  let s = '';
-  s += building(-40, 1300, 260, 700, '#2b2f63', 'tri');
-  s += building(200, 1240, 200, 560, '#3a2f6b', 'flat');
-  s += building(700, 1240, 200, 600, '#33306a', 'tri');
-  s += building(880, 1300, 260, 760, '#272b5c', 'flat');
-  s += building(380, 1150, 140, 380, '#24264f', 'tri');
-  s += building(560, 1150, 150, 420, '#2a2858', 'flat');
-  // Boden
-  s += `<path d="M0,1300 L380,1150 L700,1150 L1080,1300 L1080,1920 L0,1920 Z" fill="#1d1d3a"/>`;
-  s += `<path d="M420,1150 L660,1150 L900,1920 L180,1920 Z" fill="#26264a"/>`;
-  for (let i = 0; i < 6; i++) { const y = 1180 + i * i * 22 + i * 40, w = 8 + i * 6; s += `<rect x="${540 - w / 2}" y="${y}" width="${w}" height="${14 + i * 8}" fill="#4a4a7a" opacity=".7"/>`; }
-  // kaputte Laterne
-  s += `<path d="M150,1520 L150,1000 Q150,960 190,960 L250,960" fill="none" stroke="${OL}" stroke-width="22"/><path d="M150,1520 L150,1000 Q150,960 190,960 L250,960" fill="none" stroke="#3d3d5c" stroke-width="12"/>
-        <path d="M225,960 L275,960 L265,1000 L235,1000 Z" fill="#555577" stroke="${OL}" stroke-width="6"/><path d="M240,1000 l8,14 -6,8 8,12" stroke="#777" stroke-width="3" fill="none"/>`;
-  // Gassen-Augen
-  return s;
+function billboard(x, y, w, h, t, rows, opts = {}) {
+  let s = `<g transform="translate(${x},${y})">
+    <rect x="${-w/2 + 30}" y="${h/2}" width="24" height="260" fill="#444" stroke="${OL}" stroke-width="6"/><rect x="${w/2 - 54}" y="${h/2}" width="24" height="260" fill="#444" stroke="${OL}" stroke-width="6"/>
+    <rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="20" fill="#101024" stroke="${OL}" stroke-width="10"/>
+    <rect x="${-w/2 + 14}" y="${-h/2 + 14}" width="${w - 28}" height="70" rx="10" fill="#ff3b6b"/>
+    <text x="0" y="${-h/2 + 64}" text-anchor="middle" font-size="44" fill="#fff">${opts.title || 'RANGLISTE DER STADT'}</text>`;
+  const rh = (h - 110) / rows.length;
+  rows.forEach(([rank, name, num, hl], i) => {
+    const ry = -h/2 + 100 + i * rh;
+    const fill = hl ? (Math.sin(t * 10) > 0 ? '#ff2244' : '#aa1030') : (i % 2 ? '#1b1b38' : '#22224a');
+    s += `<rect x="${-w/2 + 14}" y="${ry}" width="${w - 28}" height="${rh - 6}" rx="8" fill="${fill}"/>
+      <text x="${-w/2 + 34}" y="${ry + rh * .68}" font-size="${rh * .5}" fill="#9aa0d0">${rank}</text>
+      <text x="${-w/2 + 34 + rh * 2.6}" y="${ry + rh * .68}" font-size="${name ? fitText(name, w - 68 - rh * 2.6 - measure(num, rh * .5) - 30, rh * .5) : 1}" fill="#fff">${name}</text>
+      <text x="${w/2 - 34}" y="${ry + rh * .68}" text-anchor="end" font-size="${rh * .5}" fill="${hl ? '#fff' : '#5bd65b'}">${num}</text>`;
+  });
+  return s + '</g>';
 }
-function lighthouse(x, y, s, lampOn = .3, t = 0) {
-  // Ursprung: Fuß. Höhe ~ 900*s
-  const stripes = [0, 1, 2, 3].map(i => {
-    const y0 = -120 - i * 170, y1 = y0 - 85;
-    const wb = lerp(150, 95, (-y0 - 120) / 680), wt = lerp(150, 95, (-y1 - 120) / 680);
-    return `<path d="M${-wb},${y0} L${-wt},${y1} L${wt},${y1} L${wb},${y0} Z" fill="#e23b3b"/>`;
-  }).join('');
-  return `<g transform="translate(${x},${y}) scale(${s})">
-    <path d="M-260,40 Q-240,-80 -120,-120 L120,-120 Q240,-80 260,40 Z" fill="#3b3550" stroke="${OL}" stroke-width="8"/>
-    <path d="M-150,-120 L-95,-800 L95,-800 L150,-120 Z" fill="#f4f1ea"/>
-    ${stripes}
-    <path d="M-150,-120 L-95,-800 L95,-800 L150,-120 Z" fill="none" stroke="${OL}" stroke-width="9" stroke-linejoin="round"/>
-    <path d="M40,-800 L95,-800 L150,-120 L80,-120 Z" fill="#000" opacity=".12"/>
-    <path d="M-40,-120 L-40,-230 Q0,-270 40,-230 L40,-120 Z" fill="#4a2c1a" stroke="${OL}" stroke-width="7"/>
-    <circle cx="0" cy="-480" r="26" fill="${lampOn > .5 ? '#fff27a' : '#1d2a4a'}" stroke="${OL}" stroke-width="6"/>
-    <rect x="-130" y="-830" width="260" height="34" rx="6" fill="#2d2d44" stroke="${OL}" stroke-width="7"/>
-    <path d="M-120,-830 v-30 M-60,-830 v-30 M0,-830 v-30 M60,-830 v-30 M120,-830 v-30 M-125,-860 h250" stroke="${OL}" stroke-width="7"/>
-    <rect x="-80" y="-960" width="160" height="130" rx="8" fill="${lampOn > .05 ? mixHex('#3b4a6b', '#fff27a', lampOn) : '#3b4a6b'}" stroke="${OL}" stroke-width="8"/>
-    ${lampOn > .05 ? `<circle cx="0" cy="-895" r="${120 * lampOn}" fill="url(#lampglow)"/>` : ''}
-    <path d="M-27,-960 v130 M27,-960 v130" stroke="${OL}" stroke-width="6"/>
-    <path d="M-100,-960 Q0,-1060 100,-960 Z" fill="#e23b3b" stroke="${OL}" stroke-width="8" stroke-linejoin="round"/>
-    <circle cx="0" cy="-1035" r="12" fill="#e23b3b" stroke="${OL}" stroke-width="6"/>
-  </g>`;
-}
-function sea(y, t, col = 'url(#water)') {
-  let s = `<rect x="0" y="${y}" width="${W}" height="${H - y}" fill="${col}"/>`;
-  for (let i = 0; i < 6; i++) {
-    const yy = y + 40 + i * 70, off = (t * 40 + i * 90) % 200;
-    let d = `M${-200 + off},${yy}`;
-    for (let x = -200; x < W + 200; x += 100) d += ` q25,-12 50,0 q25,12 50,0`;
-    s += `<path d="${d}" fill="none" stroke="#5a78c0" stroke-width="4" opacity="${.35 - i * .03}"/>`;
+function wall(y, h, col = '#7a7f96', t = 0, gateOpen = 0) {
+  let s = `<rect x="0" y="${y - h}" width="${W}" height="${h}" fill="${col}" stroke="${OL}" stroke-width="8"/>`;
+  for (let r = 0; r < h / 70; r++) for (let c = -1; c < W / 140 + 1; c++) {
+    const bx = c * 140 + (r % 2) * 70, by = y - h + r * 70;
+    s += `<rect x="${bx + 4}" y="${by + 4}" width="132" height="62" rx="6" fill="${mixHex(col, '#000000', ((r * 7 + c * 3) % 5) * .04)}" stroke="${mixHex(col, '#000000', .35)}" stroke-width="4"/>`;
   }
+  // Stacheldraht
+  let d = `M0,${y - h - 10}`; for (let x = 0; x <= W; x += 40) d += ` L${x + 20},${y - h - 30} L${x + 40},${y - h - 10}`;
+  s += `<path d="${d}" fill="none" stroke="#333" stroke-width="5"/>`;
   return s;
 }
-function citySilhouette(y, col = '#151538', lit = []) {
-  const bl = [[0, 180, 220], [90, 120, 300], [200, 150, 200], [330, 100, 260], [420, 140, 180], [550, 120, 330], [660, 160, 210], [800, 110, 280], [900, 180, 230]];
-  return bl.map(([x, w, h], i) => `<rect x="${x}" y="${y - h}" width="${w}" height="${h + 5}" fill="${col}" stroke="${OL}" stroke-width="4"/>` +
-     (lit.includes(i) ? `<rect x="${x + w / 2 - 12}" y="${y - h + 40}" width="24" height="30" fill="#fff27a"/>` : '')).join('');
+function drone(x, y, s, t, ph = 0) {
+  const r = Math.sin(t * 40 + ph) * 30;
+  return `<g transform="translate(${x},${y + Math.sin(t * 3 + ph) * 12}) scale(${s})">
+    <ellipse cx="-70" cy="-40" rx="${40 + r * .3}" ry="8" fill="#ccc" opacity=".7"/><ellipse cx="70" cy="-40" rx="${40 - r * .3}" ry="8" fill="#ccc" opacity=".7"/>
+    <path d="M-70,-36 L-40,-10 M70,-36 L40,-10" stroke="${OL}" stroke-width="8"/>
+    <rect x="-55" y="-20" width="110" height="60" rx="26" fill="#55596e" stroke="${OL}" stroke-width="7"/>
+    <circle cx="0" cy="12" r="16" fill="#ff2244" filter="url(#glow)"/></g>`;
+}
+function phone(x, y, s, inner) {
+  return `<g transform="translate(${x},${y}) scale(${s})"><rect x="-170" y="-330" width="340" height="660" rx="50" fill="#1b1b22" stroke="${OL}" stroke-width="10"/>
+    <rect x="-150" y="-300" width="300" height="600" rx="30" fill="#2a2a44"/><rect x="-40" y="-318" width="80" height="14" rx="7" fill="#000"/>${inner}</g>`;
 }
 
 // ===================== HUD =====================
-function hud(t, opts = {}) {
-  const chips = [
-    ['👥', 'Mitbewohner', opts.mit ?? 1, 'mit'],
-    ['🔋', 'Batterie', opts.bat ?? 1, 'bat'],
-    ['🌙', 'Nacht', opts.nacht ?? 1, 'nacht'],
-  ];
-  const widths = [370, 290, 230], gap = 14;
-  let x = (W - (widths.reduce((a, b) => a + b) + gap * 2)) / 2, s = '';
+function hud(t, o = {}) {
+  const chips = [['👥', 'Follower', o.fol ?? '0', 'fol'], ['⏳', 'Freitag', o.days ?? 'in 3 Tagen', 'days'], ['📉', 'Platz', o.rank ?? 'Letzter', 'rank']];
+  const fs = 32, ws = chips.map(([e, l, v]) => measure(`${l} ${v}`, fs) + 92), gap = 12;
+  const tot = ws.reduce((a, b) => a + b) + gap * 2, k = Math.min(1, 1040 / tot);
+  let x = (W - tot * k) / 2, s = `<g>`;
   chips.forEach(([em, label, val, key], i) => {
-    const w = widths[i];
-    let fill = 'rgba(10,10,30,.78)', stroke = '#fff', sc = 1;
-    if (opts.blink === key) {
-      const on = Math.sin(t * 14) > 0;
-      fill = on ? (opts.blinkCol || '#ffcc00') : 'rgba(10,10,30,.78)';
-      sc = 1 + (on ? .08 : 0);
-    }
-    if (opts.pop === key) sc = 1 + .25 * Math.max(0, Math.sin(clamp(opts.popT) * Math.PI));
+    const w = ws[i] * k;
+    let fill = 'rgba(10,10,30,.8)', valCol = '#ffd23f', sc = 1;
+    if (o.blink === key && Math.sin(t * 14) > 0) { fill = '#ff2244'; valCol = '#fff'; sc = 1.08; }
     const cx = x + w / 2, cy = 215;
-    const dark = opts.blink === key && Math.sin(t * 14) > 0 && !opts.blinkCol;
-    s += `<g transform="translate(${cx},${cy}) scale(${sc}) translate(${-cx},${-cy})">
-      <rect x="${x}" y="180" width="${w}" height="72" rx="36" fill="${fill}" stroke="${stroke}" stroke-width="4"/>
-      <text x="${x + 24}" y="230" font-size="38" class="emoji">${em}</text>
-      <text x="${x + 76}" y="230" font-size="34" fill="${dark ? '#1a1a2e' : '#fff'}">${label} <tspan fill="${dark ? '#1a1a2e' : '#ffd23f'}">${val}</tspan></text></g>`;
-    x += w + gap;
+    s += `<g transform="translate(${cx},${cy}) scale(${sc * k}) translate(${-ws[i]/2},-36)">
+      <rect x="0" y="0" width="${ws[i]}" height="72" rx="36" fill="${fill}" stroke="#fff" stroke-width="4"/>
+      <text x="22" y="49" font-size="36" class="emoji">${em}</text>
+      <text x="72" y="48" font-size="${fs}" fill="#fff">${label} <tspan fill="${valCol}">${val}</tspan></text></g>`;
+    x += w + gap * k;
   });
-  return s;
+  return s + '</g>';
 }
 
 // ===================== Untertitel =====================
 let TIMING = null;
-const _mctx = document.createElement('canvas').getContext('2d');
-function measure(txt, fs) { _mctx.font = `900 ${fs}px "Inter Display"`; return _mctx.measureText(txt).width; }
-function captions(t) {
-  if (!TIMING) return '';
+function captions(t, y = 1560) {
   const words = TIMING.words;
-  // Gruppen von max. 3 Wörtern innerhalb eines Satzsegments
   let groups = [], cur = [];
-  words.forEach((w, i) => {
+  words.forEach(w => {
     if (cur.length && (cur.length >= 3 || cur[0].seg !== w.seg || /[.,:?!]$/.test(cur[cur.length - 1].w))) { groups.push(cur); cur = []; }
-    cur.push({...w, i});
+    cur.push(w);
   });
   if (cur.length) groups.push(cur);
   const g = groups.find((gr, k) => t >= gr[0].t0 - .05 && t < (groups[k + 1] ? Math.min(groups[k + 1][0].t0 - .05, gr[gr.length - 1].t1 + .6) : gr[gr.length - 1].t1 + .6));
   if (!g) return '';
   const txt = w => w.w.replace(/[.,]$/, '').toUpperCase();
-  const fs = 92, y = 1560;
-  // Breite grob schätzen
-  const cw = w => measure(txt(w), fs) * 1.16 + 34;
-  let total = g.reduce((a, w) => a + cw(w), 0), scale = Math.min(1, 980 / total), x = W / 2 - total * scale / 2, s = '';
-  g.forEach(w => {
+  const fs = 92, cw = w => measure(txt(w), fs) * 1.16 + 34;
+  const total = g.reduce((a, w) => a + cw(w), 0), scale = Math.min(1, 1000 / total);
+  let x = W / 2 - total * scale / 2, s = '';
+  g.forEach((w, j) => {
     const active = t >= w.t0 - .03;
-    const isCur = active && (t < w.t1 || w === g[g.length - 1] || t < g[g.indexOf(w) + 1]?.t0);
+    const next = g[j + 1];
+    const isCur = active && (!next || t < next.t0 - .03);
     const p = clamp((t - w.t0) / .12);
-    const sc = active ? (isCur ? lerp(1.2, 1.08, p) : 1) : 1;
+    const sc = isCur ? lerp(1.2, 1.08, p) : 1;
     const cx = x + cw(w) * scale / 2;
-    const col = isCur ? '#ffd23f' : '#ffffff';
-    s += `<g transform="translate(${cx},${y}) scale(${scale * sc})" opacity="${active ? 1 : .0}">
-      <text x="0" y="0" text-anchor="middle" font-size="${fs}" fill="${col}" stroke="#000" stroke-width="22" stroke-linejoin="round" paint-order="stroke" letter-spacing="1">${txt(w)}</text></g>`;
+    const hot = /^(0|NULL|FREITAG|MAUER|RETTEN|ICH\.?|WEG|FALSCH|LETZTER)$/i.test(txt(w).replace(/[.!?]/g,''));
+    const col = isCur ? (hot ? '#ff3b5c' : '#ffd23f') : '#ffffff';
+    if (active) s += `<g transform="translate(${cx},${y}) scale(${scale * sc})"><text x="0" y="0" text-anchor="middle" font-size="${fs}" fill="${col}" stroke="#000" stroke-width="22" stroke-linejoin="round" paint-order="stroke">${txt(w)}</text></g>`;
     x += cw(w) * scale;
   });
   return s;
 }
 
 // ===================== Szenen =====================
-function cam(content, scale, ox, oy, rot = 0) {
-  return `<g transform="translate(${ox},${oy}) scale(${scale}) rotate(${rot}) translate(${-ox},${-oy})">${content}</g>`;
-}
+const cam = (content, scale, ox, oy, rot = 0) => `<g transform="translate(${ox},${oy}) scale(${scale}) rotate(${rot}) translate(${-ox},${-oy})">${content}</g>`;
+const segStart = (prefix) => TIMING.segments.find(x => x.text.startsWith(prefix));
+const wordT = (w, sceneNo) => (TIMING.words.find(x => x.scene === sceneNo && x.w.replace(/[.,:!?]/g, '').toLowerCase() === w.toLowerCase()) || {t0: 1e9}).t0;
+const shakeOf = (t, t0, amt = 18, dur = .35) => { const k = clamp((t - t0) / dur); return k > 0 && k < 1 ? Math.sin(t * 90) * amt * (1 - k) : 0; };
+const CROWD = [
+  {x: 160, y: 1470, s: .5, c: {hair: '#e07a2c', top: '#3fa9f5', topShade: '#2c86c7'}, n: '48.200', ph: 1},
+  {x: 920, y: 1470, s: .5, c: {hair: '#1c1c28', top: '#ffb13b', topShade: '#d48e22'}, n: '12.900', ph: 2},
+  {x: 330, y: 1300, s: .36, c: {hair: '#ffd86b', top: '#8a4dff', topShade: '#6b35d6'}, n: '3,1 MIO', ph: 3},
+  {x: 760, y: 1300, s: .36, c: {hair: '#7a4a2a', top: '#3fbf6a', topShade: '#2f9a54'}, n: '7.450', ph: 4},
+];
+
 const SCENES = {
-  1(lt, d, t) { // dunkle Straße, Augen, Zoom auf Figur
+  1(lt, d, t) { // Stadt bei Tag, Rangliste, alle mit Zahlen über dem Kopf
     const p = ease(clamp(lt / d));
-    let s = sky('#05061a', '#1b1846', 1, t) + moon(840, 360, 70) + street(t);
-    const eyeSpots = [[300, 1090, .9, 0], [610, 1060, .7, 1], [470, 1110, .6, 2], [960, 1180, 1.1, 3], [60, 1220, 1.1, 4], [760, 1100, .8, 5]];
-    s += eyeSpots.map(([x, y, sc, k]) => shadowEyes(x, y, sc, clamp((lt - .3 - k * .25) / .4), t, k)).join('');
-    s += boy({x: 540, y: 1500, s: .9, expr: 'sad', lamp: true, t});
-    const titleOp = clamp(1 - (lt - 2.2) / .4);
-    const out = cam(s, lerp(1, 1.32, p), 540, 1300);
-    const title = titleOp > 0 ? `<g opacity="${titleOp}"><rect x="190" y="300" width="700" height="84" rx="20" fill="#ffd23f" stroke="${OL}" stroke-width="7"/>
-      <text x="540" y="357" text-anchor="middle" font-size="40" fill="${OL}">FOLGE 1 · DER LETZTE LEUCHTTURM</text></g>` : '';
-    return out + `<rect width="${W}" height="${H}" fill="url(#vign)"/>` + title;
+    let s = sky('#7cc8ff', '#d6efff');
+    s += building(-30, 1250, 240, 640, '#f2a65a') + building(830, 1250, 280, 720, '#7a9cff') + building(190, 1250, 180, 480, '#ff8fa3') + building(700, 1250, 160, 520, '#9be3a5');
+    s += billboard(540, 760, 640, 560, t, [['#1', 'MAX_OFFICIAL', '3,1 MIO'], ['#2', 'LENA.DANCE', '2,4 MIO'], ['#3', 'KEVIN', '980K'], ['...', '', ''], ['#9.999', 'TOM_B', '3'], ['#10.000', '???', '?', true]]);
+    s += `<rect x="0" y="1250" width="${W}" height="670" fill="#8a8fa8"/><path d="M0,1250 h${W}" stroke="${OL}" stroke-width="8"/><rect x="0" y="1360" width="${W}" height="560" fill="#6d7290"/>`;
+    CROWD.forEach((c, i) => { s += person({...c, t, expr: 'smug'}); s += tag(c.x, c.y - 560 * c.s - 40, c.n, '#fff', OL, c.s * 1.6); });
+    s += person({x: 540, y: 1520, s: .72, expr: 'scared', t, look: Math.sin(t * 2), pose: 'down'});
+    s += tag(540, 1520 - 560 * .72 - 50, '?', '#ff2244', '#fff', 1.1);
+    const titleOp = clamp(1 - (lt - 2.4) / .4);
+    const title = titleOp > 0 ? `<g opacity="${titleOp}"><rect x="260" y="300" width="560" height="84" rx="20" fill="#ffd23f" stroke="${OL}" stroke-width="7"/><text x="540" y="357" text-anchor="middle" font-size="44" fill="${OL}">0 FOLLOWER · FOLGE 1</text></g>` : '';
+    return cam(s, lerp(1, 1.18, p), 540, 1150) + title;
   },
-  2(lt, d, t) { // Leuchtturm, leere Stadt
+  2(lt, d, t) { // Mauer, Drohnen ziehen jemanden durchs Tor
     const p = ease(clamp(lt / d));
-    let s = sky('#070a24', '#2a2460', 1, t) + moon(200, 330, 55);
-    s += citySilhouette(1250, '#14143a');
-    s += sea(1250, t);
-    s += `<path d="M260,1560 Q300,1360 540,1330 Q800,1340 860,1560 Z" fill="#2c2840" stroke="${OL}" stroke-width="8"/>`;
-    s += lighthouse(560, 1420, .9, .15, t);
-    s += boy({x: 690, y: 1520, s: .42, expr: 'neutral', lamp: true, t});
-    // Leere: verlassene Sprechblasen-Hinweise „leer“
-    return cam(s, lerp(1.25, 1.0, p), 560, 1100) + `<rect width="${W}" height="${H}" fill="url(#vign)"/>`;
+    let s = sky('#3a2a5a', '#ff7a5a');
+    s += wall(1300, 760, '#7a7f96', t);
+    // Tor
+    const open = clamp(lt / .6);
+    s += `<rect x="340" y="820" width="400" height="480" fill="#000"/>
+      ${[0,1,2,3,4].map(i => `<circle cx="${380 + i * 80}" cy="${950 + (i % 2) * 120}" r="0"/>`).join('')}
+      <rect x="${340 - 200 * open}" y="820" width="200" height="480" fill="#8a2030" stroke="${OL}" stroke-width="8"/><rect x="${540 + 200 * open}" y="820" width="200" height="480" fill="#8a2030" stroke="${OL}" stroke-width="8"/>
+      <rect x="320" y="790" width="440" height="40" fill="#555" stroke="${OL}" stroke-width="8"/>`;
+    // Augenpaare in der Dunkelheit hinterm Tor
+    [[420, 980], [640, 1080], [520, 1180]].forEach(([ex, ey], i) => { if (lt > .7 + i * .3) s += `<g filter="url(#glow)"><ellipse cx="${ex - 18}" cy="${ey}" rx="10" ry="13" fill="#ff3b3b"/><ellipse cx="${ex + 18}" cy="${ey}" rx="10" ry="13" fill="#ff3b3b"/></g>`; });
+    // Schild
+    s += `<g transform="translate(540,620) rotate(-3)"><rect x="-300" y="-60" width="600" height="120" rx="14" fill="#ffd23f" stroke="${OL}" stroke-width="8"/>
+      <text x="0" y="-8" text-anchor="middle" font-size="40" fill="${OL}">⚠ FREITAG 18:00 ⚠</text><text x="0" y="40" text-anchor="middle" font-size="36" fill="${OL}">AUSSORTIERUNG</text></g>`;
+    s += `<rect x="0" y="1300" width="${W}" height="620" fill="#4a4660"/><path d="M0,1300 h${W}" stroke="${OL}" stroke-width="8"/>`;
+    // Person wird Richtung Tor gezogen
+    const k = ease(clamp((lt - .3) / (d - .5)));
+    const px = lerp(780, 540, k), py = lerp(1560, 1310, k), ps = lerp(.55, .3, k);
+    s += `<g opacity="${1 - clamp((k - .8) * 5)}">` + person({x: px, y: py, s: ps, expr: 'shock', t, pose: 'scared', c: {hair: '#e07a2c', top: '#3fa9f5', topShade: '#2c86c7'}, shake: 3}) + `</g>`;
+    s += drone(px - 150 * ps * 2, py - 600 * ps, ps * 1.2, t, 1) + drone(px + 150 * ps * 2, py - 640 * ps, ps * 1.2, t, 2);
+    s += `<path d="M${px - 150 * ps * 2},${py - 560 * ps} L${px - 40 * ps},${py - 250 * ps} M${px + 150 * ps * 2},${py - 600 * ps} L${px + 40 * ps},${py - 250 * ps}" stroke="#ff2244" stroke-width="5" stroke-dasharray="12 8"/>`;
+    return cam(s, lerp(1.15, 1, p), 540, 1000) + `<rect width="${W}" height="${H}" fill="url(#vign)"/>`;
   },
-  3(lt, d, t) { // Lichtkegel verscheucht Schatten
-    const p = clamp(lt / d);
-    let s = sky('#070a24', '#231f55', .8, t) + citySilhouette(1250, '#14143a') + sea(1250, t);
-    s += `<path d="M260,1560 Q300,1360 540,1330 Q800,1340 860,1560 Z" fill="#2c2840" stroke="${OL}" stroke-width="8"/>`;
-    const on = clamp(lt / .35);
-    const ang = lerp(-35, 215, ease(p)); // Grad, Kegel schwenkt
-    const lx = 560, ly = 1420 - 895 * .9;
-    const beam = `<g transform="translate(${lx},${ly}) rotate(${ang})" opacity="${on}"><path d="M0,-20 L1300,-260 L1300,260 L0,20 Z" fill="url(#beam)"/></g>`;
-    // Schatten an Positionen; fliehen, wenn Kegel sie trifft
-    const blobs = [[170, 900, 0], [900, 820, 1], [180, 1500, 2], [930, 1560, 3], [820, 1150, 4]];
-    let sb = '';
-    blobs.forEach(([bx, by, k]) => {
-      const a = Math.atan2(by - ly, bx - lx) * 180 / Math.PI;
-      let diff = ((ang - a) % 360 + 540) % 360 - 180;
-      // getroffen, sobald Kegel drüber war
-      const hitT = (() => { // grob: Zeitpunkt, an dem ang == a
-        let target = a; while (target < -35) target += 360; while (target > 215) target -= 360;
-        return target;
-      })();
-      const passed = ang > hitT ? clamp((ang - hitT) / 25) : 0;
-      const dirx = (bx - lx), diry = (by - ly), len = Math.hypot(dirx, diry);
-      const fx = bx + dirx / len * 400 * passed, fy = by + diry / len * 400 * passed;
-      sb += shadowBlob(fx, fy, .9 * (1 - .7 * passed), t, .92 * (1 - passed), 1, k);
+  3(lt, d, t) { // Polaroid bester Freund + RAUS-Stempel
+    let s = `<rect width="${W}" height="${H}" fill="#2a2440"/>`;
+    for (let i = 0; i < 12; i++) s += `<rect x="0" y="${i * 170}" width="${W}" height="85" fill="#2f2948"/>`;
+    const ap = easeOutBack(clamp(lt / .4));
+    s += `<g transform="translate(540,820) rotate(${lerp(-12, -4, ap)}) scale(${ap})">
+      <rect x="-300" y="-360" width="600" height="700" rx="10" fill="#fafafa" stroke="${OL}" stroke-width="8"/>
+      <rect x="-260" y="-320" width="520" height="520" fill="#8fd3ff"/>
+      <clipPath id="pc"><rect x="-260" y="-320" width="520" height="520"/></clipPath>
+      <g clip-path="url(#pc)">${person({x: 0, y: 420, s: 1.25, expr: 'happy', t, pose: 'cheer', look_: FRIEND})}</g>
+      <text x="0" y="280" text-anchor="middle" font-size="52" fill="${OL}" style="font-family:'Inter Display'">JONAS ♥</text>
+      <rect x="-60" y="-385" width="120" height="50" fill="#ffd23f" opacity=".8" transform="rotate(4)"/></g>`;
+    const st = wordT('erwischt', 3), sp = clamp((t - st + .05) / .18);
+    if (sp > 0) s += `<g transform="translate(560,780) rotate(-16) scale(${lerp(2.2, 1, sp)})" opacity="${sp}">
+      <rect x="-250" y="-90" width="500" height="180" rx="18" fill="none" stroke="#ff2244" stroke-width="18"/>
+      <text x="0" y="50" text-anchor="middle" font-size="140" fill="#ff2244">RAUS</text></g>`;
+    s += person({x: 880, y: 1500, s: .55, expr: 'sad', t});
+    const sh = shakeOf(t, st, 22);
+    return cam(s, 1 + .04 * clamp(lt / d), 540, 900, sh * .1) + (sp > 0 ? `<rect width="${W}" height="${H}" fill="url(#redvign)" opacity="${.6 * (1 - clamp((t - st) / 1.2))}"/>` : '');
+  },
+  4(lt, d, t) { // Rangliste nah, scrollt nach unten zum letzten Platz
+    let s = sky('#7cc8ff', '#d6efff');
+    const rows = [['#9.994', 'OMA_HILDE', '41'], ['#9.995', 'BRÖTCHEN99', '22'], ['#9.996', 'NIKLAS', '17'], ['#9.997', 'SARAH.K', '9'], ['#9.998', 'XX_LEO', '5'], ['#9.999', 'TOM_B', '3'], ['#10.000', '???', '?', true]];
+    const scroll = ease(clamp((lt - .2) / (d * .7)));
+    s += billboard(540, 880, 960, 1060, t, rows);
+    s += `<rect x="0" y="0" width="${W}" height="${H}" fill="#000" opacity="${.15 * scroll}"/>`;
+    return cam(s, lerp(1, 1.12, scroll), 540, 1300) + `<rect width="${W}" height="${H}" fill="url(#vign)"/>`;
+  },
+  5(lt, d, t) { // ICH. 0 Follower — Knall
+    const zt = wordT('0', 5);
+    let s = `<rect width="${W}" height="${H}" fill="#14102a"/>`;
+    s += `<circle cx="540" cy="950" r="${lerp(300, 700, clamp((t - zt) / .4))}" fill="#ff2244" opacity="${t > zt ? .25 : .08}"/>`;
+    for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2 + t * .3; s += `<path d="M540,900 L${540 + Math.cos(a) * 1400},${900 + Math.sin(a) * 1400} L${540 + Math.cos(a + .1) * 1400},${900 + Math.sin(a + .1) * 1400} Z" fill="#fff" opacity=".04"/>`; }
+    s += person({x: 540, y: 1470, s: 1.0, expr: t > zt ? 'shock' : 'scared', t, pose: t > zt ? 'scared' : 'down', shake: t > zt ? 5 : 0});
+    // riesige 0 über dem Kopf
+    const zp = clamp((t - zt + .05) / .22);
+    if (zp > 0) s += `<g transform="translate(540,560) scale(${lerp(3, 1, zp)})" opacity="${zp}">
+      <rect x="-260" y="-150" width="520" height="300" rx="150" fill="#ff2244" stroke="#fff" stroke-width="14"/>
+      <text x="85" y="98" text-anchor="middle" font-size="280" fill="#fff">0</text><text x="-120" y="45" text-anchor="middle" font-size="120" class="emoji">👥</text></g>`;
+    else s += tag(540, 560, '?', '#ff2244', '#fff', 2);
+    const sh = shakeOf(t, zt, 30, .5);
+    return cam(s, 1 + .05 * clamp(lt / d), 540, 900, sh * .15) + `<rect width="${W}" height="${H}" fill="url(#redvign)" opacity="${t > zt ? .8 : .3}"/>`;
+  },
+  6(lt, d, t) { // Countdown
+    let s = `<rect width="${W}" height="${H}" fill="#0f0d22"/>`;
+    const secs = Math.max(0, 3 * 86400 - Math.floor(lt * 3700));
+    const hh = String(Math.floor(secs / 3600)).padStart(2, '0'), mm = String(Math.floor(secs / 60) % 60).padStart(2, '0'), ss = String(secs % 60).padStart(2, '0');
+    const pulse = 1 + .03 * Math.sin(t * 12);
+    s += `<g transform="translate(540,780) scale(${pulse})"><text x="0" y="-150" text-anchor="middle" font-size="62" fill="#ff8aa0">BIS ZUR AUSSORTIERUNG</text>
+      <rect x="-470" y="-100" width="940" height="230" rx="30" fill="#000" stroke="#ff2244" stroke-width="10"/>
+      <text x="0" y="75" text-anchor="middle" font-size="190" fill="#ff2244" filter="url(#glow)" style="font-variant-numeric:tabular-nums">${hh}:${mm}:${ss}</text></g>`;
+    // Kalender
+    const days = ['MO', 'DI', 'MI', 'DO', 'FR'];
+    days.forEach((dname, i) => {
+      const x = 160 + i * 190, fr = dname === 'FR', past = i < 1;
+      s += `<g transform="translate(${x},1150) scale(${fr ? 1 + .1 * Math.sin(t * 10) : 1})"><rect x="-80" y="-80" width="160" height="160" rx="20" fill="${fr ? '#ff2244' : '#fff'}" stroke="${OL}" stroke-width="7"/>
+        <text x="0" y="22" text-anchor="middle" font-size="62" fill="${fr ? '#fff' : OL}">${dname}</text>${past ? `<path d="M-60,-60 L60,60 M60,-60 L-60,60" stroke="#ff2244" stroke-width="14" stroke-linecap="round"/>` : ''}${fr ? `<text x="0" y="-95" text-anchor="middle" font-size="60" class="emoji">💀</text>` : ''}</g>`;
     });
-    s += sb + beam;
-    s += lighthouse(560, 1420, .9, .2 + .8 * on, t);
-    s += boy({x: 700, y: 1525, s: .45, expr: 'determined', lamp: true, t});
-    return cam(s, 1.05 + .05 * Math.sin(p * Math.PI), 540, 1000) + `<rect width="${W}" height="${H}" fill="url(#vign)"/>`;
+    return cam(s, 1 + .06 * ease(clamp(lt / d)), 540, 900);
   },
-  4(lt, d, t) { // Nahaufnahme Taschenlampe + Batterie
-    const p = ease(clamp(lt / d));
-    let s = `<rect width="${W}" height="${H}" fill="#1a1530"/>`;
-    s += `<rect x="0" y="1150" width="${W}" height="770" fill="#5a3b26"/><path d="M0,1150 h${W}" stroke="${OL}" stroke-width="10"/>`;
-    for (let i = 0; i < 5; i++) s += `<path d="M0,${1220 + i * 140} h${W}" stroke="#4a301e" stroke-width="6"/>`;
-    s += `<ellipse cx="540" cy="1000" rx="520" ry="700" fill="url(#spot)"/>`;
-    // Taschenlampe (links, liegt schräg)
-    const fl = clamp(lt / .4);
-    s += `<g transform="translate(${lerp(-200, 300, easeOutBack(fl))},1110) rotate(-8)">
-      <rect x="-200" y="-55" width="300" height="110" rx="30" fill="#d94040" stroke="${OL}" stroke-width="9"/>
-      <path d="M100,-55 L200,-95 L200,95 L100,55 Z" fill="#c03535" stroke="${OL}" stroke-width="9" stroke-linejoin="round"/>
-      <ellipse cx="200" cy="0" rx="22" ry="95" fill="#d8e6f0" stroke="${OL}" stroke-width="8"/>
-      <rect x="-90" y="-72" width="60" height="22" rx="8" fill="#333" stroke="${OL}" stroke-width="6"/>
-      <path d="M-170,-30 h220" stroke="#fff" stroke-width="10" opacity=".35" stroke-linecap="round"/></g>`;
-    // Batterie (rechts, poppt bei „eine einzige Batterie“)
-    const seg = TIMING.segments.find(x => x.text.startsWith('Und eine einzige'));
-    const bt = clamp((t - seg.t0) / .45);
-    if (bt > 0) {
-      const sc = easeOutBack(bt);
-      s += `<g transform="translate(790,1020) scale(${sc}) rotate(${lerp(-30, 8, bt)})">
-        <circle r="210" fill="url(#lampglow)" opacity=".6"/>
-        <rect x="-70" y="-180" width="140" height="330" rx="28" fill="#2b2b2b" stroke="${OL}" stroke-width="9"/>
-        <rect x="-70" y="-180" width="140" height="120" rx="28" fill="#ffd23f" stroke="${OL}" stroke-width="9"/>
-        <rect x="-28" y="-210" width="56" height="34" rx="8" fill="#bfbfbf" stroke="${OL}" stroke-width="7"/>
-        <path d="M10,-20 L-25,50 L5,50 L-10,115 L35,30 L5,30 L25,-20 Z" fill="#ffd23f" stroke="${OL}" stroke-width="5" stroke-linejoin="round"/>
-        <path d="M-45,-160 v290" stroke="#fff" stroke-width="12" opacity=".25" stroke-linecap="round"/></g>
-        <g transform="translate(940,820) scale(${sc})"><circle r="70" fill="#ff3b3b" stroke="${OL}" stroke-width="8"/><text x="0" y="22" text-anchor="middle" font-size="64" fill="#fff">x1</text></g>`;
+  7(lt, d, t) { // Follow-Button: jeder Follow zählt
+    let s = sky('#2a1450', '#ff3b6b', 0, t, 'sk7');
+    s += `<circle cx="540" cy="900" r="520" fill="url(#pinkglow)" opacity=".7"/>`;
+    const tapT = wordT('retten', 7) - .6;
+    const tapped = t > tapT;
+    const tp = clamp((t - tapT) / .25);
+    const inner = `<circle cx="0" cy="-150" r="95" fill="#ffd9b8" stroke="${OL}" stroke-width="6"/>
+      <path d="M-95,-150 Q-100,-255 0,-258 Q100,-255 95,-150 Q70,-190 40,-195 Q0,-170 -40,-195 Q-70,-190 -95,-150Z" fill="${HERO.hair}" stroke="${OL}" stroke-width="6"/>
+      <ellipse cx="-32" cy="-140" rx="14" ry="19" fill="${OL}"/><ellipse cx="32" cy="-140" rx="14" ry="19" fill="${OL}"/>
+      <text x="0" y="-10" text-anchor="middle" font-size="40" fill="#fff">@der_letzte</text>
+      <text x="0" y="50" text-anchor="middle" font-size="44" fill="${tapped ? '#5bd65b' : '#ff6b85'}">${tapped ? '1' : '0'} Follower</text>
+      <g transform="translate(0,160) scale(${tapped ? 1 : 1 + .06 * Math.sin(t * 9)})"><rect x="-130" y="-48" width="260" height="96" rx="20" fill="${tapped ? '#55597a' : '#ff3b6b'}" stroke="${OL}" stroke-width="6"/>
+      <text x="0" y="18" text-anchor="middle" font-size="46" fill="#fff">${tapped ? '✓ FOLGE ICH' : '+ FOLGEN'}</text></g>`;
+    s += phone(540, 900, 1.35, inner);
+    // Finger
+    const fy = lerp(1500, 1170, ease(clamp((t - tapT + .4) / .4))) + (tapped ? 20 * (1 - tp) : 0);
+    s += `<text x="700" y="${fy + 150}" text-anchor="middle" font-size="200" class="emoji">👆</text>`;
+    if (tapped) {
+      for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, r = 80 + 420 * tp; s += `<text x="${540 + Math.cos(a) * r}" y="${1116 + Math.sin(a) * r}" text-anchor="middle" font-size="60" class="emoji" opacity="${1 - clamp((t - tapT - .6) / .6)}">${i % 2 ? '💖' : '✨'}</text>`; }
+      s += `<g transform="translate(860,520) scale(${easeOutBack(tp)})"><circle r="110" fill="#5bd65b" stroke="#fff" stroke-width="10"/><text y="40" text-anchor="middle" font-size="110" fill="#fff">+1</text></g>`;
     }
-    return cam(s, lerp(1, 1.18, p), 700, 1050);
+    return s;
   },
-  5(lt, d, t) { // Batterie läuft runter = 1 Nacht
-    const p = clamp(lt / d);
-    let s = `<rect width="${W}" height="${H}" fill="#120f2a"/>` + STARS.slice(0, 30).map(([x, y, r, ph]) => `<circle cx="${x}" cy="${y + 300}" r="${r}" fill="#fff" opacity="${.3 + .3 * Math.sin(t * 2 + ph)}"/>`).join('');
-    // große liegende Batterie mit Ladebalken
-    const lvl = lerp(1, .08, ease(clamp(lt / (d * .9))));
-    const col = lvl > .5 ? '#5bd65b' : lvl > .25 ? '#ffd23f' : '#ff4040';
-    s += `<g transform="translate(540,900)">
-      <rect x="-330" y="-140" width="620" height="280" rx="40" fill="#22223a" stroke="#fff" stroke-width="14"/>
-      <rect x="290" y="-60" width="50" height="120" rx="12" fill="#fff"/>
-      <rect x="-300" y="-110" width="${560 * lvl}" height="220" rx="24" fill="${col}"/>
-      <text x="-20" y="35" text-anchor="middle" font-size="110" fill="#fff" stroke="${OL}" stroke-width="10" paint-order="stroke">${Math.round(lvl * 100)}%</text></g>`;
-    // Mond + Label
-    const ap = clamp((lt - .3) / .4);
-    s += `<g transform="translate(540,1230) scale(${easeOutBack(ap)})">
-      <rect x="-300" y="-70" width="600" height="140" rx="70" fill="#ffd23f" stroke="${OL}" stroke-width="9"/>
-      <text x="40" y="28" text-anchor="middle" font-size="76" fill="${OL}">= 1 NACHT</text>
-      <text x="-210" y="30" text-anchor="middle" font-size="80" class="emoji">🌙</text></g>`;
-    return cam(s, lerp(1, 1.1, ease(p)), 540, 1000);
-  },
-  6(lt, d, t, opt = {}) { // Platzhalter
-    const p = ease(clamp(lt / d));
-    let s = `<rect width="${W}" height="${H}" fill="#2a2148"/>`;
-    // Leuchtturm-Innenwand (runde Steine)
-    for (let r = 0; r < 14; r++) for (let c = 0; c < 7; c++) {
-      const x = c * 170 + (r % 2) * 85 - 60, y = 300 + r * 120;
-      s += `<rect x="${x}" y="${y}" width="160" height="110" rx="20" fill="#332a58" stroke="#211a3e" stroke-width="6"/>`;
-    }
-    s += `<rect x="0" y="1560" width="${W}" height="360" fill="#3d2a20"/><path d="M0,1560 h${W}" stroke="${OL}" stroke-width="10"/>`;
-    s += `<ellipse cx="540" cy="1000" rx="600" ry="800" fill="url(#spot)" opacity=".6"/>`;
-    // Platzhalter-Raster
-    const slots = [];
-    const cols = 4, rows = 3;
-    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) slots.push([170 + c * 245, 560 + r * 270]);
-    const highlight = opt.highlight ?? -1;
-    slots.forEach(([x, y], i) => {
-      const ap = clamp((lt - i * .06) / .3);
+  8(lt, d, t) { // Pinnwand mit 3 Plänen
+    let s = `<rect width="${W}" height="${H}" fill="#2a2038"/>`;
+    s += `<rect x="70" y="380" width="940" height="900" rx="20" fill="#c08a52" stroke="${OL}" stroke-width="12"/>`;
+    for (let i = 0; i < 60; i++) s += `<circle cx="${100 + (i * 157) % 880}" cy="${410 + (i * 97) % 840}" r="4" fill="#a87440"/>`;
+    const notes = [[280, 600, -6, '1', '📱'], [780, 640, 5, '2', '🕶️'], [530, 1020, -3, '3', '🧗']];
+    s += `<path d="M280,560 L780,600 L530,980 Z" fill="none" stroke="#ff2244" stroke-width="6"/>`;
+    notes.forEach(([x, y, r, n, em], i) => {
+      const ap = easeOutBack(clamp((lt - .2 - i * .25) / .3));
       if (ap <= 0) return;
-      const hl = i === highlight;
-      const pulse = hl ? 1 + .06 * Math.sin(t * 8) : 1;
-      s += `<g transform="translate(${x},${y}) scale(${easeOutBack(ap) * pulse})">
-        ${hl ? `<circle r="150" fill="url(#lampglow)"/>` : ''}
-        <path d="M-70,90 Q-70,20 0,20 Q70,20 70,90 Z" fill="${hl ? '#ffd23f' : 'rgba(255,255,255,.08)'}" stroke="${hl ? '#fff' : '#9b8fd0'}" stroke-width="6" stroke-dasharray="${hl ? '0' : '14 10'}"/>
-        <circle cx="0" cy="-35" r="52" fill="${hl ? '#ffd23f' : 'rgba(255,255,255,.08)'}" stroke="${hl ? '#fff' : '#9b8fd0'}" stroke-width="6" stroke-dasharray="${hl ? '0' : '14 10'}"/>
-        <text x="0" y="-12" text-anchor="middle" font-size="64" fill="${hl ? OL : '#c9c0f0'}">?</text></g>`;
+      s += `<g transform="translate(${x},${y}) rotate(${r}) scale(${ap})"><rect x="-150" y="-150" width="300" height="300" fill="#fff6a8" stroke="${OL}" stroke-width="7"/>
+        <circle cx="0" cy="-140" r="18" fill="#ff2244" stroke="${OL}" stroke-width="5"/>
+        <text x="0" y="-20" text-anchor="middle" font-size="64" fill="${OL}">PLAN ${n}</text><text x="0" y="100" text-anchor="middle" font-size="110" class="emoji">${em}</text></g>`;
     });
-    if (highlight >= 0) {
-      const [hx, hy] = slots[highlight];
-      const lp = clamp((lt - .25) / .35);
-      s += `<g transform="translate(${hx},${hy - 175}) scale(${easeOutBack(lp)})">
-        <rect x="-150" y="-50" width="300" height="80" rx="18" fill="#ff3b6b" stroke="#fff" stroke-width="6"/>
-        <text x="0" y="8" text-anchor="middle" font-size="44" fill="#fff">DEIN PLATZ</text>
-        <path d="M-18,30 L0,58 L18,30 Z" fill="#ff3b6b" stroke="#fff" stroke-width="5" stroke-linejoin="round"/></g>`;
-      const lp2 = clamp((lt - .9) / .35);
-      s += `<g transform="translate(540,390) scale(${easeOutBack(lp2)})">
-        <rect x="-330" y="-55" width="660" height="100" rx="50" fill="#fff" stroke="${OL}" stroke-width="8"/>
-        <text x="0" y="16" text-anchor="middle" font-size="48" fill="${OL}">FOLLOW = EINZIEHEN</text></g>`;
+    const nt = wordT('einer', 8);
+    if (t > nt) { // 2 von 3 bekommen ein ❌? – nein: großes „NUR 1 ÜBERLEBT“
+      const k = easeOutBack(clamp((t - nt) / .3));
+      s += `<g transform="translate(500,1375) scale(${k}) rotate(-4)"><rect x="-330" y="-60" width="660" height="120" rx="20" fill="#ff2244" stroke="#fff" stroke-width="8"/><text x="0" y="24" text-anchor="middle" font-size="64" fill="#fff">NUR 1 ÜBERLEBT</text></g>`;
     }
-    s += boy({x: 230, y: 1565, s: .72, expr: opt.expr || 'hopeful', lamp: true, t, pose: opt.pose || 'down'});
-    const zx = highlight >= 0 ? slots[highlight][0] : 540, zy = highlight >= 0 ? slots[highlight][1] : 1000;
-    return cam(s, lerp(1, opt.zoom || 1.08, p), zx, zy);
+    s += person({x: 950, y: 1440, s: .42, expr: 'determined', t, pose: 'fist'});
+    return cam(s, 1 + .06 * ease(clamp(lt / d)), 540, 900);
   },
-  7(lt, d, t) {
-    const out = SCENES[6](lt, d, t, {highlight: 6, expr: 'happy', pose: 'point', zoom: 1.12});
-    // +1 Hinweis
-    return out;
+  9(lt, d, t) { // Plan 1: virales Video faken
+    let s = sky('#ff7a3b', '#ffd23f', 0, t, 'sk9');
+    const views = Math.floor(Math.pow(clamp(lt / (d * .8)), 2.5) * 2400000);
+    const vtxt = views > 999999 ? (views / 1e6).toFixed(1).replace('.', ',') + ' MIO' : views.toLocaleString('de-DE');
+    const inner = `<rect x="-150" y="-300" width="300" height="600" rx="30" fill="#111"/>
+      ${person({x: 0, y: 230, s: .62, expr: 'happy', t, pose: 'cheer'})}
+      <text x="-130" y="270" font-size="34" fill="#fff">▶ ${vtxt} Aufrufe</text>
+      <text x="0" y="-235" text-anchor="middle" font-size="40" fill="#ff3b3b">● LIVE</text>`;
+    s += phone(540, 860, 1.3, inner);
+    for (let i = 0; i < 8; i++) { const y = 1300 - ((lt * 400 + i * 160) % 900), x = 140 + (i * 137) % 800; s += `<text x="${x}" y="${y}" text-anchor="middle" font-size="90" class="emoji" opacity=".9">${['🔥', '❤️', '😂', '🔥'][i % 4]}</text>`; }
+    s += `<g transform="translate(540,330) scale(${easeOutBack(clamp(lt / .3))})"><rect x="-200" y="-62" width="400" height="124" rx="62" fill="${OL}"/><text x="0" y="24" text-anchor="middle" font-size="70" fill="#ffd23f">PLAN 1</text></g>`;
+    return s;
   },
-  8(lt, d, t) { // Sonnenuntergang -> lila, Augen gehen an
-    const p = clamp(lt / d);
-    const k = ease(p);
-    const top = mixHex('#ff8a3d', '#2a0f4a', k), bot = mixHex('#ffd27a', '#7a2a8a', k);
-    let s = sky(top, bot, clamp((k - .5) * 2), t);
-    const sunY = lerp(1020, 1300, k);
-    s += `<circle cx="540" cy="${sunY}" r="${150}" fill="${mixHex('#ffe27a', '#ff5a3d', k)}" opacity="${1 - k * .5}"/>`;
-    s += sea(1250, t, mixHex('#3a3a7a', '#1a1040', k));
-    s += citySilhouette(1250, mixHex('#3a2a5a', '#120a28', k));
-    // Augen in der Stadt und im Wasser gehen nacheinander an
-    const eyes = [[120, 1100, .8], [930, 1060, .9], [400, 1150, .7], [700, 1120, .8], [250, 1210, .6], [840, 1200, .7], [560, 1060, .6], [60, 1260, 1]];
-    eyes.forEach(([x, y, sc], i) => { s += shadowEyes(x, y, sc, clamp((lt - .9 - i * .14) / .25), t, i); });
-    s += `<rect x="0" y="1480" width="${W}" height="440" fill="${mixHex('#4a3050', '#1d1430', k)}"/><path d="M0,1480 h${W}" stroke="${OL}" stroke-width="10"/>`;
-    s += boy({x: 540, y: 1500, s: .8, expr: lt > .9 ? 'scared' : 'neutral', lamp: true, t, shake: lt > .9 ? 4 : 0, pose: lt > 1.0 ? 'scared' : 'down', look: Math.sin(t * 2)});
-    return cam(s, lerp(1, 1.15, k), 540, 1400) + `<rect width="${W}" height="${H}" fill="url(#vign)"/>`;
+  10(lt, d, t) { // Plan 2: Account vom Beliebtesten klauen
+    let s = `<rect width="${W}" height="${H}" fill="#14102a"/>`;
+    for (let i = 0; i < 26; i++) { const x = (i * 41) % W, y = ((t * 300 + i * 173) % 2000) - 100; s += `<text x="${x}" y="${y}" font-size="34" fill="#3bff7a" opacity=".35" style="font-family:monospace">${(i * 7919 % 2 ? '1010110' : '0110100')}</text>`; }
+    s += `<circle cx="540" cy="900" r="460" fill="#8a4dff" opacity=".25"/>`;
+    s += person({x: 540, y: 1360, s: 1.0, expr: 'smug', t, pose: 'phone', look_: STAR});
+    s += tag(540, 740, '3,1 MIO', '#ffd23f', OL, 1.8);
+    const lk = clamp((lt - 1.2) / .4);
+    s += `<g transform="translate(870,1030) scale(${1 + .1 * Math.sin(t * 8)})"><text x="0" y="0" text-anchor="middle" font-size="170" class="emoji">${lk > .5 ? '🔓' : '🔒'}</text></g>`;
+    s += `<g transform="translate(250,1080) rotate(-8)"><rect x="-180" y="-50" width="360" height="100" rx="14" fill="#fff" stroke="${OL}" stroke-width="7"/><text x="0" y="16" text-anchor="middle" font-size="44" fill="${OL}">@MAX_OFFICIAL</text></g>`;
+    s += `<g transform="translate(540,330) scale(${easeOutBack(clamp(lt / .3))})"><rect x="-200" y="-62" width="400" height="124" rx="62" fill="#ffd23f"/><text x="0" y="24" text-anchor="middle" font-size="70" fill="${OL}">PLAN 2</text></g>`;
+    return cam(s, 1 + .07 * ease(clamp(lt / d)), 540, 900);
   },
-  9(lt, d, t) { // Optionen
-    let s = sky('#0a0620', '#2a0f4a', 1, t) + sea(1500, t, '#120a30');
-    // Augen ringsum
-    [[90, 420], [990, 520], [70, 1650], [1000, 1700], [160, 1880], [920, 400]].forEach(([x, y], i) => s += shadowEyes(x, y, .8, 1, t, i));
-    s += boy({x: 540, y: 820, s: .62, expr: 'scared', lamp: true, t, shake: 2, pose: 'scared', look: Math.sin(t * 1.5)});
-    // Frage
-    const q = TIMING.segments.find(x => x.text.startsWith('Was soll'));
-    const qp = clamp((t - q.t0 + .1) / .3);
-    s += `<g transform="translate(540,935) scale(${easeOutBack(qp)})"><text x="0" y="0" text-anchor="middle" font-size="88" fill="#fff" stroke="#000" stroke-width="18" paint-order="stroke">WAS SOLL ICH TUN?</text></g>`;
-    const opts = [['1', 'Licht an und durchhalten', '🔦', '#ffd23f'], ['2', 'Im Supermarkt Batterien suchen', '🛒', '#5bd6ff'], ['3', 'Den großen Scheinwerfer reparieren', '🔧', '#ff7ab0']];
-    opts.forEach(([n, label, em, col], i) => {
-      const seg = TIMING.segments.find(x => x.text.startsWith(n + ':'));
-      const ap = clamp((t - seg.t0 + .05) / .35);
-      if (ap <= 0) return;
-      const speaking = t >= seg.t0 && t < seg.t1;
-      const y = 1080 + i * 200, sc = easeOutBack(ap) * (speaking ? 1.04 : 1);
-      s += `<g transform="translate(540,${y}) scale(${sc})">
-        <rect x="-470" y="-80" width="940" height="160" rx="36" fill="${speaking ? col : '#fff'}" stroke="${OL}" stroke-width="9"/>
-        <circle cx="-375" cy="0" r="58" fill="${OL}"/><text x="-375" y="26" text-anchor="middle" font-size="76" fill="${col}">${n}</text>
-        <text x="-290" y="16" font-size="${Math.min(48, 48 * 620 / measure(label.toUpperCase(), 48))}" fill="${OL}">${label.toUpperCase()}</text>
-        <text x="395" y="24" text-anchor="middle" font-size="66" class="emoji">${em}</text></g>`;
+  11(lt, d, t) { // Plan 3: nachts über die Mauer
+    let s = sky('#050616', '#1d1846', 1, t, 'sk11');
+    s += `<circle cx="820" cy="420" r="80" fill="#e9edff" stroke="${OL}" stroke-width="6"/>`;
+    s += wall(1500, 980, '#4a4e66', t);
+    // Leiter
+    s += `<g transform="translate(560,0)"><path d="M-70,1520 L-40,520 M70,1520 L40,520" stroke="#a0702a" stroke-width="20" stroke-linecap="round"/>`;
+    for (let i = 0; i < 12; i++) { const y = 1480 - i * 82, w = lerp(70, 42, i / 12); s += `<path d="M${-w},${y} L${w},${y}" stroke="#a0702a" stroke-width="14" stroke-linecap="round"/>`; }
+    s += `</g>`;
+    const cl = ease(clamp(lt / (d * .9)));
+    s += person({x: 560, y: lerp(1500, 900, cl), s: .55, expr: 'determined', t, pose: 'cheer', c: {top: '#2a2a3a', topShade: '#1a1a26'}});
+    // Scheinwerfer der Drohne
+    const ang = Math.sin(t * 1.5) * 25;
+    s += `<g transform="translate(200,420) rotate(${ang + 40})"><path d="M0,0 L900,-160 L900,160 Z" fill="#fff6b0" opacity=".18"/></g>` + drone(200, 420, .9, t);
+    // Augen über der Mauer (dahinter)
+    [[200, 470], [860, 500]].forEach(([x, y]) => s += `<g filter="url(#glow)" opacity="${.5 + .5 * Math.sin(t * 2)}"><ellipse cx="${x - 16}" cy="${y}" rx="9" ry="12" fill="#ff3b3b"/><ellipse cx="${x + 16}" cy="${y}" rx="9" ry="12" fill="#ff3b3b"/></g>`);
+    s += `<rect x="0" y="1500" width="${W}" height="420" fill="#1a1a2a"/>`;
+    s += `<g transform="translate(540,330) scale(${easeOutBack(clamp(lt / .3))})"><rect x="-200" y="-62" width="400" height="124" rx="62" fill="#ff2244"/><text x="0" y="24" text-anchor="middle" font-size="70" fill="#fff">PLAN 3</text></g>`;
+    return cam(s, 1 + .1 * cl, 540, 800);
+  },
+  12(lt, d, t) { // Abschluss: drei Pläne, Einsatz
+    let s = `<rect width="${W}" height="${H}" fill="#140c24"/><rect width="${W}" height="${H}" fill="url(#redvign)" opacity="${.5 + .3 * Math.sin(t * 4)}"/>`;
+    const plans = [['1', 'VIRALES VIDEO FAKEN', '📱', '#ffd23f'], ['2', 'ACCOUNT VOM STAR KLAUEN', '🕶️', '#b98cff'], ['3', 'ÜBER DIE MAUER KLETTERN', '🧗', '#ff6b85']];
+    plans.forEach(([n, label, em, col], i) => {
+      const ap = easeOutBack(clamp((lt - i * .12) / .3));
+      const y = 470 + i * 190;
+      s += `<g transform="translate(540,${y}) scale(${ap})"><rect x="-470" y="-78" width="940" height="156" rx="34" fill="#fff" stroke="${OL}" stroke-width="9"/>
+        <circle cx="-378" cy="0" r="58" fill="${OL}"/><text x="-378" y="27" text-anchor="middle" font-size="78" fill="${col}">${n}</text>
+        <text x="-290" y="16" font-size="${fitText(label, 600, 48)}" fill="${OL}">${label}</text>
+        <text x="400" y="24" text-anchor="middle" font-size="68" class="emoji">${em}</text></g>`;
     });
+    s += person({x: 540, y: 1580, s: .72, expr: 'scared', t, pose: 'scared', look: Math.sin(t * 1.6), shake: 2});
+    s += tag(540, 1580 - 560 * .72 - 30, '0', '#ff2244', '#fff', 1.2);
+    const wf = wordT('falsch', 12);
+    if (t > wf) { const k = easeOutBack(clamp((t - wf) / .3)); s += `<g transform="translate(540,1030) scale(${k}) rotate(-3)"><text x="0" y="0" text-anchor="middle" font-size="64" fill="#fff" stroke="#000" stroke-width="14" paint-order="stroke">FALSCH = ICH BIN WEG 💀</text></g>`; }
     const last = TIMING.segments[TIMING.segments.length - 1];
-    const cp = clamp((t - last.t1 - .1) / .35);
-    if (cp > 0) {
-      const pulse = 1 + .05 * Math.sin(t * 7);
-      s += `<g transform="translate(540,1700) scale(${easeOutBack(cp) * pulse})">
-        <rect x="-420" y="-62" width="840" height="124" rx="62" fill="#ff3b6b" stroke="#fff" stroke-width="7"/>
-        <text x="0" y="20" text-anchor="middle" font-size="54" fill="#fff">KOMMENTIERE 1, 2 ODER 3! 👇</text></g>`;
-    }
+    const cp = clamp((t - last.t1 - .05) / .35);
+    if (cp > 0) s += `<g transform="translate(540,1720) scale(${easeOutBack(cp) * (1 + .05 * Math.sin(t * 7))})"><rect x="-440" y="-66" width="880" height="132" rx="66" fill="#ff2244" stroke="#fff" stroke-width="8"/><text x="0" y="24" text-anchor="middle" font-size="62" fill="#fff">1, 2 ODER 3? 👇</text></g>`;
     return s;
   },
 };
@@ -508,14 +438,15 @@ window.renderAt = (t) => {
   const sc = Object.entries(TIMING.scenes).find(([k, v]) => t >= v.start && t < v.end) || Object.entries(TIMING.scenes).slice(-1)[0];
   const n = +sc[0], st = n === 1 ? 0 : sc[1].start, lt = t - st, d = sc[1].end - st;
   let body = SCENES[n](lt, d, t);
-  // kurzer Schnitt-Pop
   const pop = n > 1 ? clamp(lt / .18) : 1;
-  body = cam(body, lerp(1.05, 1, ease(pop)), 540, 960);
-  const hudOpts = {};
-  if (n === 4 || n === 5) { hudOpts.blink = 'bat'; if (n === 5) hudOpts.blinkCol = '#ff4040'; }
-  if (n === 7) { hudOpts.pop = 'mit'; hudOpts.popT = lt / .5; }
-  const flash = n > 1 && lt < .1 ? `<rect width="${W}" height="${H}" fill="#fff" opacity="${.25 * (1 - lt / .1)}"/>` : '';
-  document.getElementById('stage').innerHTML = DEFS + body + flash + hud(t, hudOpts) + (n === 9 ? '' : captions(t));
+  body = cam(body, lerp(1.06, 1, ease(pop)), 540, 960);
+  const o = {};
+  if (n === 4 || n === 5) o.blink = 'rank';
+  if (n === 5 || n === 12) o.blink = 'fol';
+  if (n === 6) o.blink = 'days';
+  const flash = n > 1 && lt < .1 ? `<rect width="${W}" height="${H}" fill="#fff" opacity="${.3 * (1 - lt / .1)}"/>` : '';
+  const capY = n === 12 ? 1760 : 1560;
+  document.getElementById('stage').innerHTML = DEFS + body + flash + hud(t, o) + (n === 12 && t > TIMING.segments[TIMING.segments.length - 1].t1 ? '' : captions(t, capY));
 };
 </script>
 </body></html>

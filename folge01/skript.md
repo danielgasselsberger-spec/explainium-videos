@@ -1,39 +1,42 @@
-# Folge 1: „Der letzte Leuchtturm“
+# Folge 1: „0 Follower“  (≈ 41 s, Stimme: Andrew Multilingual)
 
-## Skript (eine Szene pro Satz)
-1. In meiner Stadt kommen nachts die Schatten. Und ich bin allein.
-2. Alle anderen sind weg. Nur ich und dieser alte Leuchtturm.
-3. Licht ist das Einzige, wovor die Schatten Angst haben.
-4. Mein Vorrat: eine Taschenlampe. Und eine einzige Batterie.
-5. Die hält genau eine Nacht.
-6. Aber ich muss nicht allein bleiben.
-7. Jeder Follow ist ein neuer Mitbewohner im Leuchtturm.
-8. Die Sonne geht unter. Und ich höre schon etwas.
-9. Was soll ich tun?
-   - 1: Licht an und durchhalten
-   - 2: Im Supermarkt Batterien suchen
-   - 3: Den großen Scheinwerfer reparieren
+## Skript
+1. In meiner Stadt fliegt jeden Freitag raus, wer die wenigsten Follower hat.
+2. Raus heißt: hinter die Mauer. Von da kam noch nie jemand zurück.
+3. Letzten Freitag hat es meinen besten Freund erwischt.
+4. Und jetzt rate mal, wer diese Woche Letzter ist.
+5. Ich. Mit null Followern.
+6. Freitag ist in drei Tagen.
+7. Jeder Follow hier zählt bei uns. Du kannst mich retten.
+8. Ich habe drei Pläne. Aber nur einer überlebt den Freitag.
+9. Plan eins: Ich fake ein virales Video.
+10. Plan zwei: Ich klaue den Account vom beliebtesten Typen der Stadt.
+11. Plan drei: Ich klettere heute Nacht über die Mauer und hole meinen Freund zurück.
+12. Schreib die Nummer. Wählst du falsch, bin ich Freitag weg.
 
 ## Szenenliste
-| # | Hintergrund | Figur / Ausdruck | Kamera | Labels |
-|---|---|---|---|---|
-| 1 | Dunkle Straße, Häuser, kaputte Laterne, Schatten-Augen in Gassen | Junge mittig, traurig | langsamer Zoom rein auf die Figur | „FOLGE 1 · DER LETZTE LEUCHTTURM“ |
-| 2 | Leuchtturm am Hafen, leere dunkle Stadt dahinter | Junge klein an der Tür, neutral | langsamer Zoom raus | – |
-| 3 | Leuchtturm, Lichtkegel schwenkt, Schatten fliehen und schrumpfen | Junge entschlossen | leichter Schwenk | – |
-| 4 | Tisch im Spotlight: Taschenlampe + eine Batterie (Nahaufnahme) | – | Zoom rein auf Batterie | „x1“, 🔋-Zähler blinkt |
-| 5 | Batterie-Ladebalken läuft runter, Mond-Symbol | – | Zoom rein | „= 1 NACHT“, 🔋-Zähler blinkt rot |
-| 6 | Leuchtturm-Innenraum, viele leere „?“-Platzhalter | Junge hoffnungsvoll | langsamer Zoom rein | – |
-| 7 | wie 6, ein Platz leuchtet | Junge hoffnungsvoll, zeigt | Zoom auf „DEIN PLATZ“ | „DEIN PLATZ“, „FOLLOW = EINZIEHEN“ |
-| 8 | Sonnenuntergang über dem Meer, Himmel wird lila | Junge erschrocken, zittert | Zoom rein | Schatten-Augen gehen nacheinander an |
-| 9 | Nacht, Leuchtturm | Junge klein oben, erschrocken | – | Optionen 1/2/3 groß, „KOMMENTIERE 1, 2 ODER 3!“ |
+| # | Bild | Figur | Kamera / Effekt |
+|---|---|---|---|
+| 1 | Bunte Stadt, Ranglisten-Tafel, Leute mit Follower-Zahlen über dem Kopf | Held mit „?“ über dem Kopf, nervös | Zoom rein, Titel „0 FOLLOWER · FOLGE 1“ |
+| 2 | Mauer mit Tor, Schild „FREITAG 18:00 – AUSSORTIERUNG“, rote Augen dahinter | Jemand wird von 2 Drohnen ins Tor gezogen | Zoom raus |
+| 3 | Polaroid „JONAS ♥“ | Held traurig | Stempel „RAUS“ knallt auf „erwischt“, Wackler, rote Vignette |
+| 4 | Rangliste nah, #9.994 … #10.000 „???“ blinkt rot | – | Zoom auf letzte Zeile, 📉 blinkt |
+| 5 | Rote Strahlen | Held geschockt | Riesige „👥 0“ knallt bei „null“ rein, Screenshake |
+| 6 | Countdown 71:59:59 läuft, Kalender MO–FR, 💀 über FR | – | ⏳ blinkt |
+| 7 | Handy mit Profil @der_letzte, „+ FOLGEN“-Button | – | Finger tippt → „✓ FOLGE ICH“, +1, Herzen |
+| 8 | Pinnwand mit PLAN 1/2/3, rote Fäden | Held entschlossen, Faust | „NUR 1 ÜBERLEBT“ |
+| 9 | Handy LIVE, Aufrufe zählen hoch bis 2,4 Mio | Held jubelt im Video | fliegende 🔥❤️😂 |
+| 10 | Matrix-Code, lila | @MAX_OFFICIAL mit 3,1 MIO, 🔒 → 🔓 | Zoom rein |
+| 11 | Nacht, Mauer, Leiter, Drohnen-Scheinwerfer | Held in dunklem Hoodie klettert | Kamera folgt nach oben |
+| 12 | 3 Plan-Karten | Held mit „👥 0“, zittert | „FALSCH = ICH BIN WEG 💀“, „1, 2 ODER 3? 👇“ |
 
 ## Caption (TikTok / Instagram)
-In meiner Stadt kommen nachts die Schatten – und ich hab nur eine Batterie. 🔦🌙
-Was soll ich tun?
-1️⃣ Licht an und durchhalten
-2️⃣ Im Supermarkt Batterien suchen
-3️⃣ Den großen Scheinwerfer reparieren
-Schreib deine Zahl in die Kommentare – die meisten Stimmen entscheiden Folge 2! 👇
-Und: Jeder Follow zieht als neuer Mitbewohner in den Leuchtturm ein. 🏠
+In meiner Stadt fliegt jeden Freitag raus, wer die wenigsten Follower hat. Ich hab 0. 💀
+Nur EIN Plan rettet mich:
+1️⃣ Virales Video faken
+2️⃣ Den Account vom beliebtesten Typen klauen
+3️⃣ Nachts über die Mauer & Jonas zurückholen
+Schreib die Nummer 👇 Die meisten Stimmen entscheiden Folge 2.
+(Und jeder Follow zählt in meiner Stadt. Wirklich.)
 
-#derletzteleuchtturm #interaktiv #duentscheidest #cartoon #animation #story #serie #fyp
+#0follower #duentscheidest #interaktiv #storytime #animation #cartoon #serie #fyp
