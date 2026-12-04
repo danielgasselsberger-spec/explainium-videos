@@ -233,12 +233,18 @@ def build_grid():
     return objs
 
 
+RAIN_BOUNDS = None  # (x0, x1, y0, y1, z0, z1) – Szene kann das überschreiben
+FOG_BOUNDS = None   # (x0, x1, y0, y1, z0, z1)
+FOG_DENSITY = 0.045
+
+
 def build_rain(n=1700):
+    x0, x1, y0, y1, z0, z1 = RAIN_BOUNDS or (-ALLEY_W + 0.1, ALLEY_W - 0.1, 1.5, ALLEY_END + 4, 0.0, 15)
     verts, faces = [], []
     for i in range(n):
-        x = rng.uniform(-ALLEY_W + 0.1, ALLEY_W - 0.1)
-        y = rng.uniform(1.5, ALLEY_END + 4)
-        z = rng.uniform(0.0, 15)
+        x = rng.uniform(x0, x1)
+        y = rng.uniform(y0, y1)
+        z = rng.uniform(z0, z1)
         L = rng.uniform(0.25, 0.55)
         w = 0.0025 + 0.002 * rng.random()
         dx = 0.06  # leichte Schräge
@@ -655,9 +661,9 @@ FOG_OBJ = None
 def set_fog(on):
     global FOG_OBJ
     if on and FOG_OBJ is None:
-        v = [(-ALLEY_W - 0.1, -1.2, 0), (ALLEY_W + 0.1, -1.2, 0), (ALLEY_W + 0.1, FAR_Y - 0.3, 0),
-             (-ALLEY_W - 0.1, FAR_Y - 0.3, 0)]
-        v += [(x, y, 16) for x, y, _ in v]
+        x0, x1, y0, y1, z0, z1 = FOG_BOUNDS or (-ALLEY_W - 0.1, ALLEY_W + 0.1, -1.2, FAR_Y - 0.3, 0, 16)
+        v = [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0)]
+        v += [(x, y, z1) for x, y, _ in v]
         f = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
         me = bpy.data.meshes.new("fog")
         me.from_pydata(v, [], f)
@@ -670,7 +676,7 @@ def set_fog(on):
                 nt.nodes.remove(n)
         out = next(n for n in nt.nodes if n.bl_idname == "ShaderNodeOutputMaterial")
         vol = nt.nodes.new("ShaderNodeVolumePrincipled")
-        vol.inputs["Density"].default_value = 0.045
+        vol.inputs["Density"].default_value = FOG_DENSITY
         vol.inputs["Anisotropy"].default_value = 0.45
         vol.inputs["Color"].default_value = (0.9, 0.92, 1.0, 1)
         nt.links.new(vol.outputs[0], out.inputs["Volume"])
@@ -712,7 +718,13 @@ def main():
     ap.add_argument("--scale", type=int, default=100, help="Prozent von 1080x1920")
     ap.add_argument("--samples", type=int, default=0, help="0 = Standard je Schritt")
     ap.add_argument("--only", type=int, nargs="*", default=None)
+    ap.add_argument("--scene", help="Szenen-Datei (z. B. scenes/city.py); Standard: die Gasse")
     args = ap.parse_args(argv)
+    if args.scene:
+        # Die Szenen-Datei läuft im Namensraum dieses Moduls und kann
+        # build_geometry, setup_lights, setup_world, setup_camera, FLAT, RAIN_BOUNDS,
+        # FOG_BOUNDS, FOG_DENSITY usw. überschreiben und alle Helfer (box, cyl, blob, wire) nutzen.
+        exec(compile(open(args.scene, encoding="utf-8").read(), args.scene, "exec"), globals())
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene

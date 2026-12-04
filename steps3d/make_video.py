@@ -36,6 +36,23 @@ STEPS = [
 HOOK = ("step_0_blockout.png", 1.4)
 OUTRO = 2.2      # Endbild ohne Nummer
 TRANS = 0.38     # Dauer des Licht-Wipes
+HOOK_TITLE, HOOK_SUB = "How?", "8 steps"
+
+
+def apply_config(path):
+    """Optionale JSON-Datei: {"hook_title": "...", "hook_sub": "...",
+    "steps": [{"label": "...", "sub": "...", "dur": 1.7}, ... 8 Einträge]}"""
+    global STEPS, HOOK_TITLE, HOOK_SUB
+    import json
+    cfg = json.load(open(path, encoding="utf-8"))
+    HOOK_TITLE = cfg.get("hook_title", HOOK_TITLE)
+    HOOK_SUB = cfg.get("hook_sub", HOOK_SUB)
+    new = []
+    for base, over in zip(STEPS, cfg.get("steps", []) + [{}] * 8):
+        img, label, sub, dur, col, dr = base
+        new.append((img, over.get("label", label), over.get("sub", sub), over.get("dur", dur),
+                    tuple(over.get("color", col)), over.get("dir", dr)))
+    STEPS = new
 
 
 # ------------------------------------------------------------------ grade ---
@@ -133,11 +150,11 @@ def hook_layer(t):
     d = ImageDraw.Draw(lay)
     s = ease_out_back(t / 0.4)
     if s > 0.02:
-        draw_text_center(d, (W // 2, 520), "How?", font(FONT_BLACK, max(int(190 * s), 8)), YELLOW,
+        draw_text_center(d, (W // 2, 520), HOOK_TITLE, font(FONT_BLACK, max(int(190 * s), 8)), YELLOW,
                          stroke=max(int(11 * s), 1))
     s2 = ease_out_back((t - 0.2) / 0.4)
     if s2 > 0.02:
-        draw_text_center(d, (W // 2, 680), "8 steps", font(FONT_BLACK, max(int(110 * s2), 8)), (255, 255, 255),
+        draw_text_center(d, (W // 2, 680), HOOK_SUB, font(FONT_BLACK, max(int(110 * s2), 8)), (255, 255, 255),
                          stroke=max(int(9 * s2), 1))
     return lay
 
@@ -207,7 +224,10 @@ def main():
     ap.add_argument("--renders", default=os.path.join(HERE, "renders"))
     ap.add_argument("--out", default=os.path.join(HERE, "how_8_steps.mp4"))
     ap.add_argument("--no-audio", action="store_true")
+    ap.add_argument("--config", help="JSON mit eigenen Texten (siehe apply_config)")
     args = ap.parse_args()
+    if args.config:
+        apply_config(args.config)
 
     def load(name):
         im = Image.open(os.path.join(args.renders, name)).convert("RGB")
