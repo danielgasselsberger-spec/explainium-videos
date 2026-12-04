@@ -1,2 +1,3 @@
 steps3d/renders*/
 *.wav
+__pycache__/
