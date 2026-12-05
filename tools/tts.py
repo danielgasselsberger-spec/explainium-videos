@@ -36,8 +36,38 @@ def _piper():
     return b
 
 
-def speak(text, out_wav, speed=0.92):
-    """Spricht `text` in out_wav. speed < 1 = schneller. Gibt Dauer und geschätzte Wort-Zeiten zurück."""
+EDGE_VOICES = {"andrew": "en-US-AndrewMultilingualNeural"}
+
+
+def speak_edge(text, out_wav, voice="andrew", rate="+6%"):
+    """Edge-Stimme (Andrew …). Python mit edge-tts: EDGE_PY (sonst dieses Python)."""
+    import json
+    import sys
+    py = os.environ.get("EDGE_PY") or sys.executable
+    mp3, js = out_wav + ".mp3", out_wav + ".json"
+    here = os.path.dirname(os.path.abspath(__file__))
+    import time
+    for attempt in range(4):  # der Dienst bricht gelegentlich ab -> neu versuchen
+        r = subprocess.run([py, os.path.join(here, "edge_say.py"), text, mp3, js, EDGE_VOICES.get(voice, voice), rate],
+                           capture_output=True)
+        if r.returncode == 0 and os.path.getsize(mp3) > 0:
+            break
+        time.sleep(2 * (attempt + 1))
+    else:
+        raise RuntimeError("Edge-TTS fehlgeschlagen: " + r.stderr.decode()[-400:])
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", mp3, "-ac", "1", "-ar", "24000", out_wav], check=True)
+    with wave.open(out_wav) as w:
+        dur = w.getnframes() / w.getframerate()
+    words = [tuple(x) for x in json.load(open(js))]
+    os.remove(mp3)
+    os.remove(js)
+    return dur, words
+
+
+def speak(text, out_wav, speed=0.92, voice="piper", rate="+6%"):
+    """Spricht `text` in out_wav. speed < 1 = schneller. Gibt Dauer und Wort-Zeiten zurück."""
+    if voice != "piper":
+        return speak_edge(text, out_wav, voice, rate)
     subprocess.run([_piper(), "-m", _voice(), "-f", out_wav, "--length-scale", str(speed)],
                    input=text.encode("utf-8"), check=True, capture_output=True)
     with wave.open(out_wav) as w:

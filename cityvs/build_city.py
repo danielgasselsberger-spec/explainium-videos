@@ -209,9 +209,16 @@ def build(ronaldo, messi):
     # Boden: Straße + Rasen
     bx("ground", -80, 80, -40, 200, -0.2, 0, mat("grass", (0.16, 0.38, 0.1), 0.9))
     put(K.box("road", -4, 4, -40, 200, -0.2, 0.02, "city"), mat("asphalt", (0.07, 0.07, 0.08), 0.85))
-    for k in range(40):
-        y = -20 + k * 5
-        bx(f"dash{k}", -0.12, 0.12, y, y + 2.5, 0.02, 0.03, mat("paint", (0.95, 0.95, 0.9), 0.6))
+    # Grenze: durchgehende Linie, links rot, rechts blau
+    bx("border_red", -0.22, 0.0, -40, 118, 0.02, 0.035, mat("paint_red", R_RED, 0.5))
+    bx("border_blue", 0.0, 0.22, -40, 118, 0.02, 0.035, mat("paint_blue", M_BLUE, 0.5))
+    # Grenzbogen über der Straße
+    for sx, col in ((-1, R_RED), (1, M_BLUE)):
+        bx(f"arch_post{sx}", 3.6 * sx - 0.25, 3.6 * sx + 0.25, 15.75, 16.25, 0, 6.5, mat("pole", (0.8, 0.8, 0.82)))
+        x0, x1 = (-4.0, 0.0) if sx < 0 else (0.0, 4.0)
+        bx(f"arch_banner{sx}", x0, x1, 15.8, 16.2, 5.2, 6.6, mat(f"arch{col}", col, 0.6))
+    text("arch_text_l", "RONALDO", (-2.0, 15.75, 5.9), 0.75, mat("title_white", (1, 1, 1), 0.4, emit=0.6))
+    text("arch_text_r", "MESSI", (2.0, 15.75, 5.9), 0.75, mat("title_white", (1, 1, 1), 0.4, emit=0.6))
     # Bodenflächen der Städte (Plätze)
     bx("plazaL", -40, -6.4, -20, 90, 0, 0.05, mat("plazaL", (0.5, 0.42, 0.38), 0.9))
     bx("plazaR", 6.4, 40, -20, 90, 0, 0.05, mat("plazaR", (0.5, 0.52, 0.56), 0.9))
@@ -226,8 +233,13 @@ def build(ronaldo, messi):
         a = 2 * math.pi * i / 48
         x, y = 22 * math.cos(a), 125 + 14 * math.sin(a)
         col = R_RED if x < 0 else M_BLUE
-        bx(f"stad{i}", x - 1.6, x + 1.6, y - 1.6, y + 1.6, 0, 14 + 2 * math.sin(a * 3) ** 2,
+        bx(f"stad{i}", x - 1.6, x + 1.6, y - 1.6, y + 1.6, 0, 9 + 1.5 * math.sin(a * 3) ** 2,
            mat(f"stad{col}", col, 0.6), rot=(0, 0, 0))
+        xi, yi = 18.5 * math.cos(a), 125 + 11 * math.sin(a)  # innerer, niedriger Tribünenring
+        bx(f"stadin{i}", xi - 1.3, xi + 1.3, yi - 1.3, yi + 1.3, 0, 4.5, mat("seats", (0.85, 0.85, 0.88), 0.6))
+    bx("pitch", -15, 15, 117, 133, 0, 0.08, mat("pitch", (0.1, 0.5, 0.12), 0.8))
+    bx("pitch_line", -0.08, 0.08, 117, 133, 0.08, 0.09, mat("paint", (0.95, 0.95, 0.9), 0.6))
+    bx("pitch_line2", -15, 15, 124.92, 125.08, 0.08, 0.09, mat("paint", (0.95, 0.95, 0.9), 0.6))
     # Der Junge: halb rot / halb blau? -> neutral weiß, mit Ball
     person("boy", 0.0, 6.0, 1.0, (0.95, 0.95, 0.95), (0.12, 0.2, 0.45), ball=True)
 
@@ -239,6 +251,12 @@ SHOTS = {
     "messi":   dict(loc=(-2.5, -4, 3.0), rot=(84, 0, -28), lens=24),
     "boy":     dict(loc=(0.35, 3.3, 0.9), rot=(90, 0, 4), lens=35, dof=2.75),
     "high":    dict(loc=(0, -22, 26), rot=(50, 0, 0), lens=28),
+    "top":     dict(loc=(0, 34, 72), rot=(0, 0, 0), lens=24),
+    "ronaldo_sign":   dict(loc=(-3.0, -9, 2.5), rot=(100, 0, 24), lens=32),
+    "messi_sign":     dict(loc=(3.0, -9, 2.5), rot=(100, 0, -24), lens=32),
+    "border":  dict(loc=(0, -2, 0.45), rot=(88, 0, 0), lens=20),
+    "boy_low": dict(loc=(0.1, 4.1, 0.35), rot=(104, 0, 2), lens=24, dof=1.95),
+    "stadium": dict(loc=(0, 88, 26), rot=(58, 0, 0), lens=26),
 }
 
 

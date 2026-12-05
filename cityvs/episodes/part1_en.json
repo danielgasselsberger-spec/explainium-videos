@@ -1,0 +1,87 @@
+{
+  "teil": 1,
+  "lang": "en",
+  "voice": "andrew",
+  "ronaldo": 0,
+  "messi": 0,
+  "caption": "Two cities. One border. YOU decide who wins. Comment RONALDO or MESSI 👇 #ronaldo #messi #football #cr7 #goat",
+  "lines": [
+    {
+      "shot": "high",
+      "zoom": "in",
+      "card": "title",
+      "text": "Two cities. Right next to each other. And you decide which one wins."
+    },
+    {
+      "shot": "wide",
+      "zoom": "in",
+      "text": "On the left, Ronaldo City. On the right, Messi City. Only one street between them."
+    },
+    {
+      "shot": "top",
+      "zoom": "out",
+      "text": "From above: same size, same streets. Perfectly equal. For now."
+    },
+    {
+      "shot": "ronaldo",
+      "zoom": "in",
+      "text": "Ronaldo City: red roofs, green and red flags, and a seven on every corner."
+    },
+    {
+      "shot": "ronaldo_sign",
+      "zoom": "in",
+      "text": "But look closely. Nobody lives here. Not a single person."
+    },
+    {
+      "shot": "messi",
+      "zoom": "in",
+      "text": "Messi City is sky blue and white, with a number ten on every flag."
+    },
+    {
+      "shot": "messi_sign",
+      "zoom": "in",
+      "text": "And it's just as empty."
+    },
+    {
+      "shot": "border",
+      "zoom": "in",
+      "text": "Right in the middle is the border. Red on one side. Blue on the other."
+    },
+    {
+      "shot": "boy",
+      "zoom": "in",
+      "text": "And this kid lives right on that line. The only person in both cities. And he still hasn't picked a side."
+    },
+    {
+      "shot": "high",
+      "zoom": "out",
+      "card": "ronaldo_rule",
+      "text": "Here's how it works. Every comment that says Ronaldo brings one new resident to Ronaldo City."
+    },
+    {
+      "shot": "wide",
+      "zoom": "out",
+      "card": "messi_rule",
+      "text": "Every comment that says Messi moves one new resident into Messi City."
+    },
+    {
+      "shot": "top",
+      "zoom": "in",
+      "card": "follower",
+      "text": "And every new follower builds one new house. But only in the city that's winning."
+    },
+    {
+      "shot": "stadium",
+      "zoom": "in",
+      "card": "stadium",
+      "text": "At the end, the bigger city takes the stadium. Forever."
+    },
+    {
+      "shot": "boy_low",
+      "zoom": "in",
+      "card": "cta",
+      "text": "So. Ronaldo or Messi? Comment now. In part two, I count every single comment."
+    }
+  ],
+  "rate": "+12%"
+}

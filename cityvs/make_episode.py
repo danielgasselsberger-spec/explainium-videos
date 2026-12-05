@@ -30,7 +30,18 @@ FONT_BLACK = os.path.join(HERE, "..", "steps3d", "Inter-Black.otf")
 FONT_BOLD = os.path.join(HERE, "..", "steps3d", "Inter-ExtraBold.otf")
 YELLOW, DARK, WHITE = (247, 201, 40), (20, 20, 22), (255, 255, 255)
 RED, BLUE = (205, 30, 35), (60, 140, 235)
-PAD = 0.25  # Pause nach jeder Zeile
+PAD = 0.15  # Pause nach jeder Zeile
+TXT = {
+    "de": dict(res="Einwohner", part="TEIL", comment="Kommentar:", plus="= +1 Einwohner in {city}",
+               write="Schreib in die Kommentare:", each="Jeder Kommentar = 1 Einwohner",
+               follow_t="+1 FOLLOWER", follow_s="= +1 Haus", follow_s2="für die Stadt, die vorne liegt",
+               stad_t="DAS STADION", stad_s="bekommt die größere Stadt"),
+    "en": dict(res="residents", part="PART", comment="Comment:", plus="= +1 resident in {city}",
+               write="Comment now:", each="Every comment = 1 resident",
+               follow_t="+1 FOLLOWER", follow_s="= +1 new house", follow_s2="for the city that's winning",
+               stad_t="THE STADIUM", stad_s="goes to the bigger city"),
+}
+L = TXT["de"]
 
 
 def F(path, size):
@@ -57,9 +68,9 @@ def scoreboard(d, ronaldo, messi, teil):
         d.rounded_rectangle((x0, y0, x1, y0 + h), 28, fill=col + (235,), outline=WHITE + (255,), width=5)
         cx = (x0 + x1) // 2
         d.text((cx, y0 + 42), name, font=F(FONT_BLACK, 40), fill=WHITE, anchor="mm")
-        d.text((cx, y0 + 103), f"{n} Einwohner", font=F(FONT_BOLD, 44), fill=WHITE, anchor="mm")
+        d.text((cx, y0 + 103), f"{n} {L['res']}", font=F(FONT_BOLD, 44), fill=WHITE, anchor="mm")
     d.rounded_rectangle((W // 2 - 62, y0 + h - 4, W // 2 + 62, y0 + h + 50), 20, fill=DARK + (230,))
-    d.text((W // 2, y0 + h + 23), f"TEIL {teil}", font=F(FONT_BLACK, 30), fill=YELLOW, anchor="mm")
+    d.text((W // 2, y0 + h + 23), f"{L['part']} {teil}", font=F(FONT_BLACK, 30), fill=YELLOW, anchor="mm")
     d.ellipse((W // 2 - 46, y0 + h / 2 - 46, W // 2 + 46, y0 + h / 2 + 46), fill=DARK + (255,), outline=WHITE, width=5)
     d.text((W // 2, y0 + h / 2), "VS", font=F(FONT_BLACK, 40), fill=YELLOW, anchor="mm")
 
@@ -124,15 +135,15 @@ def card(lay, kind, t):
         w, h = 820 * s, 330 * s
         d.rounded_rectangle((cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2), 40, fill=WHITE + (245,),
                             outline=col + (255,), width=10)
-        d.text((cx, cy - 95 * s), "Kommentar:", font=F(FONT_BOLD, int(46 * s)), fill=DARK, anchor="mm")
+        d.text((cx, cy - 95 * s), L["comment"], font=F(FONT_BOLD, int(46 * s)), fill=DARK, anchor="mm")
         d.text((cx, cy - 10 * s), f"„{word}“", font=F(FONT_BLACK, int(100 * s)), fill=col, anchor="mm")
-        d.text((cx, cy + 95 * s), f"= +1 Einwohner in {city}", font=F(FONT_BOLD, int(44 * s)), fill=DARK,
+        d.text((cx, cy + 95 * s), L["plus"].format(city=city), font=F(FONT_BOLD, int(44 * s)), fill=DARK,
                anchor="mm")
     elif kind == "cta":
         w, h = 900 * s, 380 * s
         d.rounded_rectangle((cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2), 40, fill=DARK + (235,),
                             outline=YELLOW + (255,), width=8)
-        d.text((cx, cy - 110 * s), "Schreib in die Kommentare:", font=F(FONT_BOLD, int(48 * s)), fill=WHITE,
+        d.text((cx, cy - 110 * s), L["write"], font=F(FONT_BOLD, int(48 * s)), fill=WHITE,
                anchor="mm")
         fb = F(FONT_BLACK, max(int(92 * s), 4))
         parts = [("RONALDO", (255, 80, 80)), (" / ", WHITE), ("MESSI", (110, 180, 255))]
@@ -141,8 +152,20 @@ def card(lay, kind, t):
         for p, c in parts:
             d.text((x, cy + 10 * s), p, font=fb, fill=c, anchor="lm")
             x += d.textlength(p, font=fb)
-        d.text((cx, cy + 120 * s), "Jeder Kommentar = 1 Einwohner", font=F(FONT_BOLD, int(46 * s)), fill=YELLOW,
+        d.text((cx, cy + 120 * s), L["each"], font=F(FONT_BOLD, int(46 * s)), fill=YELLOW,
                anchor="mm")
+    elif kind == "follower":
+        w, h = 820 * s, 330 * s
+        d.rounded_rectangle((cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2), 40, fill=DARK + (235,),
+                            outline=YELLOW + (255,), width=8)
+        d.text((cx, cy - 80 * s), L["follow_t"], font=F(FONT_BLACK, int(90 * s)), fill=YELLOW, anchor="mm")
+        d.text((cx, cy + 20 * s), L["follow_s"], font=F(FONT_BLACK, int(64 * s)), fill=WHITE, anchor="mm")
+        d.text((cx, cy + 100 * s), L["follow_s2"], font=F(FONT_BOLD, int(42 * s)), fill=WHITE, anchor="mm")
+    elif kind == "stadium":
+        d.text((cx, cy - 40), L["stad_t"], font=F(FONT_BLACK, int(120 * s)), fill=YELLOW, anchor="mm",
+               stroke_width=12, stroke_fill=DARK)
+        d.text((cx, cy + 70), L["stad_s"], font=F(FONT_BLACK, int(64 * s)), fill=WHITE, anchor="mm",
+               stroke_width=9, stroke_fill=DARK)
     elif kind == "title":
         d.text((cx, cy - 60), "RONALDO", font=F(FONT_BLACK, int(150 * s)), fill=(255, 70, 70), anchor="mm",
                stroke_width=12, stroke_fill=DARK)
@@ -167,13 +190,16 @@ def main():
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
     ep = json.load(open(args.episode, encoding="utf-8"))
+    global L
+    L = TXT[ep.get("lang", "de")]
+    voice = ep.get("voice", "piper")
 
     tmp = tempfile.mkdtemp()
     segs, audio = [], []
     sr = None
     for i, ln in enumerate(ep["lines"]):
         wav = os.path.join(tmp, f"l{i}.wav")
-        dur, words = speak(ln["text"], wav)
+        dur, words = speak(ln["text"], wav, voice=voice, rate=ep.get("rate", "+6%"))
         with wave.open(wav) as w:
             sr = w.getframerate()
             pcm = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16)
