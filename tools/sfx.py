@@ -107,3 +107,64 @@ def mix_into(track, x, at, gain=1.0):
         return
     e = min(s + len(x), len(track))
     track[s:e] += x[:e - s] * gain
+
+
+# ---------------------------------------------------------------- Trailer ---
+def _saw(f, t, harmonics=8):
+    return sum(np.sin(2 * math.pi * f * k * t) / k for k in range(1, harmonics + 1))
+
+
+def hit(d=0.6):
+    """Tiefer Trailer-Schlag (rein tonal)."""
+    n = int(d * SR)
+    t = np.arange(n) / SR
+    x = np.sin(2 * math.pi * np.cumsum(55 + 60 * np.exp(-t * 25)) / SR) * np.exp(-t * 6)
+    x += _saw(55, t, 5) * np.exp(-t * 9) * 0.25
+    return (np.tanh(x * 1.8) * 0.8).astype(np.float32)
+
+
+def rise(d=1.6):
+    """Ansteigender Ton (Spannung), endet abrupt."""
+    n = int(d * SR)
+    t = np.arange(n) / SR
+    f = 110 * 2 ** (t / d * 2)
+    x = np.sin(2 * math.pi * np.cumsum(f) / SR) + 0.5 * np.sin(2 * math.pi * np.cumsum(f * 1.5) / SR)
+    return (x * (t / d) ** 2 * 0.35).astype(np.float32)
+
+
+def tension(total, bpm=100):
+    """Spannungs-Track: Sub-Puls auf jedem Schlag, Uhr-Ticks, dunkle Akkordflächen, alle 8 Takte heller."""
+    n = int(total * SR)
+    t = np.arange(n) / SR
+    out = np.zeros(n, np.float32)
+    spb = 60 / bpm
+    # Akkordfläche (Am - F - C - G, tief), langsam pulsierend
+    chords = [(110.0, 130.8, 164.8), (87.3, 110.0, 130.8), (65.4, 82.4, 98.0), (98.0, 123.5, 146.8)]
+    bar = spb * 4
+    for i in range(int(total / bar) + 1):
+        s0, s1 = int(i * bar * SR), min(int((i + 1) * bar * SR), n)
+        if s0 >= n:
+            break
+        tt = t[s0:s1] - i * bar
+        ch = chords[i % 4]
+        pad = sum(_saw(f, tt, 4) for f in ch) / len(ch)
+        env = np.minimum(1, tt / 0.3) * np.minimum(1, (bar - tt) / 0.3)
+        out[s0:s1] += (pad * env * 0.10).astype(np.float32)
+    # Sub-Kick + Bass-Puls auf jedem Schlag, Achtel-Ticks
+    kn = int(0.3 * SR)
+    kt = np.arange(kn) / SR
+    kick = np.sin(2 * math.pi * np.cumsum(40 + 90 * np.exp(-kt * 28)) / SR) * np.exp(-kt * 8)
+    tn = int(0.03 * SR)
+    tick = np.sin(2 * math.pi * 3200 * np.arange(tn) / SR) * np.exp(-np.arange(tn) / SR * 160) * 0.10
+    b = 0
+    tb = 0.0
+    while tb < total:
+        s = int(tb * SR)
+        mix_into(out, kick.astype(np.float32), tb, 0.55 if b % 4 in (0, 2) else 0.3)
+        mix_into(out, tick.astype(np.float32), tb + spb / 2, 1.0)
+        if (b // 32) % 2 == 1:  # zweite Hälfte jeder 32 Schläge: zusätzliche 16tel-Ticks
+            mix_into(out, tick.astype(np.float32) * 0.6, tb + spb / 4, 1.0)
+            mix_into(out, tick.astype(np.float32) * 0.6, tb + 3 * spb / 4, 1.0)
+        b += 1
+        tb += spb
+    return out

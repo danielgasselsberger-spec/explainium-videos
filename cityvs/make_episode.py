@@ -47,11 +47,13 @@ TXT = {
     "en": dict(unit="players", part="PART", join="join", comment="Comment", each="1 comment = 1 player",
                write="Comment now:", follow="FOLLOW", follow_s="to see the final match",
                ref="THE REFEREE", final="THE FINAL", final_s="all fans. one match.",
-               title_a="ALL RONALDO FANS", title_b="ALL MESSI FANS", player="+1 PLAYER"),
+               title_a="ALL RONALDO FANS", title_b="ALL MESSI FANS", player="+1 PLAYER",
+               days_s="until the final", ticket_t="+1 FOLLOW =", ticket_m="1 TICKET", ticket_s="your seat at the final"),
     "de": dict(unit="Spieler", part="TEIL", join="tritt bei", comment="Kommentar", each="1 Kommentar = 1 Spieler",
                write="Schreib jetzt:", follow="FOLGEN", follow_s="um das Finale zu sehen",
                ref="DER SCHIRI", final="DAS FINALE", final_s="alle Fans. ein Spiel.",
-               title_a="ALLE RONALDO-FANS", title_b="ALLE MESSI-FANS", player="+1 SPIELER"),
+               title_a="ALLE RONALDO-FANS", title_b="ALLE MESSI-FANS", player="+1 SPIELER",
+               days_s="bis zum Finale", ticket_t="+1 FOLLOW =", ticket_m="1 TICKET", ticket_s="dein Platz beim Finale"),
 }
 L = TXT["en"]
 _fonts = {}
@@ -110,7 +112,8 @@ def captions(d, words, t):
             cur = len(words) - 1
         else:
             return
-    f = F(FONT_BLACK, 80)
+    words = [(w.upper(), a, b) for w, a, b in words]
+    f = F(FONT_BLACK, 78)
     space = 24
     groups, g = [], []
     for i, (w, _, _) in enumerate(words):
@@ -129,7 +132,7 @@ def captions(d, words, t):
     y = 1360
     for k, ((w, a, b), wd) in enumerate(zip(group, widths)):
         if idx[k] == cur:
-            s = pop((t - a) / 0.16)
+            s = 0.75 + 0.25 * pop((t - a) / 0.14)  # Kasten startet nie flach (sähe sonst wie Durchstreichen aus)
             d.rounded_rectangle((x - 16, y - 62 * s, x + wd + 16, y + 50 * s), 22, fill=YELLOW + (255,),
                                 outline=DARK + (255,), width=5)
             d.text((x, y), w, font=f, fill=DARK, anchor="lm")
@@ -183,6 +186,14 @@ def card(d, kind, t, ep):
         panel(d, cx, cy, 820 * s, 300 * s, DARK + (240,), YELLOW + (255,), 8)
         txt(d, (cx, cy - 50 * s), "+ " + L["follow"], F(FONT_BLACK, 110 * s), YELLOW)
         txt(d, (cx, cy + 75 * s), L["follow_s"], F(FONT_BOLD, 50 * s), WHITE)
+    elif kind == "days":
+        txt(d, (cx, cy - 60), "30 DAYS", F(FONT_BLACK, 190 * s), YELLOW, 16)
+        txt(d, (cx, cy + 90), L["days_s"], F(FONT_BLACK, 66 * s), WHITE, 10)
+    elif kind == "ticket":
+        panel(d, cx, cy, 820 * s, 330 * s, YELLOW + (250,), DARK + (255,), 10)
+        txt(d, (cx, cy - 85 * s), L["ticket_t"], F(FONT_BLACK, 70 * s), DARK)
+        txt(d, (cx, cy + 15 * s), L["ticket_m"], F(FONT_BLACK, 96 * s), DARK)
+        txt(d, (cx, cy + 105 * s), L["ticket_s"], F(FONT_BOLD, 46 * s), DARK)
     elif kind == "cta":
         panel(d, cx, cy, 920 * s, 380 * s, DARK + (240,), YELLOW + (255,), 8)
         txt(d, (cx, cy - 115 * s), L["write"], F(FONT_BOLD, 54 * s), WHITE)
@@ -236,7 +247,9 @@ def main():
             pcm = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32767
             if w.getframerate() != sr:
                 pcm = np.interp(np.arange(0, len(pcm), w.getframerate() / sr), np.arange(len(pcm)), pcm)
-        d = dur + ln.get("pause", PAD)
+        if ep.get("voice_fx", True):  # Stimme etwas präsenter: leichte Sättigung
+            pcm = np.tanh(pcm * 1.4) / np.tanh(1.4)
+        d = dur + ln.get("pause", ep.get("pause", PAD))
         shots = ln.get("shots") or [ln["shot"]]
         segs.append(dict(ln, start=t0, dur=d, words=words, shots=shots, pcm=pcm))
         t0 += d
@@ -245,7 +258,10 @@ def main():
     # 2) Audio: Stimme + Beat + Effekte
     n = int(total * sr) + sr
     track = np.zeros(n, np.float32)
-    if ep.get("music", True):
+    m = ep.get("music", True)
+    if m == "tension":
+        sfx.mix_into(track, sfx.tension(total + 0.5), 0, 0.35)
+    elif m:
         sfx.mix_into(track, sfx.beat(total + 0.5), 0, 0.22)
     for s in segs:
         sfx.mix_into(track, s["pcm"], s["start"], 1.0)
@@ -258,7 +274,9 @@ def main():
         for e in s.get("sfx", []):
             if e in ("riser", "whoosh", "crowd") and not ep.get("noise_sfx", False):
                 continue
-            sfx.mix_into(track, getattr(sfx, e)(), s["start"] if e != "riser" else max(s["start"] - 1.0, 0), 0.8)
+            snd = getattr(sfx, e)()
+            at = s["start"] if e not in ("riser", "rise") else s["start"] + s["dur"] - len(snd) / sr
+            sfx.mix_into(track, snd, max(at, 0), 0.8)
         if s.get("crowd") and ep.get("noise_sfx", False):
             sfx.mix_into(track, sfx.crowd(s["dur"] + 0.3), s["start"], 0.55)
     track = np.tanh(track * 1.1) * 0.92

@@ -388,6 +388,10 @@ SHOTS = {
     "match_faceoff": dict(loc=(MX, -33, 7.5), rot=(78, 0, 0), lens=24),
     "match_aerial":  dict(loc=(MX, -62, 105), rot=(30, 0, 0), lens=30),
     "match_ball":    dict(loc=(MX + 0.3, -4.2, 0.45), rot=(90, 0, 4), lens=30, dof=3.6),
+    "arena_aerial_empty": dict(loc=(MX, -62, 105), rot=(30, 0, 0), lens=30, empty=True),
+    "arena_low_empty":    dict(loc=(MX, -33, 7.5), rot=(78, 0, 0), lens=24, empty=True),
+    "arena_ball_empty":   dict(loc=(MX + 0.3, -4.2, 0.45), rot=(90, 0, 4), lens=30, dof=3.6, empty=True),
+    "arena_stands_empty": dict(loc=(MX - 30, -20, 4), rot=(84, 0, 120), lens=22, empty=True),
     "match_red":     dict(loc=(MX + 2.0, -8, 1.6), rot=(88, 0, 38), lens=24),
     "match_blue":    dict(loc=(MX - 2.0, -8, 1.6), rot=(88, 0, -38), lens=24),
 }
@@ -467,6 +471,9 @@ def main():
                 ob.hide_render = bool(iso) and not ob.name.startswith(iso)
         for ob in GROUPS["full"]:
             ob.hide_render = not s.get("full", False)
+        for ob in bpy.data.objects:
+            if ob.name.startswith(("m_army", "m_fans", "m_ref")):
+                ob.hide_render = bool(s.get("empty")) or bool(iso)
         cd.sensor_fit = "AUTO" if sq else "VERTICAL"
         cd.dof.use_dof = "dof" in s
         if "dof" in s:

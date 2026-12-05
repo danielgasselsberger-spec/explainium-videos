@@ -1,0 +1,173 @@
+{
+  "teil": 1,
+  "lang": "en",
+  "voice": "andrew",
+  "rate": "+16%",
+  "pitch": "-3Hz",
+  "music": "tension",
+  "pause": 0.04,
+  "ronaldo": 0,
+  "messi": 0,
+  "caption": "In 30 days: ALL Ronaldo fans vs ALL Messi fans in one stadium. Comment RONALDO or MESSI to move into your city 👇 Follow = your ticket to the final 🎟️ #ronaldo #messi #cr7 #football #goat",
+  "lines": [
+    {
+      "shots": [
+        "arena_aerial_empty"
+      ],
+      "card": "days",
+      "flash": true,
+      "shake": true,
+      "sfx": [
+        "boom"
+      ],
+      "score": false,
+      "text": "In 30 days, this stadium hosts the biggest fan war."
+    },
+    {
+      "shots": [
+        "arena_low_empty",
+        "arena_ball_empty"
+      ],
+      "score": false,
+      "sfx": [
+        "hit"
+      ],
+      "text": "Every Ronaldo fan against every Messi fan. At the same time."
+    },
+    {
+      "shots": [
+        "arena_ball_empty"
+      ],
+      "zoom": "out",
+      "score": false,
+      "text": "But look. Right now, it's completely empty."
+    },
+    {
+      "shots": [
+        "boy_low",
+        "boy"
+      ],
+      "card": "referee",
+      "sfx": [
+        "hit"
+      ],
+      "text": "I'm the referee. And I live right on the border."
+    },
+    {
+      "shots": [
+        "ronaldo_sign",
+        "ronaldo"
+      ],
+      "flash": true,
+      "sfx": [
+        "boom"
+      ],
+      "text": "On my left: Ronaldo City."
+    },
+    {
+      "shots": [
+        "messi_sign",
+        "messi"
+      ],
+      "flash": true,
+      "sfx": [
+        "boom"
+      ],
+      "text": "On my right: Messi Town."
+    },
+    {
+      "shots": [
+        "top",
+        "wide"
+      ],
+      "card": "zero",
+      "shake": true,
+      "sfx": [
+        "hit"
+      ],
+      "text": "Both empty. Not one fan. Zero to zero."
+    },
+    {
+      "shots": [
+        "high"
+      ],
+      "card": "join_ronaldo",
+      "text": "So here's the deal. Comment Ronaldo, and you move into Ronaldo City."
+    },
+    {
+      "shots": [
+        "wide"
+      ],
+      "card": "join_messi",
+      "text": "Comment Messi, and you move into Messi Town."
+    },
+    {
+      "shots": [
+        "border",
+        "top"
+      ],
+      "card": "ticket",
+      "sfx": [
+        "hit"
+      ],
+      "text": "And every follower gets a ticket. Your seat for the final."
+    },
+    {
+      "shots": [
+        "arena_aerial_empty"
+      ],
+      "text": "Empty seats stay empty. Only followers get in."
+    },
+    {
+      "shots": [
+        "arena_aerial_empty",
+        "high"
+      ],
+      "text": "Every part, I count every comment. The cities grow. The stands fill up."
+    },
+    {
+      "shots": [
+        "stadium",
+        "arena_low_empty"
+      ],
+      "flash": true,
+      "sfx": [
+        "boom"
+      ],
+      "text": "After 30 days, the bigger city walks onto this pitch with more players."
+    },
+    {
+      "shots": [
+        "ronaldo",
+        "messi"
+      ],
+      "shake": true,
+      "sfx": [
+        "hit"
+      ],
+      "text": "And the losing city gets painted in the winner's colors. Every single house."
+    },
+    {
+      "shots": [
+        "wide",
+        "arena_ball_empty"
+      ],
+      "shake": true,
+      "sfx": [
+        "rise"
+      ],
+      "text": "But if one city stays empty, it loses before the game even starts."
+    },
+    {
+      "shots": [
+        "boy",
+        "arena_ball_empty"
+      ],
+      "card": "cta",
+      "sfx": [
+        "boom"
+      ],
+      "text": "So. Ronaldo or Messi? Comment now. In part two, I count every single one."
+    }
+  ]
+}
