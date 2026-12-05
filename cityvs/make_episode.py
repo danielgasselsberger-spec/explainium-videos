@@ -136,7 +136,7 @@ def card(lay, kind, t):
         d.rounded_rectangle((cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2), 40, fill=WHITE + (245,),
                             outline=col + (255,), width=10)
         d.text((cx, cy - 95 * s), L["comment"], font=F(FONT_BOLD, int(46 * s)), fill=DARK, anchor="mm")
-        d.text((cx, cy - 10 * s), f"„{word}“", font=F(FONT_BLACK, int(100 * s)), fill=col, anchor="mm")
+        d.text((cx, cy - 10 * s), (f"„{word}“" if L is TXT["de"] else f"\"{word}\""), font=F(FONT_BLACK, int(100 * s)), fill=col, anchor="mm")
         d.text((cx, cy + 95 * s), L["plus"].format(city=city), font=F(FONT_BOLD, int(44 * s)), fill=DARK,
                anchor="mm")
     elif kind == "cta":
