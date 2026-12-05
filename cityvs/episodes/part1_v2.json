@@ -1,42 +1,152 @@
 {
   "teil": 1,
   "lang": "en",
-  "voice": "andrew",
-  "rate": "+10%",
+  "voice": "guy",
+  "rate": "+28%",
   "music": true,
   "ronaldo": 0,
   "messi": 0,
   "caption": "What if ALL Ronaldo fans played ALL Messi fans? ⚽️ Comment RONALDO or MESSI to join your team 👇 #ronaldo #messi #cr7 #football #goat",
   "lines": [
-    {"shots": ["match_faceoff"], "card": "title", "flash": true, "shake": true, "sfx": ["boom"], "crowd": true, "score": false,
-     "text": "What if every Ronaldo fan played every Messi fan?"},
-    {"shots": ["match_ball", "match_red"], "crowd": true, "score": false,
-     "text": "Stay till the end. I'll show you where this match happens."},
-    {"shots": ["match_blue"], "crowd": true, "score": false,
-     "text": "Thousands of players. One ball."},
-    {"shots": ["high"], "zoom": "out",
-     "text": "But first, we need the teams."},
-    {"shots": ["ronaldo_sign", "ronaldo"], "flash": true, "sfx": ["boom", "riser"],
-     "text": "This is Ronaldo City."},
-    {"shots": ["messi_sign", "messi"], "flash": true, "sfx": ["boom"],
-     "text": "And this is Messi Town."},
-    {"shots": ["top", "border"],
-     "text": "Two cities. One border. Right next to each other."},
-    {"shots": ["wide"], "card": "zero", "shake": true,
-     "text": "Right now? Both are empty. Zero players."},
-    {"shots": ["high"], "card": "join_ronaldo",
-     "text": "Comment Ronaldo, and you join Ronaldo City."},
-    {"shots": ["wide"], "card": "join_messi",
-     "text": "Comment Messi, and you join Messi Town."},
-    {"shots": ["ronaldo_full", "messi_full", "wide_full"], "card": "player", "crowd": true,
-     "text": "Every comment is one player. The more of you, the bigger your team."},
-    {"shots": ["boy", "boy_low"], "card": "referee",
-     "text": "And this kid lives right on the border. So he is the referee."},
-    {"shots": ["match_faceoff"], "card": "follow",
-     "text": "Follow, so you don't miss the final."},
-    {"shots": ["stadium", "match_aerial"], "card": "final", "crowd": true, "flash": true, "sfx": ["boom", "riser"],
-     "text": "And the match? It happens right here. In the stadium between both cities."},
-    {"shots": ["match_ball", "wide_full"], "card": "cta", "shake": true, "crowd": true,
-     "text": "So who wins? Ronaldo or Messi? Write it in the comments."}
-  ]
+    {
+      "shots": [
+        "match_faceoff"
+      ],
+      "card": "title",
+      "flash": true,
+      "shake": true,
+      "sfx": [
+        "boom"
+      ],
+      "crowd": true,
+      "score": false,
+      "text": "What if all Messi fans played against all Ronaldo fans? Who would win?"
+    },
+    {
+      "shots": [
+        "match_ball",
+        "match_red"
+      ],
+      "crowd": true,
+      "score": false,
+      "text": "Stay till the end. I'll show you where this match happens."
+    },
+    {
+      "shots": [
+        "match_blue"
+      ],
+      "crowd": true,
+      "score": false,
+      "text": "Thousands of players. One ball."
+    },
+    {
+      "shots": [
+        "high"
+      ],
+      "zoom": "out",
+      "text": "But first, we need the teams."
+    },
+    {
+      "shots": [
+        "ronaldo_sign",
+        "ronaldo"
+      ],
+      "flash": true,
+      "sfx": [
+        "boom",
+        "riser"
+      ],
+      "text": "This is Ronaldo City."
+    },
+    {
+      "shots": [
+        "messi_sign",
+        "messi"
+      ],
+      "flash": true,
+      "sfx": [
+        "boom"
+      ],
+      "text": "And this is Messi Town."
+    },
+    {
+      "shots": [
+        "top",
+        "border"
+      ],
+      "text": "Two cities. One border. Right next to each other."
+    },
+    {
+      "shots": [
+        "wide"
+      ],
+      "card": "zero",
+      "shake": true,
+      "text": "Right now? Both are empty. Zero players."
+    },
+    {
+      "shots": [
+        "high"
+      ],
+      "card": "join_ronaldo",
+      "text": "Comment Ronaldo, and you join Ronaldo City."
+    },
+    {
+      "shots": [
+        "wide"
+      ],
+      "card": "join_messi",
+      "text": "Comment Messi, and you join Messi Town."
+    },
+    {
+      "shots": [
+        "ronaldo_full",
+        "messi_full",
+        "wide_full"
+      ],
+      "card": "player",
+      "crowd": true,
+      "text": "Every comment is one player. The more of you, the bigger your team."
+    },
+    {
+      "shots": [
+        "boy",
+        "boy_low"
+      ],
+      "card": "referee",
+      "text": "And this kid lives right on the border. So he is the referee."
+    },
+    {
+      "shots": [
+        "match_faceoff"
+      ],
+      "card": "follow",
+      "text": "Follow, so you don't miss the final."
+    },
+    {
+      "shots": [
+        "stadium",
+        "match_aerial"
+      ],
+      "card": "final",
+      "crowd": true,
+      "flash": true,
+      "sfx": [
+        "boom",
+        "riser"
+      ],
+      "text": "And the match? It happens right here. In the stadium between both cities."
+    },
+    {
+      "shots": [
+        "match_ball",
+        "wide_full"
+      ],
+      "card": "cta",
+      "shake": true,
+      "crowd": true,
+      "text": "So who wins? Ronaldo or Messi? Write it in the comments."
+    }
+  ],
+  "pitch": "-2Hz"
 }

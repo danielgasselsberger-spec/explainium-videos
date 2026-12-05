@@ -231,7 +231,7 @@ def main():
     voice_track = []
     for i, ln in enumerate(ep["lines"]):
         wav = os.path.join(tmp, f"l{i}.wav")
-        dur, words = speak(ln["text"], wav, voice=voice, rate=rate)
+        dur, words = speak(ln["text"], wav, voice=voice, rate=rate, pitch=ep.get("pitch", "+0Hz"))
         with wave.open(wav) as w:
             pcm = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32767
             if w.getframerate() != sr:
@@ -250,13 +250,16 @@ def main():
     for s in segs:
         sfx.mix_into(track, s["pcm"], s["start"], 1.0)
         per = s["dur"] / len(s["shots"])
-        for k in range(len(s["shots"])):
-            sfx.mix_into(track, sfx.whoosh(), max(s["start"] + k * per - 0.12, 0), 0.35)
+        if ep.get("noise_sfx", False):
+            for k in range(len(s["shots"])):
+                sfx.mix_into(track, sfx.whoosh(), max(s["start"] + k * per - 0.12, 0), 0.35)
         if s.get("card"):
             sfx.mix_into(track, sfx.pop(), s["start"] + 0.02, 0.5)
         for e in s.get("sfx", []):
+            if e in ("riser", "whoosh", "crowd") and not ep.get("noise_sfx", False):
+                continue
             sfx.mix_into(track, getattr(sfx, e)(), s["start"] if e != "riser" else max(s["start"] - 1.0, 0), 0.8)
-        if s.get("crowd"):
+        if s.get("crowd") and ep.get("noise_sfx", False):
             sfx.mix_into(track, sfx.crowd(s["dur"] + 0.3), s["start"], 0.55)
     track = np.tanh(track * 1.1) * 0.92
     audio_wav = os.path.join(tmp, "mix.wav")

@@ -23,8 +23,8 @@ if ca and os.path.exists(ca):
     C.SSL_CTX = ctx
 
 
-async def main(text, mp3, js, voice, rate):
-    c = edge_tts.Communicate(text, voice, rate=rate, boundary="WordBoundary",
+async def main(text, mp3, js, voice, rate, pitch="+0Hz"):
+    c = edge_tts.Communicate(text, voice, rate=rate, pitch=pitch, boundary="WordBoundary",
                              proxy=os.environ.get("HTTPS_PROXY") or None)
     words = []
     with open(mp3, "wb") as f:
@@ -40,4 +40,4 @@ async def main(text, mp3, js, voice, rate):
 if __name__ == "__main__":
     a = sys.argv
     asyncio.run(main(a[1], a[2], a[3], a[4] if len(a) > 4 else "en-US-AndrewMultilingualNeural",
-                     a[5] if len(a) > 5 else "+0%"))
+                     a[5] if len(a) > 5 else "+0%", a[6] if len(a) > 6 else "+0Hz"))

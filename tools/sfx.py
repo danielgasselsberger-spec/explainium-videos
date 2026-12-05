@@ -45,7 +45,6 @@ def boom(d=0.9):
     t = np.arange(n) / SR
     fr = 30 + 110 * np.exp(-t * 9)
     x = np.sin(2 * math.pi * np.cumsum(fr) / SR) * np.exp(-t * 3.5)
-    x += lowpass(_rng.normal(0, 1, n), 30) * np.exp(-t * 12) * 0.6
     return (np.tanh(x * 1.5) * 0.9).astype(np.float32)
 
 
@@ -75,9 +74,10 @@ def beat(total, bpm=124):
     t = np.arange(kn) / SR
     kick = (np.sin(2 * math.pi * np.cumsum(45 + 120 * np.exp(-t * 30)) / SR) * np.exp(-t * 9)).astype(np.float32)
     hn = int(0.04 * SR)
-    hat = (_rng.normal(0, 1, hn) - lowpass(_rng.normal(0, 1, hn), 3)) * np.exp(-np.arange(hn) / SR * 90) * 0.25
+    hat = np.sin(2 * math.pi * 6000 * np.arange(hn) / SR) * np.exp(-np.arange(hn) / SR * 120) * 0.08
     cn = int(0.15 * SR)
-    clap = (lowpass(_rng.normal(0, 1, cn), 3) * np.exp(-np.arange(cn) / SR * 25) * 0.5)
+    ct = np.arange(cn) / SR
+    clap = np.sin(2 * math.pi * 220 * ct) * np.exp(-ct * 30) * 0.35  # tonaler Snare-Ersatz, kein Rauschen
     bass_notes = [55.0, 55.0, 65.4, 49.0]  # A, A, C, G
     beat_i = 0
     tt = 0.0

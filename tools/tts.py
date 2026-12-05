@@ -36,10 +36,12 @@ def _piper():
     return b
 
 
-EDGE_VOICES = {"andrew": "en-US-AndrewMultilingualNeural"}
+EDGE_VOICES = {"andrew": "en-US-AndrewMultilingualNeural", "guy": "en-US-GuyNeural", "roger": "en-US-RogerNeural",
+               "christopher": "en-US-ChristopherNeural", "brian": "en-US-BrianMultilingualNeural",
+               "ryan": "en-GB-RyanNeural"}
 
 
-def speak_edge(text, out_wav, voice="andrew", rate="+6%"):
+def speak_edge(text, out_wav, voice="andrew", rate="+6%", pitch="+0Hz"):
     """Edge-Stimme (Andrew …). Python mit edge-tts: EDGE_PY (sonst dieses Python)."""
     import json
     import sys
@@ -48,7 +50,7 @@ def speak_edge(text, out_wav, voice="andrew", rate="+6%"):
     here = os.path.dirname(os.path.abspath(__file__))
     import time
     for attempt in range(4):  # der Dienst bricht gelegentlich ab -> neu versuchen
-        r = subprocess.run([py, os.path.join(here, "edge_say.py"), text, mp3, js, EDGE_VOICES.get(voice, voice), rate],
+        r = subprocess.run([py, os.path.join(here, "edge_say.py"), text, mp3, js, EDGE_VOICES.get(voice, voice), rate, pitch],
                            capture_output=True)
         if r.returncode == 0 and os.path.getsize(mp3) > 0:
             break
@@ -64,10 +66,10 @@ def speak_edge(text, out_wav, voice="andrew", rate="+6%"):
     return dur, words
 
 
-def speak(text, out_wav, speed=0.92, voice="piper", rate="+6%"):
+def speak(text, out_wav, speed=0.92, voice="piper", rate="+6%", pitch="+0Hz"):
     """Spricht `text` in out_wav. speed < 1 = schneller. Gibt Dauer und Wort-Zeiten zurück."""
     if voice != "piper":
-        return speak_edge(text, out_wav, voice, rate)
+        return speak_edge(text, out_wav, voice, rate, pitch)
     subprocess.run([_piper(), "-m", _voice(), "-f", out_wav, "--length-scale", str(speed)],
                    input=text.encode("utf-8"), check=True, capture_output=True)
     with wave.open(out_wav) as w:
