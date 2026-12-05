@@ -1,0 +1,15 @@
+{
+  "teil": 1,
+  "ronaldo": 0,
+  "messi": 0,
+  "caption": "Ronaldo oder Messi? Schreib es in die Kommentare – jeder Kommentar ist ein neuer Einwohner! ⚽️ #ronaldo #messi #fussball",
+  "lines": [
+    {"shot": "wide", "zoom": "in", "card": "title", "text": "Das sind zwei Städte. Und beide sind komplett leer."},
+    {"shot": "ronaldo", "zoom": "in", "text": "Links: Ronaldo City."},
+    {"shot": "messi", "zoom": "in", "text": "Rechts: Messi City."},
+    {"shot": "boy", "zoom": "in", "text": "Dieser Junge muss sich entscheiden. Aber eigentlich entscheidest du."},
+    {"shot": "high", "zoom": "out", "card": "ronaldo_rule", "text": "Jeder Kommentar mit Ronaldo ist ein neuer Einwohner in Ronaldo City."},
+    {"shot": "wide", "zoom": "out", "card": "messi_rule", "text": "Und jeder Kommentar mit Messi zieht nach Messi City."},
+    {"shot": "high", "zoom": "in", "card": "cta", "text": "Im nächsten Teil zähle ich alle Kommentare. Welche Stadt wird größer?"}
+  ]
+}

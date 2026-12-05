@@ -37,6 +37,19 @@ HOOK = ("step_0_blockout.png", 1.4)
 OUTRO = 2.2      # Endbild ohne Nummer
 TRANS = 0.38     # Dauer des Licht-Wipes
 HOOK_TITLE, HOOK_SUB = "How?", "8 steps"
+# Sprechertext: Hook, Schritte 1–8, Outro (per --config "voice": [...] änderbar)
+VOICE = [
+    "Wie baut man so eine Gasse in 3D? In acht Schritten.",
+    "Eins: das Modell. Nur die Formen.",
+    "Zwei: Grundfarben. Jedes Teil eine Farbe.",
+    "Drei: Texturen. Dreck, Risse und Flecken.",
+    "Vier: Shading. Nass, glänzend oder matt.",
+    "Fünf: Licht. Und jetzt geht die Laterne an.",
+    "Sechs: Nebel. Jetzt sieht man das Licht.",
+    "Sieben: Regen.",
+    "Acht: Kamera und Farblook.",
+    "Welcher Schritt war dein Favorit? Schreib's in die Kommentare.",
+]
 
 
 def apply_config(path):
@@ -47,6 +60,8 @@ def apply_config(path):
     cfg = json.load(open(path, encoding="utf-8"))
     HOOK_TITLE = cfg.get("hook_title", HOOK_TITLE)
     HOOK_SUB = cfg.get("hook_sub", HOOK_SUB)
+    global VOICE
+    VOICE = cfg.get("voice", VOICE)
     new = []
     for base, over in zip(STEPS, cfg.get("steps", []) + [{}] * 8):
         img, label, sub, dur, col, dr = base
@@ -190,8 +205,8 @@ def wipe(a, b, k, color, direction):
 
 
 # ------------------------------------------------------------------ audio ---
-def make_audio(path, total, cuts):
-    sr = 44100
+def make_audio(path, total, cuts, voice=None, starts=None):
+    sr = 22050
     n = int(total * sr)
     rng = np.random.default_rng(1)
     t = np.arange(n) / sr
@@ -210,6 +225,17 @@ def make_audio(path, total, cuts):
         tt = np.arange(tl) / sr
         out[s0 + int(0.1 * sr):s0 + int(0.1 * sr) + tl] += np.sin(2 * math.pi * 1400 * tt) * np.exp(-tt * 60) * 0.25
     out /= max(np.abs(out).max(), 1e-6) / 0.6
+    if voice:
+        out *= 0.25  # Effekte leiser unter der Stimme
+        for wav, st in zip(voice, starts):
+            with wave.open(wav) as w:
+                v = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32767
+                if w.getframerate() != sr:
+                    v = np.interp(np.arange(0, len(v), w.getframerate() / sr), np.arange(len(v)), v)
+            s0 = int(st * sr)
+            v = v[:max(n - s0, 0)]
+            out[s0:s0 + len(v)] += v * 0.95
+        out = np.clip(out, -1, 1)
     pcm = (out * 32767).astype(np.int16)
     with wave.open(path, "wb") as w:
         w.setnchannels(1)
@@ -225,6 +251,8 @@ def main():
     ap.add_argument("--out", default=os.path.join(HERE, "how_8_steps.mp4"))
     ap.add_argument("--no-audio", action="store_true")
     ap.add_argument("--config", help="JSON mit eigenen Texten (siehe apply_config)")
+    ap.add_argument("--no-voice", action="store_true", help="ohne Sprecherstimme")
+    ap.add_argument("--wipe", action="store_true", help="Licht-Wischübergänge statt harter Schnitte")
     args = ap.parse_args()
     if args.config:
         apply_config(args.config)
@@ -238,6 +266,19 @@ def main():
     imgs[-1] = grade(imgs[-1])
 
     segs = [("hook", HOOK[1])] + [(i, s[3]) for i, s in enumerate(STEPS)] + [("outro", OUTRO)]
+    voice = None
+    if not args.no_voice and not args.no_audio:
+        import sys
+        import tempfile
+        sys.path.insert(0, os.path.join(HERE, "..", "tools"))
+        from tts import speak
+        tmpd = tempfile.mkdtemp()
+        voice = []
+        for k, txt in enumerate(VOICE[:len(segs)]):
+            wav = os.path.join(tmpd, f"v{k}.wav")
+            dur, _ = speak(txt, wav)
+            voice.append(wav)
+            segs[k] = (segs[k][0], max(segs[k][1], dur + 0.15))
     total = sum(d for _, d in segs)
     nframes = int(round(total * FPS))
 
@@ -250,7 +291,7 @@ def main():
             cuts.append(acc)
         acc += d
     if not args.no_audio:
-        make_audio(tmp_audio, total, cuts)
+        make_audio(tmp_audio, total, cuts, voice, [sum(d for _, d in segs[:k]) for k in range(len(segs))])
         cmd += ["-i", tmp_audio, "-c:a", "aac", "-b:a", "160k", "-shortest"]
     cmd += ["-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
             args.out]
@@ -275,7 +316,7 @@ def main():
             i = kind
             cur = ken_burns(imgs[i], tg, total)
             prev = ken_burns(hook_img if i == 0 else imgs[i - 1], tg, total)
-            if tl < TRANS:
+            if args.wipe and tl < TRANS:
                 cur = wipe(prev, cur, tl / TRANS, STEPS[i][4], STEPS[i][5])
             frame = cur.convert("RGBA")
             label, sub = STEPS[i][1], STEPS[i][2]
