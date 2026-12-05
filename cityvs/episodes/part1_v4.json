@@ -4,7 +4,7 @@
   "voice": "andrew",
   "rate": "+16%",
   "pitch": "-3Hz",
-  "music": "tension",
+  "music": false,
   "pause": 0.04,
   "ronaldo": 0,
   "messi": 0,
@@ -32,7 +32,7 @@
       "sfx": [
         "hit"
       ],
-      "text": "Every Ronaldo fan against every Messi fan. At the same time."
+      "text": "Ronaldo fans against Messi fans. At the same time."
     },
     {
       "shots": [
@@ -110,7 +110,7 @@
       "sfx": [
         "hit"
       ],
-      "text": "And every follower gets a ticket. Your seat for the final."
+      "text": "Follow, and you get a ticket. Your seat for the final."
     },
     {
       "shots": [
@@ -123,7 +123,7 @@
         "arena_aerial_empty",
         "high"
       ],
-      "text": "Every part, I count every comment. The cities grow. The stands fill up."
+      "text": "After each part, I count the comments. The cities grow. The stands fill up."
     },
     {
       "shots": [
@@ -145,7 +145,7 @@
       "sfx": [
         "hit"
       ],
-      "text": "And the losing city gets painted in the winner's colors. Every single house."
+      "text": "And the losing city gets painted in the winner's colors. House by house."
     },
     {
       "shots": [
@@ -167,7 +167,9 @@
       "sfx": [
         "boom"
       ],
-      "text": "So. Ronaldo or Messi? Comment now. In part two, I count every single one."
+      "text": "So. Ronaldo or Messi? Comment now. In part two, I count them."
     }
-  ]
+  ],
+  "effects": false,
+  "voice_fx": false
 }

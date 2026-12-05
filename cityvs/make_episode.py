@@ -269,6 +269,8 @@ def main():
         if ep.get("noise_sfx", False):
             for k in range(len(s["shots"])):
                 sfx.mix_into(track, sfx.whoosh(), max(s["start"] + k * per - 0.12, 0), 0.35)
+        if not ep.get("effects", True):  # nur Stimme, keine Effekte
+            continue
         if s.get("card"):
             sfx.mix_into(track, sfx.pop(), s["start"] + 0.02, 0.5)
         for e in s.get("sfx", []):
