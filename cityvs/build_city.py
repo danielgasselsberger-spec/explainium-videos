@@ -256,6 +256,7 @@ SHOTS = {
     "messi_sign":     dict(loc=(3.0, -9, 2.5), rot=(100, 0, -24), lens=32),
     "border":  dict(loc=(0, -2, 0.45), rot=(88, 0, 0), lens=20),
     "boy_low": dict(loc=(0.1, 4.1, 0.35), rot=(104, 0, 2), lens=24, dof=1.95),
+    "avatar":  dict(loc=(0.0, 3.2, 1.05), rot=(84, 0, 0), lens=50, square=True, isolate="boy"),
     "stadium": dict(loc=(0, 88, 26), rot=(58, 0, 0), lens=26),
 }
 
@@ -325,6 +326,14 @@ def main():
         cam.location = s["loc"]
         cam.rotation_euler = tuple(math.radians(a) for a in s["rot"])
         cd.lens = s["lens"]
+        sq = s.get("square", False)
+        sc.render.resolution_x, sc.render.resolution_y = (1080, 1080) if sq else (1080, 1920)
+        iso = s.get("isolate")
+        sc.render.film_transparent = bool(iso)
+        for ob in bpy.data.objects:
+            if ob.type in ("MESH", "FONT", "CURVE"):
+                ob.hide_render = bool(iso) and not ob.name.startswith(iso)
+        cd.sensor_fit = "AUTO" if sq else "VERTICAL"
         cd.dof.use_dof = "dof" in s
         if "dof" in s:
             cd.dof.focus_distance = s["dof"]
