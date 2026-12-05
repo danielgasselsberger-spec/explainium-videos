@@ -205,6 +205,128 @@ def city(side, wall_cols, glass, roof, flag_cols, number, title, title_col, resi
         person(f"res{sx}_{i}", x, y, rng.uniform(0.85, 1.0), shirt, pants)
 
 
+GROUPS = {"full": []}  # Objekte, die nur in bestimmten Shots sichtbar sind
+
+
+def crowd(name, spots, shirt, pants=(0.1, 0.1, 0.12), skins=((0.85, 0.6, 0.45), (0.6, 0.4, 0.28), (0.95, 0.75, 0.6)),
+          hairs=((0.12, 0.07, 0.03), (0.05, 0.04, 0.03), (0.5, 0.35, 0.15))):
+    """Viele Klötzchen-Figuren als EIN Mesh. spots = [(x, y, winkel, scale), ...]; winkel 0 = Blick nach -Y."""
+    verts, faces, mids = [], [], []
+    parts = [  # (x0,x1,y0,y1,z0,z1, slot)
+        (-0.2, -0.04, -0.07, 0.07, 0.0, 0.62, 2), (0.04, 0.2, -0.07, 0.07, 0.0, 0.62, 2),
+        (-0.24, 0.24, -0.1, 0.1, 0.6, 1.08, 0), (-0.36, -0.24, -0.07, 0.07, 0.6, 1.06, 0),
+        (0.24, 0.36, -0.07, 0.07, 0.6, 1.06, 0), (-0.17, 0.17, -0.15, 0.15, 1.1, 1.46, 1),
+        (-0.18, 0.18, -0.16, 0.17, 1.4, 1.52, 3), (-0.1, -0.05, -0.16, -0.15, 1.28, 1.34, 4),
+        (0.05, 0.1, -0.16, -0.15, 1.28, 1.34, 4),
+    ]
+    F = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+    skin_ids = []
+    for sp in spots:
+        x, y, ang, sc = sp[:4]
+        z0f = sp[4] if len(sp) > 4 else 0.0
+        ca, sa = math.cos(ang), math.sin(ang)
+        sk = rng.randrange(len(skins)); hr = rng.randrange(len(hairs))
+        for (x0, x1, y0, y1, z0, z1, slot) in parts:
+            b = len(verts)
+            for (px, py, pz) in [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0),
+                                 (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)]:
+                px, py, pz = px * sc, py * sc, pz * sc
+                verts.append((x + px * ca - py * sa, y + px * sa + py * ca, pz + z0f))
+            for f in F:
+                faces.append(tuple(b + i for i in f))
+                mids.append(slot if slot not in (1, 3) else (5 + sk if slot == 1 else 5 + len(skins) + hr))
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(verts, [], faces)
+    for m in [mat(f"shirt{shirt}", shirt, 0.8), mat("skin", skins[0], 0.6), mat(f"pants{pants}", pants, 0.85),
+              mat("hair0", hairs[0], 0.9), mat("eye", (0.02, 0.02, 0.03), 0.3)]:
+        me.materials.append(m)
+    for i, c in enumerate(skins):
+        me.materials.append(mat(f"skin{i}", c, 0.6))
+    for i, c in enumerate(hairs):
+        me.materials.append(mat(f"hair{i}", c, 0.9))
+    for poly, mi in zip(me.polygons, mids):
+        poly.material_index = mi
+    me.update()
+    ob = bpy.data.objects.new(name, me)
+    K.link(ob)
+    return ob
+
+
+MX = 400.0  # Das große Match liegt weit weg von den Städten
+
+
+def build_match(n_side=1400):
+    bx("m_ground", MX - 120, MX + 120, -120, 120, -0.3, -0.01, mat("grass_dark", (0.08, 0.25, 0.06), 0.9))
+    # gestreifter Rasen
+    for k in range(-6, 6):
+        col = (0.12, 0.48, 0.12) if k % 2 else (0.09, 0.4, 0.1)
+        bx(f"m_stripe{k}", MX + k * 10, MX + k * 10 + 10, -38, 38, 0, 0.02, mat(f"pitch{col}", col, 0.85))
+    white = mat("paint", (0.95, 0.95, 0.9), 0.6)
+    bx("m_mid", MX - 0.15, MX + 0.15, -38, 38, 0.02, 0.03, white)
+    for side in (-1, 1):
+        bx(f"m_side{side}", MX - 60, MX + 60, 38 * side - 0.15, 38 * side + 0.15, 0.02, 0.03, white)
+        bx(f"m_end{side}", MX + 60 * side - 0.15, MX + 60 * side + 0.15, -38, 38, 0.02, 0.03, white)
+        # Tore
+        gx = MX + 60 * side
+        for gy in (-3.7, 3.7):
+            K.cyl(f"m_post{side}{gy}", gx, gy, 0, 2.44, 0.07, 0.07, "city", seg=10)
+            put(OBJ(), white)
+        bx(f"m_bar{side}", gx - 0.07, gx + 0.07, -3.7, 3.7, 2.37, 2.51, white)
+    # Mittelkreis
+    for i in range(64):
+        a = 2 * math.pi * i / 64
+        x, y = MX + 9.15 * math.cos(a), 9.15 * math.sin(a)
+        bx(f"m_circ{i}", x - 0.15, x + 0.15, y - 0.15, y + 0.15, 0.02, 0.03, white)
+    # Tribünen ringsum, halb rot / halb blau, mit Fans
+    stands = []
+    for i in range(80):
+        a = 2 * math.pi * i / 80
+        x, y = MX + 82 * math.cos(a), 58 * math.sin(a)
+        col = R_RED if x < MX else M_BLUE
+        for t in range(4):
+            r0 = 1 + t * 0.09
+            xx, yy = MX + (x - MX) * r0, y * r0
+            bx(f"m_st{i}_{t}", xx - 3.6, xx + 3.6, yy - 3.6, yy + 3.6, 0, 3 + t * 3.2, mat(f"stad{col}", col, 0.6))
+    # Fans auf den Tribünen
+    for side, shirt in ((-1, R_RED), (1, M_BLUE)):
+        spots = []
+        for i in range(2600):
+            a = rng.uniform(0, 2 * math.pi)
+            x, y = 82 * math.cos(a), 58 * math.sin(a)
+            if (x < 0) != (side < 0):
+                continue
+            t = rng.randrange(4)
+            r0 = 1 + t * 0.09
+            # Blick zur Spielfeldmitte
+            ang = math.atan2(x, -y)
+            spots.append((MX + x * r0, y * r0, ang, 0.9, 3 + t * 3.2))
+        crowd(f"m_fans{side}", spots, shirt)
+    # die zwei Fan-Armeen
+    for side, shirt in ((-1, R_RED), (1, M_BLUE)):
+        spots = []
+        for i in range(n_side):
+            col, row = i % 40, i // 40
+            x = MX + side * (3.0 + row * 1.15 + rng.uniform(-0.25, 0.25))
+            y = -23 + col * 1.15 + rng.uniform(-0.25, 0.25)
+            spots.append((x, y, -side * math.pi / 2 + rng.uniform(-0.15, 0.15), rng.uniform(0.92, 1.05)))
+        crowd(f"m_army{side}", spots, shirt, pants=(0.95, 0.95, 0.95) if side < 0 else (0.1, 0.12, 0.2))
+    # Ball + Schiedsrichter (der Junge)
+    bo = K.blob("m_ball", (MX, -0.6, 0.22), 0.22, "city", squash=1.0, lumpy=0.0)
+    put(bo, mat("ball", (0.95, 0.95, 0.95), 0.4))
+    person("m_ref", MX + 0.0, 1.2, 1.0, (0.08, 0.08, 0.08), (0.08, 0.08, 0.08))
+
+
+def build_full_streets(n=420):
+    """Vorschau: Städte voller Fans."""
+    for side, shirt in ((-1, R_RED), (1, M_BLUE)):
+        spots = []
+        for i in range(n):
+            x = side * rng.uniform(0.5, 6.2)
+            y = rng.uniform(1.5, 60)
+            spots.append((x, y, rng.uniform(-0.4, 0.4), rng.uniform(0.85, 1.0)))
+        GROUPS["full"].append(crowd(f"full_{side}", spots, shirt))
+
+
 def build(ronaldo, messi):
     # Boden: Straße + Rasen
     bx("ground", -80, 80, -40, 200, -0.2, 0, mat("grass", (0.16, 0.38, 0.1), 0.9))
@@ -226,7 +348,7 @@ def build(ronaldo, messi):
     city(-1, [(0.8, 0.12, 0.1), (0.9, 0.86, 0.8), (0.65, 0.08, 0.07)], (0.15, 0.2, 0.28), (0.45, 0.12, 0.1),
          [R_GREEN, R_RED], "7", "RONALDO CITY", (1, 1, 1), ronaldo, R_RED, (0.1, 0.1, 0.12), R_RED)
     city(1, [(0.3, 0.58, 0.92), (0.92, 0.94, 0.97), (0.42, 0.68, 0.95)], (0.15, 0.22, 0.32), (0.25, 0.35, 0.5),
-         [M_BLUE, M_WHITE, M_BLUE], "10", "MESSI CITY", (1, 1, 1), messi, M_BLUE, (0.1, 0.1, 0.12), M_BLUE)
+         [M_BLUE, M_WHITE, M_BLUE], "10", "MESSI TOWN", (1, 1, 1), messi, M_BLUE, (0.1, 0.1, 0.12), M_BLUE)
 
     # Stadion am Ende der Straße
     for i in range(48):
@@ -242,6 +364,8 @@ def build(ronaldo, messi):
     bx("pitch_line2", -15, 15, 124.92, 125.08, 0.08, 0.09, mat("paint", (0.95, 0.95, 0.9), 0.6))
     # Der Junge: halb rot / halb blau? -> neutral weiß, mit Ball
     person("boy", 0.0, 6.0, 1.0, (0.95, 0.95, 0.95), (0.12, 0.2, 0.45), ball=True)
+    build_full_streets()
+    build_match()
 
 
 # --------------------------------------------------------------- kamera ----
@@ -258,6 +382,14 @@ SHOTS = {
     "boy_low": dict(loc=(0.1, 4.1, 0.35), rot=(104, 0, 2), lens=24, dof=1.95),
     "avatar":  dict(loc=(0.0, 3.2, 1.05), rot=(84, 0, 0), lens=50, square=True, isolate="boy"),
     "stadium": dict(loc=(0, 88, 26), rot=(58, 0, 0), lens=26),
+    "ronaldo_full": dict(loc=(2.5, -4, 3.0), rot=(84, 0, 28), lens=24, full=True),
+    "messi_full":   dict(loc=(-2.5, -4, 3.0), rot=(84, 0, -28), lens=24, full=True),
+    "wide_full":    dict(loc=(0, -9, 6.5), rot=(74, 0, 0), lens=24, full=True),
+    "match_faceoff": dict(loc=(MX, -33, 7.5), rot=(78, 0, 0), lens=24),
+    "match_aerial":  dict(loc=(MX, -62, 105), rot=(30, 0, 0), lens=30),
+    "match_ball":    dict(loc=(MX + 0.3, -4.2, 0.45), rot=(90, 0, 4), lens=30, dof=3.6),
+    "match_red":     dict(loc=(MX + 2.0, -8, 1.6), rot=(88, 0, 38), lens=24),
+    "match_blue":    dict(loc=(MX - 2.0, -8, 1.6), rot=(88, 0, -38), lens=24),
 }
 
 
@@ -278,9 +410,9 @@ def lights():
     nt.links.new(tc.outputs["Generated"], sep.inputs[0])
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     nt.links.new(sep.outputs["Z"], ramp.inputs["Fac"])
-    ramp.color_ramp.elements[0].position = 0.5
-    ramp.color_ramp.elements[0].color = (0.95, 0.82, 0.7, 1)
-    ramp.color_ramp.elements[1].position = 0.52
+    ramp.color_ramp.elements[0].position = 0.0
+    ramp.color_ramp.elements[0].color = (0.95, 0.85, 0.75, 1)
+    ramp.color_ramp.elements[1].position = 0.3
     ramp.color_ramp.elements[1].color = (0.25, 0.5, 0.95, 1)
     nt.links.new(ramp.outputs["Color"], bg.inputs["Color"])
     bg.inputs["Strength"].default_value = 1.3
@@ -333,6 +465,8 @@ def main():
         for ob in bpy.data.objects:
             if ob.type in ("MESH", "FONT", "CURVE"):
                 ob.hide_render = bool(iso) and not ob.name.startswith(iso)
+        for ob in GROUPS["full"]:
+            ob.hide_render = not s.get("full", False)
         cd.sensor_fit = "AUTO" if sq else "VERTICAL"
         cd.dof.use_dof = "dof" in s
         if "dof" in s:
