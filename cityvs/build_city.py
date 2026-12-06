@@ -199,10 +199,16 @@ def city(side, wall_cols, glass, roof, flag_cols, number, title, title_col, resi
         bx(f"bigsign_leg{sx}_{px}", px - 0.15, px + 0.15, 14.1, 14.3, 0, 9.0, mat("pole", (0.8, 0.8, 0.82)))
     text(f"bigsign{sx}", title, (gx, 13.95, 10.7), 1.75, mat("title_white", (1, 1, 1), 0.4, emit=0.6))
     # Einwohner
-    for i in range(residents):
-        x = sx * rng.uniform(4.3, 6.2) if rng.random() < 0.6 else sx * rng.uniform(1.0, 3.2)
-        y = rng.uniform(3, 40)
-        person(f"res{sx}_{i}", x, y, rng.uniform(0.85, 1.0), shirt, pants)
+    # Einwohner (eigener Zufall, damit die Häuser bei jeder Anzahl gleich bleiben)
+    if residents > 0:
+        rr = random.Random(100 + sx)
+        spread = min(8 + residents * 0.35, 60)
+        spots = []
+        for i in range(residents):
+            x = sx * (rr.uniform(0.6, 3.6) if rr.random() < 0.7 else rr.uniform(4.3, 6.2))
+            y = rr.uniform(2.5, 2.5 + spread)
+            spots.append((x, y, rr.uniform(-0.5, 0.5), rr.uniform(0.9, 1.0)))
+        crowd(f"res{sx}", spots, shirt, pants=(0.95, 0.95, 0.95) if sx < 0 else (0.1, 0.12, 0.2))
 
 
 GROUPS = {"full": []}  # Objekte, die nur in bestimmten Shots sichtbar sind
@@ -327,7 +333,26 @@ def build_full_streets(n=420):
         GROUPS["full"].append(crowd(f"full_{side}", spots, shirt))
 
 
-def build(ronaldo, messi):
+def spectators(n):
+    """Follower = Ticket: Zuschauer in der ersten Reihe der Südtribüne (zur Kamera arena_seats)."""
+    if n <= 0:
+        return
+    rr = random.Random(7)
+    spots = []
+    rows = [(0, 3.0), (1, 6.2), (2, 9.4), (3, 12.6)]
+    per_row = 40
+    for i in range(n):
+        row, z = rows[min(i // per_row, 3)]
+        k = i % per_row
+        cnt = min(n - row * per_row, per_row)
+        a = -math.pi / 2 + (k - (cnt - 1) / 2) * 0.012 + rr.uniform(-0.002, 0.002)
+        r0 = 1 + row * 0.09 - 0.02
+        x, y = MX + 82 * r0 * math.cos(a), 58 * r0 * math.sin(a)
+        spots.append((x, y, math.pi, 1.0, z))
+    crowd("spec_tickets", spots, (0.98, 0.8, 0.1), pants=(0.1, 0.1, 0.12))
+
+
+def build(ronaldo, messi, n_spec=0):
     # Boden: Straße + Rasen
     bx("ground", -80, 80, -40, 200, -0.2, 0, mat("grass", (0.16, 0.38, 0.1), 0.9))
     put(K.box("road", -4, 4, -40, 200, -0.2, 0.02, "city"), mat("asphalt", (0.07, 0.07, 0.08), 0.85))
@@ -366,6 +391,7 @@ def build(ronaldo, messi):
     person("boy", 0.0, 6.0, 1.0, (0.95, 0.95, 0.95), (0.12, 0.2, 0.45), ball=True)
     build_full_streets()
     build_match()
+    spectators(n_spec)
 
 
 # --------------------------------------------------------------- kamera ----
@@ -392,6 +418,9 @@ SHOTS = {
     "arena_low_empty":    dict(loc=(MX, -33, 7.5), rot=(78, 0, 0), lens=24, empty=True),
     "arena_ball_empty":   dict(loc=(MX + 0.3, -4.2, 0.45), rot=(90, 0, 4), lens=30, dof=3.6, empty=True),
     "arena_stands_empty": dict(loc=(MX - 30, -20, 4), rot=(84, 0, 120), lens=22, empty=True),
+    "arena_seats":   dict(loc=(MX, -36, 5.0), rot=(88, 0, 180), lens=45, empty=True),
+    "ronaldo_people": dict(loc=(-1.2, -2.5, 1.5), rot=(88, 0, 14), lens=28),
+    "messi_people":   dict(loc=(1.2, -2.5, 1.5), rot=(88, 0, -14), lens=28),
     "match_red":     dict(loc=(MX + 2.0, -8, 1.6), rot=(88, 0, 38), lens=24),
     "match_blue":    dict(loc=(MX - 2.0, -8, 1.6), rot=(88, 0, -38), lens=24),
 }
@@ -430,6 +459,7 @@ def main():
     ap.add_argument("--samples", type=int, default=48)
     ap.add_argument("--ronaldo", type=int, default=0)
     ap.add_argument("--messi", type=int, default=0)
+    ap.add_argument("--spectators", type=int, default=0, help="Follower = Zuschauer mit Ticket")
     ap.add_argument("--only", nargs="*")
     args = ap.parse_args(argv)
 
@@ -448,7 +478,7 @@ def main():
     except Exception:
         pass
 
-    build(args.ronaldo, args.messi)
+    build(args.ronaldo, args.messi, args.spectators)
     lights()
     cd = bpy.data.cameras.new("cam")
     cam = bpy.data.objects.new("cam", cd)

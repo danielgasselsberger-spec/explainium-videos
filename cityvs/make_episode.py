@@ -86,7 +86,7 @@ def txt(d, xy, s, font, fill, stroke=0, sf=DARK):
 
 
 # ----------------------------------------------------------------- overlays --
-def scoreboard(d, ronaldo, messi, teil):
+def scoreboard(d, ronaldo, messi, teil, tickets=None):
     y0, h = 150, 140
     for i, (name, n, col) in enumerate(((R_NAME, ronaldo, RED), (M_NAME, messi, BLUE))):
         x0 = 50 if i == 0 else W // 2 + 12
@@ -97,6 +97,9 @@ def scoreboard(d, ronaldo, messi, teil):
         txt(d, (cx, y0 + 98), f"{n} {L['unit']}", F(FONT_BOLD, 44), WHITE)
     d.rounded_rectangle((W // 2 - 66, y0 + h - 4, W // 2 + 66, y0 + h + 48), 20, fill=DARK + (235,))
     txt(d, (W // 2, y0 + h + 22), f"{L['part']} {teil}", F(FONT_BLACK, 30), YELLOW)
+    if tickets is not None:
+        d.rounded_rectangle((W // 2 - 120, y0 + h + 56, W // 2 + 120, y0 + h + 104), 20, fill=YELLOW + (240,))
+        txt(d, (W // 2, y0 + h + 80), f"{tickets} TICKETS", F(FONT_BLACK, 30), DARK)
     d.ellipse((W // 2 - 46, y0 + h / 2 - 46, W // 2 + 46, y0 + h / 2 + 46), fill=DARK + (255,), outline=WHITE, width=5)
     txt(d, (W // 2, y0 + h / 2), "VS", F(FONT_BLACK, 40), YELLOW)
 
@@ -160,6 +163,14 @@ def card(d, kind, t, ep):
             txt(d, (cx, 835), "VS", F(FONT_BLACK, 130 * b), YELLOW, 12)
         if c > 0.03:
             txt(d, (cx, 970), L["title_b"], F(FONT_BLACK, 92 * c), LBLUE, 11)
+    elif kind == "score":
+        txt(d, (cx - 210, cy), str(ep["ronaldo"]), F(FONT_BLACK, 300 * s), LRED, 16)
+        txt(d, (cx, cy), ":", F(FONT_BLACK, 220 * s), WHITE, 14)
+        txt(d, (cx + 210, cy), str(ep["messi"]), F(FONT_BLACK, 300 * s), LBLUE, 16)
+    elif kind == "tickets":
+        panel(d, cx, cy, 760 * s, 300 * s, YELLOW + (250,), DARK + (255,), 10)
+        txt(d, (cx, cy - 40 * s), f"{ep.get('tickets', 0)} TICKETS", F(FONT_BLACK, 110 * s), DARK)
+        txt(d, (cx, cy + 75 * s), L["ticket_s"], F(FONT_BOLD, 46 * s), DARK)
     elif kind == "zero":
         txt(d, (cx - 200, cy), "0", F(FONT_BLACK, 300 * s), LRED, 16)
         txt(d, (cx, cy), ":", F(FONT_BLACK, 220 * s), WHITE, 14)
@@ -187,7 +198,7 @@ def card(d, kind, t, ep):
         txt(d, (cx, cy - 50 * s), "+ " + L["follow"], F(FONT_BLACK, 110 * s), YELLOW)
         txt(d, (cx, cy + 75 * s), L["follow_s"], F(FONT_BOLD, 50 * s), WHITE)
     elif kind == "days":
-        txt(d, (cx, cy - 60), "30 DAYS", F(FONT_BLACK, 190 * s), YELLOW, 16)
+        txt(d, (cx, cy - 60), f"{ep.get('days_left', 30)} DAYS", F(FONT_BLACK, 190 * s), YELLOW, 16)
         txt(d, (cx, cy + 90), L["days_s"], F(FONT_BLACK, 66 * s), WHITE, 10)
     elif kind == "ticket":
         panel(d, cx, cy, 820 * s, 330 * s, YELLOW + (250,), DARK + (255,), 10)
@@ -318,7 +329,7 @@ def main():
         lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         d = ImageDraw.Draw(lay)
         if s.get("score", True):
-            scoreboard(d, ep["ronaldo"], ep["messi"], ep["teil"])
+            scoreboard(d, ep["ronaldo"], ep["messi"], ep["teil"], ep.get("tickets"))
         card(d, s.get("card"), tl, ep)
         captions(d, s["words"], tl)
         frame.alpha_composite(lay)

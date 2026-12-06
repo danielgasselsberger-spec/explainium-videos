@@ -47,4 +47,5 @@ Jeder Teil: Hook ≤ 10 Wörter → Open Loop → neue Info alle 5–7 s → Cli
 ## Folgen
 | Teil | Datum | Stand (R : M) | Follower | Datei |
 |---|---|---|---|---|
-| 1 | – | 0 : 0 | – | videos3d/ronaldo_messi_part1_v4.mp4 |
+| 1 | – | 0 : 0 | – | videos3d/ronaldo_messi_part1_v5.mp4 |
+| 2 | 2026-12-06 | 9 : 2 | 14 | videos3d/ronaldo_messi_part2.mp4 |
