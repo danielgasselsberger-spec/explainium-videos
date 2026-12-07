@@ -164,9 +164,13 @@ def card(d, kind, t, ep):
         if c > 0.03:
             txt(d, (cx, 970), L["title_b"], F(FONT_BLACK, 92 * c), LBLUE, 11)
     elif kind == "score":
-        txt(d, (cx - 210, cy), str(ep["ronaldo"]), F(FONT_BLACK, 300 * s), LRED, 16)
+        rs, ms = str(ep["ronaldo"]), str(ep["messi"])
+        size = 300 if max(len(rs), len(ms)) <= 2 else 220
+        fb = F(FONT_BLACK, size * s)
+        gap = 70 * s
+        txt(d, (cx - gap - d.textlength(rs, font=fb) / 2, cy), rs, fb, LRED, 16)
         txt(d, (cx, cy), ":", F(FONT_BLACK, 220 * s), WHITE, 14)
-        txt(d, (cx + 210, cy), str(ep["messi"]), F(FONT_BLACK, 300 * s), LBLUE, 16)
+        txt(d, (cx + gap + d.textlength(ms, font=fb) / 2, cy), ms, fb, LBLUE, 16)
     elif kind == "tickets":
         panel(d, cx, cy, 760 * s, 300 * s, YELLOW + (250,), DARK + (255,), 10)
         txt(d, (cx, cy - 40 * s), f"{ep.get('tickets', 0)} TICKETS", F(FONT_BLACK, 110 * s), DARK)

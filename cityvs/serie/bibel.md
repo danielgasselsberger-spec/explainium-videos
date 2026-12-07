@@ -49,3 +49,4 @@ Jeder Teil: Hook ≤ 10 Wörter → Open Loop → neue Info alle 5–7 s → Cli
 |---|---|---|---|---|
 | 1 | – | 0 : 0 | – | videos3d/ronaldo_messi_part1_v5.mp4 |
 | 2 | 2026-12-06 | 9 : 2 | 14 | videos3d/ronaldo_messi_part2.mp4 |
+| 3 | 2026-12-07 | 22 : 5 (+13 / +3) | 22 | videos3d/ronaldo_messi_part3.mp4 |
