@@ -44,6 +44,35 @@ Jeder Teil: Hook ≤ 10 Wörter → Open Loop → neue Info alle 5–7 s → Cli
 | 11 | **Das Finale** — alle Ronaldo-Fans gegen alle Messi-Fans |
 | 12 | Siegerehrung + Revanche? |
 
+## Ereignisse (pro Teil mindestens EIN neues, sichtbares Ereignis — nie nur Zahlen)
+Jedes Ereignis wird animiert gezeigt (Einmarsch, Wachsen, Farbe, Licht …) und endet mit einer Folge
+für den nächsten Teil (Cliffhanger).
+
+**Meilensteine je Stadt (freigeschaltet durch Kommentare):**
+| Einwohner | Freischaltung |
+|---|---|
+| 20 | Goldene Statue am Stadttor (7 bzw. 10) |
+| 50 | Stadt-Fahne auf dem Stadion |
+| 100 | Flutlicht im Stadion leuchtet in Teamfarbe |
+| 200 | Eigener Fan-Block im Stadion (Tribünenhälfte wird umgefärbt) |
+| 500 | Riesen-Banner über der ganzen Stadt |
+
+**Meilensteine Follower (Tickets):** 25 = Anzeigetafel im Stadion · 50 = Stadion-Licht an ·
+100 = Feuerwerk beim Finale · 250 = zweiter Rang öffnet.
+
+**Ereignis-Ideen für die nächsten Teile:**
+| Teil | Ereignis |
+|---|---|
+| 4 | Ronaldo Citys Rache: Grenzlinie wird rot zurückgemalt + rote Fahne auf Messi Towns Schild |
+| 5 | Nacht-Ereignis: In der führenden Stadt gehen die Lichter an, die andere bleibt dunkel |
+| 6 | Überläufer: Ein Fan wechselt die Seite (Kommentar mit beiden Namen?) – er läuft über die Grenze |
+| 7 | Training: beide Städte stellen ihre erste Elf auf dem Platz auf |
+| 8 | Sturm/Regen über der kleineren Stadt – kommt sie trotzdem? |
+| 9 | Kapitäne werden gewählt (meistgelikter Kommentar je Seite) |
+| 10 | Einmarsch ins Stadion |
+| 11 | Das Finale |
+| 12 | Siegerehrung: Verlierer-Stadt wird in Siegerfarben angemalt (Animation) |
+
 ## Folgen
 | Teil | Datum | Stand (R : M) | Follower | Datei |
 |---|---|---|---|---|
