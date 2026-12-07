@@ -148,7 +148,8 @@ def panel(d, cx, cy, w, h, fill, outline, width=8, r=40):
     d.rounded_rectangle((cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2), r, fill=fill, outline=outline, width=width)
 
 
-def card(d, kind, t, ep):
+def card(d, kind, t, ep, line=None):
+    line = line or {}
     if not kind:
         return
     s = pop(t / 0.28)
@@ -175,6 +176,15 @@ def card(d, kind, t, ep):
         panel(d, cx, cy, 760 * s, 300 * s, YELLOW + (250,), DARK + (255,), 10)
         txt(d, (cx, cy - 40 * s), f"{ep.get('tickets', 0)} TICKETS", F(FONT_BLACK, 110 * s), DARK)
         txt(d, (cx, cy + 75 * s), L["ticket_s"], F(FONT_BOLD, 46 * s), DARK)
+    elif kind == "big":  # frei: "big", "big_sub", "big_color" (yellow|red|blue)
+        col = {"red": LRED, "blue": LBLUE}.get(line.get("big_color"), YELLOW)
+        top = line.get("big_top")
+        if top:
+            panel(d, cx, cy - 175, 640 * s, 96 * s, DARK + (240,), col + (255,), 6, 30)
+            txt(d, (cx, cy - 175), top, F(FONT_BLACK, 50 * s), col)
+        txt(d, (cx, cy - 20), line.get("big", ""), F(FONT_BLACK, 150 * s), col, 15)
+        if line.get("big_sub"):
+            txt(d, (cx, cy + 115), line["big_sub"], F(FONT_BLACK, 60 * s), WHITE, 10)
     elif kind == "zero":
         txt(d, (cx - 200, cy), "0", F(FONT_BLACK, 300 * s), LRED, 16)
         txt(d, (cx, cy), ":", F(FONT_BLACK, 220 * s), WHITE, 14)
@@ -305,7 +315,24 @@ def main():
     # 3) Bilder
     cache = {}
 
-    def shot(name):
+    anim_files = {}
+
+    def anim_frame(name, tls):
+        if name not in anim_files:
+            dd = os.path.join(args.renders, "anim_" + name)
+            anim_files[name] = sorted(os.path.join(dd, f) for f in os.listdir(dd) if f.endswith(".png"))
+        files = anim_files[name]
+        k = min(int(tls * FPS * ep.get("anim_speed", 1.0)), len(files) - 1)
+        key = ("anim", files[k])
+        if key not in cache:
+            for kk in [x for x in cache if isinstance(x, tuple)]:
+                del cache[kk]
+            cache[key] = Image.open(files[k]).convert("RGB").resize((W, H), Image.LANCZOS)
+        return cache[key]
+
+    def shot(name, tls=0.0):
+        if name.startswith("anim:"):
+            return anim_frame(name[5:], tls)
         if name not in cache:
             im = Image.open(os.path.join(args.renders, f"shot_{name}.png")).convert("RGB")
             cache[name] = im.resize((W, H), Image.LANCZOS) if im.size != (W, H) else im
@@ -329,12 +356,12 @@ def main():
         k = min(int(tl / per), len(s["shots"]) - 1)
         tls = tl - k * per
         zoom = s.get("zoom", "in") if k % 2 == 0 else ("out" if s.get("zoom", "in") == "in" else "in")
-        frame = camera(shot(s["shots"][k]), tls, per, zoom, tl if s.get("shake") else None, si).convert("RGBA")
+        frame = camera(shot(s["shots"][k], tls), tls, per, zoom, tl if s.get("shake") else None, si).convert("RGBA")
         lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         d = ImageDraw.Draw(lay)
         if s.get("score", True):
             scoreboard(d, ep["ronaldo"], ep["messi"], ep["teil"], ep.get("tickets"))
-        card(d, s.get("card"), tl, ep)
+        card(d, s.get("card"), tl, ep, s)
         captions(d, s["words"], tl)
         frame.alpha_composite(lay)
         if s.get("flash") and tl < 0.18:

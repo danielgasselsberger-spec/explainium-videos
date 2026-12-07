@@ -208,7 +208,13 @@ def city(side, wall_cols, glass, roof, flag_cols, number, title, title_col, resi
             x = sx * (rr.uniform(0.6, 3.6) if rr.random() < 0.7 else rr.uniform(4.3, 6.2))
             y = rr.uniform(2.5, 2.5 + spread)
             spots.append((x, y, rr.uniform(-0.5, 0.5), rr.uniform(0.9, 1.0)))
-        crowd(f"res{sx}", spots, shirt, pants=(0.95, 0.95, 0.95) if sx < 0 else (0.1, 0.12, 0.2))
+        pants = (0.95, 0.95, 0.95) if sx < 0 else (0.1, 0.12, 0.2)
+        new = min(NEW.get(sx, 0), residents)
+        old_spots, new_spots = spots[:residents - new], spots[residents - new:]
+        if old_spots:
+            crowd(f"res{sx}", old_spots, shirt, pants=pants)
+        if new_spots:
+            crowd(f"res{sx}_new", new_spots, shirt, pants=pants)
 
 
 GROUPS = {"full": []}  # Objekte, die nur in bestimmten Shots sichtbar sind
@@ -352,6 +358,36 @@ def spectators(n):
     crowd("spec_tickets", spots, (0.98, 0.8, 0.1), pants=(0.1, 0.1, 0.12))
 
 
+NEW = {-1: 0, 1: 0}          # neueste Einwohner je Stadt (marschieren in der Animation ein)
+EXTRAS = {"statue_r": False, "statue_m": False, "paint": False}
+
+
+def statue(side):
+    """Meilenstein: goldene Rückennummer auf Sockel am Stadteingang."""
+    x, y = 5.2 * side, 0.5
+    num = "7" if side < 0 else "10"
+    gold = mat("gold", (1.0, 0.72, 0.18), 0.22, 1.0)
+    stone = mat("stone", (0.85, 0.83, 0.78), 0.7)
+    parts = [bx(f"statue{side}_base", x - 1.1, x + 1.1, y - 0.8, y + 0.8, 0, 1.2, stone)]
+    t = text(f"statue{side}_num", num, (x, y, 1.2 + 1.9), 3.8, gold, extrude=0.35,
+             rot=(math.radians(90), 0, math.radians(-27 * side)))
+    parts.append(t)
+    return parts
+
+
+def border_paint():
+    """Sabotage: blaue Farbe über der roten Grenzlinie (Länge animierbar über scale.y)."""
+    me = bpy.data.meshes.new("paint")
+    v = [(-0.24, 0, 0.036), (0.0, 0, 0.036), (0.0, 1, 0.036), (-0.24, 1, 0.036)]
+    me.from_pydata(v, [], [(0, 1, 2, 3)])
+    ob = bpy.data.objects.new("border_paint", me)
+    ob.location = (0, -2.0, 0)
+    ob.scale = (1, 60, 1)
+    me.materials.append(mat("paint_blue", M_BLUE, 0.5))
+    K.link(ob)
+    return ob
+
+
 def build(ronaldo, messi, n_spec=0):
     # Boden: Straße + Rasen
     bx("ground", -80, 80, -40, 200, -0.2, 0, mat("grass", (0.16, 0.38, 0.1), 0.9))
@@ -392,6 +428,12 @@ def build(ronaldo, messi, n_spec=0):
     build_full_streets()
     build_match()
     spectators(n_spec)
+    if EXTRAS["statue_r"]:
+        statue(-1)
+    if EXTRAS["statue_m"]:
+        statue(1)
+    if EXTRAS["paint"]:
+        border_paint()
 
 
 # --------------------------------------------------------------- kamera ----
@@ -421,8 +463,20 @@ SHOTS = {
     "arena_seats":   dict(loc=(MX, -36, 5.0), rot=(88, 0, 180), lens=45, empty=True),
     "ronaldo_people": dict(loc=(-1.2, -2.5, 1.5), rot=(88, 0, 14), lens=28),
     "messi_people":   dict(loc=(1.2, -2.5, 1.5), rot=(88, 0, -14), lens=28),
+    "statue_r":      dict(loc=(-1.0, -7.5, 1.4), rot=(100, 0, 26), lens=32),
+    "statue_m":      dict(loc=(1.0, -7.5, 1.4), rot=(100, 0, -26), lens=32),
     "match_red":     dict(loc=(MX + 2.0, -8, 1.6), rot=(88, 0, 38), lens=24),
     "match_blue":    dict(loc=(MX - 2.0, -8, 1.6), rot=(88, 0, -38), lens=24),
+}
+
+
+# Animationen: Objekt, Eigenschaft, Start -> Ende (Endzustand gilt auch für Standbilder)
+ANIMS = {
+    "march_r": dict(shot="ronaldo_people", obj="res-1_new", prop="location", a=(0, 34, 0), b=(0, 0, 0), frames=84),
+    "march_m": dict(shot="messi_people", obj="res1_new", prop="location", a=(0, 34, 0), b=(0, 0, 0), frames=84),
+    "statue_r": dict(shot="statue_r", obj="statue-1_num", prop="location_z", a=-4.4, b=0.0, frames=60),
+    "statue_m": dict(shot="statue_m", obj="statue1_num", prop="location_z", a=-4.4, b=0.0, frames=60),
+    "paint": dict(shot="border", obj="border_paint", prop="scale", a=(1, 0.01, 1), b=(1, 60, 1), frames=72),
 }
 
 
@@ -461,7 +515,17 @@ def main():
     ap.add_argument("--messi", type=int, default=0)
     ap.add_argument("--spectators", type=int, default=0, help="Follower = Zuschauer mit Ticket")
     ap.add_argument("--only", nargs="*")
+    ap.add_argument("--new_ronaldo", type=int, default=0)
+    ap.add_argument("--new_messi", type=int, default=0)
+    ap.add_argument("--statue_r", action="store_true")
+    ap.add_argument("--statue_m", action="store_true")
+    ap.add_argument("--paint", action="store_true")
+    ap.add_argument("--anim", nargs="*", default=[], help=f"Animationen: {', '.join(ANIMS)}")
+    ap.add_argument("--anim_scale", type=int, default=50)
+    ap.add_argument("--anim_samples", type=int, default=8)
     args = ap.parse_args(argv)
+    NEW[-1], NEW[1] = args.new_ronaldo, args.new_messi
+    EXTRAS.update(statue_r=args.statue_r, statue_m=args.statue_m, paint=args.paint)
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
@@ -486,9 +550,8 @@ def main():
     sc.camera = cam
     cd.sensor_fit = "VERTICAL"
     cd.sensor_height = 36
-    for name, s in SHOTS.items():
-        if args.only and name not in args.only:
-            continue
+    def setup(name):
+        s = SHOTS[name]
         cam.location = s["loc"]
         cam.rotation_euler = tuple(math.radians(a) for a in s["rot"])
         cd.lens = s["lens"]
@@ -509,9 +572,47 @@ def main():
         if "dof" in s:
             cd.dof.focus_distance = s["dof"]
             cd.dof.aperture_fstop = 2.2
+
+    stills = [n for n in SHOTS if (not args.only or n in args.only)] if (args.only or not args.anim) else []
+    for name in stills:
+        setup(name)
         sc.render.filepath = os.path.join(args.out, f"shot_{name}.png")
         print("[render]", name, flush=True)
         bpy.ops.render.render(write_still=True)
+
+    # Animationen (kleiner + weniger Samples, als PNG-Folge)
+    for an in args.anim:
+        A = ANIMS[an]
+        setup(A["shot"])
+        objs = [o for o in bpy.data.objects if o.name.startswith(A["obj"])]
+        if not objs:
+            print("[anim] übersprungen, Objekt fehlt:", A["obj"], flush=True)
+            continue
+        sc.frame_start, sc.frame_end = 1, A["frames"]
+        for o in objs:
+            base_z = o.location.z
+            for fr, val in ((1, A["a"]), (A["frames"] - 12, A["b"])):
+                if A["prop"] == "location_z":
+                    o.location.z = base_z + val
+                    o.keyframe_insert("location", index=2, frame=fr)
+                else:
+                    setattr(o, A["prop"], val)
+                    o.keyframe_insert(A["prop"], frame=fr)
+            if o.animation_data and o.animation_data.action:
+                try:
+                    for fc in o.animation_data.action.fcurves:
+                        for kp in fc.keyframe_points:
+                            kp.interpolation = "BEZIER"
+                except AttributeError:
+                    pass
+        sc.render.resolution_percentage = args.anim_scale
+        sc.cycles.samples = args.anim_samples
+        sc.render.image_settings.file_format = "PNG"
+        sc.render.filepath = os.path.join(args.out, f"anim_{an}", "")
+        print("[anim]", an, flush=True)
+        bpy.ops.render.render(animation=True)
+        sc.render.resolution_percentage = args.scale
+        sc.cycles.samples = args.samples
 
 
 if __name__ == "__main__":
