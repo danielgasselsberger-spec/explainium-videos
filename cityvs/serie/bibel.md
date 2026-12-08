@@ -79,3 +79,4 @@ für den nächsten Teil (Cliffhanger).
 | 1 | – | 0 : 0 | – | videos3d/ronaldo_messi_part1_v5.mp4 |
 | 2 | 2026-12-06 | 9 : 2 | 14 | videos3d/ronaldo_messi_part2.mp4 |
 | 3 | 2026-12-07 | 22 : 5 (+13 / +3) | 22 | videos3d/ronaldo_messi_part3.mp4 |
+| 4 | 2026-12-08 | 33 : 15 (+11 / +10) | 24 | videos3d/ronaldo_messi_part4.mp4 — Ereignis: Messi verdreifacht, ROT-Rache an der Grenze |
