@@ -359,7 +359,7 @@ def spectators(n):
 
 
 NEW = {-1: 0, 1: 0}          # neueste Einwohner je Stadt (marschieren in der Animation ein)
-EXTRAS = {"statue_r": False, "statue_m": False, "paint": False}
+EXTRAS = {"statue_r": False, "statue_m": False, "paint": False, "paint_red": False}
 
 
 def statue(side):
@@ -375,15 +375,16 @@ def statue(side):
     return parts
 
 
-def border_paint():
-    """Sabotage: blaue Farbe über der roten Grenzlinie (Länge animierbar über scale.y)."""
-    me = bpy.data.meshes.new("paint")
-    v = [(-0.24, 0, 0.036), (0.0, 0, 0.036), (0.0, 1, 0.036), (-0.24, 1, 0.036)]
+def border_paint(name="border_paint", x0=-0.24, x1=0.0, z=0.036, col=None, matname="paint_blue"):
+    """Farbe auf der Grenzlinie (Länge animierbar über scale.y). Standard: blaue Sabotage über Rot."""
+    col = col or M_BLUE
+    me = bpy.data.meshes.new(name)
+    v = [(x0, 0, z), (x1, 0, z), (x1, 1, z), (x0, 1, z)]
     me.from_pydata(v, [], [(0, 1, 2, 3)])
-    ob = bpy.data.objects.new("border_paint", me)
+    ob = bpy.data.objects.new(name, me)
     ob.location = (0, -2.0, 0)
     ob.scale = (1, 60, 1)
-    me.materials.append(mat("paint_blue", M_BLUE, 0.5))
+    me.materials.append(mat(matname, col, 0.5))
     K.link(ob)
     return ob
 
@@ -434,6 +435,8 @@ def build(ronaldo, messi, n_spec=0):
         statue(1)
     if EXTRAS["paint"]:
         border_paint()
+    if EXTRAS["paint_red"]:  # Rache: ganze Grenzlinie rot
+        border_paint("border_paint_red", -0.26, 0.26, 0.042, R_RED, "paint_red2")
 
 
 # --------------------------------------------------------------- kamera ----
@@ -477,6 +480,7 @@ ANIMS = {
     "statue_r": dict(shot="statue_r", obj="statue-1_num", prop="location_z", a=-4.4, b=0.0, frames=60),
     "statue_m": dict(shot="statue_m", obj="statue1_num", prop="location_z", a=-4.4, b=0.0, frames=60),
     "paint": dict(shot="border", obj="border_paint", prop="scale", a=(1, 0.01, 1), b=(1, 60, 1), frames=72),
+    "paint_red": dict(shot="border", obj="border_paint_red", prop="scale", a=(1, 0.01, 1), b=(1, 60, 1), frames=72),
 }
 
 
@@ -520,12 +524,13 @@ def main():
     ap.add_argument("--statue_r", action="store_true")
     ap.add_argument("--statue_m", action="store_true")
     ap.add_argument("--paint", action="store_true")
+    ap.add_argument("--paint_red", action="store_true")
     ap.add_argument("--anim", nargs="*", default=[], help=f"Animationen: {', '.join(ANIMS)}")
     ap.add_argument("--anim_scale", type=int, default=50)
     ap.add_argument("--anim_samples", type=int, default=8)
     args = ap.parse_args(argv)
     NEW[-1], NEW[1] = args.new_ronaldo, args.new_messi
-    EXTRAS.update(statue_r=args.statue_r, statue_m=args.statue_m, paint=args.paint)
+    EXTRAS.update(statue_r=args.statue_r, statue_m=args.statue_m, paint=args.paint, paint_red=args.paint_red)
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
