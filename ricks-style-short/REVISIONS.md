@@ -99,3 +99,25 @@ Scores (Claude scored it): keep pile 7.5/10; ours pile 7/10.
   faint warm glow (0.025) that rises when the gun starts and dies on the jam.
 - **Checked**: four frames 0.1 s apart in the firing shot, mean luminance 143.0, 142.8, 142.4, 142.0 (no blink).
   `out/r5_peek.jpg`.
+
+## Version 4 measured (08:30): `out/emu/v4_mix.mp4`
+
+| | theirs | v3 | v4 |
+|---|---|---|---|
+| Cuts per minute (measured) | 11.7 to 21.8 | 33.3 | **23.3** (21 real shots; "jammed" now reads as a punch-in x1.19, as their snaps do) |
+| Brightness / blacks / saturation | 0.43-0.52 / ~0.15 / 0.39-0.44 | 0.529 / 0.173 / 0.436 | 0.530 / 0.172 / 0.435 |
+| Cuts on a word start | 44 to 82% | - | 0% measured (no voice to hear); checked against words.json: 18 of 18 within 0.06 s |
+
+Scores (Claude scored it): keep pile 8/10 (the measured numbers sit in or at the edge of theirs); ours pile 7/10
+(contact sheet `out/v4_sheet.jpg`: the truck still a green box in four shots).
+
+## Round 6: the truck (08:45)
+
+- **Gap**: in four shots (0:26 to 0:33) the truck read as a green box on a flatbed. Its side windows were narrower than
+  the cab, so from the side they sat inside it and never showed; the tray gun hid behind the tray's sides; "the gun on
+  a truck" was framed so tight that it was a wall of green.
+- **Fix** (`world.ts`, `film.ts`): a round bonnet (a tube on a lower box) with a grille as wide as it, a lower cab
+  with side windows wider than the cab, pillars, a windscreen and an overhanging roof; the gun on a pedestal above the
+  tray's sides; the truck shot from 13.5 to 15 m, the whole truck with the Major pointing at it.
+- **Checked**: `out/r6/f0826.png`, `f0858.png`, `f0952.png`, `out/r6_peek.jpg`. Tried first: a curved roof from a
+  cylinder arc; it came out as a drum on the cab's side, so a flat overhanging roof instead.

@@ -382,16 +382,25 @@ export function buildWorld(scene: THREE.Scene): World {
   root.add(truck);
   const paintM = flat('#4a5a3a', 0.6, 0.2);
   const blackM = flat('#1e1e20', 0.6);
-  box(1.6, 0.75, 1.0, paintM, truck, 1.15, 1.25, 0); // the bonnet: long and narrow, 1930s
-  box(1.2, 1.5, 1.6, paintM, truck, -0.3, 1.6, 0); // the cab
-  box(1.22, 0.55, 1.5, flat('#2a3a44', 0.2), truck, -0.3, 1.95, 0); // its windows (dark glass)
-  box(1.4, 0.1, 1.7, paintM, truck, -0.3, 2.38, 0); // the roof
+  // round 6: v4 read as a green box on a flatbed: the windows were narrower than the cab, so from the side they sat
+  // inside it and never showed. Now a rounded bonnet, a lower cab with real side windows and a curved roof.
+  box(1.6, 0.45, 1.0, paintM, truck, 1.15, 1.1, 0); // the bonnet's lower half
+  const bonnetTop = mesh(new THREE.CylinderGeometry(0.46, 0.46, 1.6, 16), paintM, truck, 1.15, 1.3, 0);
+  bonnetTop.rotation.z = Math.PI / 2; // a tube along x on the lower half: the round 1930s bonnet
+  box(1.3, 0.75, 1.5, paintM, truck, -0.3, 1.3, 0); // the cab's lower half (the doors)
+  const glassM = flat('#22323c', 0.15, 0.3);
+  box(1.0, 0.55, 1.54, glassM, truck, -0.3, 1.95, 0); // side windows: wider than the cab, so they show from the side
+  box(0.06, 0.55, 1.3, glassM, truck, 0.37, 1.95, 0); // the windscreen
+  for (const x of [-0.92, 0.32]) box(0.1, 0.6, 1.56, paintM, truck, x, 1.95, 0); // the pillars, front and back
+  box(0.1, 0.6, 1.56, paintM, truck, -0.3, 1.95, 0); // the door pillar
+  box(1.5, 0.08, 1.66, paintM, truck, -0.3, 2.27, 0); // the roof, overhanging a little
+  box(0.5, 0.06, 0.04, flat('#c8b080'), truck, -0.3, 1.45, 0.77); // a door handle line catching the light
   box(4.4, 0.06, 0.3, blackM, truck, -0.9, 0.75, 0.95); // the running boards
   box(4.4, 0.06, 0.3, blackM, truck, -0.9, 0.75, -0.95);
   for (const z of [-0.55, 0.55]) mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.08, 12), flat('#f4e8c0', 0.3, 0.4), truck, 1.98, 1.45, z).rotation.z = Math.PI / 2; // headlamps
   box(3.2, 0.2, 2.0, paint('wood', { base: '#7a5a3a', seed: 2 }), truck, -2.6, 0.95, 0); // the tray
   for (const z of [-0.95, 0.95]) box(3.2, 0.4, 0.08, paint('wood', { base: '#7a5a3a', seed: 2 }), truck, -2.6, 1.25, z);
-  box(0.12, 0.7, 1.4, flat('#b8b8b0', 0.3, 0.7), truck, 2.05, 1.25, 0); // the grille
+  box(0.12, 0.8, 0.9, flat('#b8b8b0', 0.3, 0.7), truck, 1.98, 1.2, 0); // the grille, as wide as the bonnet
   const truckWheels: THREE.Object3D[] = [];
   for (const [x, z] of [[1.3, -0.95], [1.3, 0.95], [-2.4, -0.95], [-2.4, 0.95]]) {
     const w = new THREE.Group();
@@ -410,9 +419,11 @@ export function buildWorld(scene: THREE.Scene): World {
   }
   // a copy of the gun's silhouette on the tray (the real gun group is used for close shots)
   const trayGun = gun.clone(true);
-  trayGun.position.set(-2.8, 1.05, 0);
+  // round 6: on a pedestal, high enough to clear the tray's sides (v4: hidden behind them)
+  box(0.18, 0.55, 0.18, blackM, truck, -2.8, 1.35, 0);
+  trayGun.position.set(-2.8, 1.55, 0);
   trayGun.rotation.y = Math.PI / 2;
-  trayGun.scale.setScalar(1);
+  trayGun.scale.setScalar(1.15);
   truck.add(trayGun);
   truck.position.set(0, -50, 0);
 

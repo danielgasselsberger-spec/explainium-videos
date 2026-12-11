@@ -358,7 +358,7 @@ function shots(): Shot[] {
       // the truck: the gun bolted on the tray, the Major proud beside it
       id: 'the gun on a truck',
       a: W.so, b: W.but, look: DAY, hand: 0.8,
-      cam: (t) => ({ pos: move(t, W.so, W.but, V(-2, 1.4, TRACK_Z + 7), V(-1.2, 1.6, TRACK_Z + 5.5)), tgt: V(-1, 1.1, TRACK_Z), fov: 46 }),
+      cam: (t) => ({ pos: move(t, W.so, W.but, V(-0.6, 2.0, TRACK_Z + 15), V(-0.7, 1.9, TRACK_Z + 13.5)), tgt: V(-0.7, 1.2, TRACK_Z), fov: 46 }), // round 6: the whole truck (v4: a wall of green)
       act: (t, f) => {
         f.truckAt(-1, 0, 0);
         f.put('major', V(1.6, 0, TRACK_Z + 1.6), { face: 'smug', arms: 'point', turn: -0.6 });
