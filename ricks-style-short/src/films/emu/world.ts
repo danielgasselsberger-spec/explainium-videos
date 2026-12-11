@@ -277,19 +277,12 @@ export function buildWorld(scene: THREE.Scene): World {
   const bank = mesh(new THREE.TorusGeometry(DAM_R + 1.2, 1.3, 8, 48), earth, root, DAM.x, -0.6, DAM.z, false);
   bank.rotation.x = -Math.PI / 2;
   bank.scale.z = 0.7;
-  const trunkM = flat('#8a7a6a');
+  // set round: the dam's trees become gum trees (built with the others at the end); R() is still drawn as before, so
+  // every random placement after this stays where it was
   const leafM = flat('#6f8a54', 0.9);
-  for (const [x, z, s] of [[-6, -6, 1.2], [9, -3, 1], [-9, 5, 0.9], [-1, -10, 1.3]]) {
-    const t = new THREE.Group();
-    t.position.set(DAM.x + x, 0, DAM.z + z);
-    root.add(t);
-    const tr = mesh(new THREE.CylinderGeometry(0.12 * s, 0.22 * s, 4 * s, 7), trunkM, t, 0, 2 * s, 0);
-    tr.rotation.z = 0.1;
-    for (let j = 0; j < 4; j++) {
-      const l = mesh(new THREE.IcosahedronGeometry(1.3 * s, 0), leafM, t, (R() - 0.5) * 2 * s, (3.6 + R() * 1.2) * s, (R() - 0.5) * 2 * s);
-      l.scale.y = 0.6;
-    }
-  }
+  for (let j = 0; j < 4 * (1 + 4 * 3); j++) R();
+  const treeSpecs: [number, number, number][] = [];
+  for (const [x, z, s] of [[-6, -6, 1.2], [9, -3, 1], [-9, 5, 0.9], [-1, -10, 1.3]]) treeSpecs.push([DAM.x + x, DAM.z + z, s * 1.15]);
 
   // ---------------- the army camp: a khaki tent, a flag pole, ammunition crates, the tally board
   const camp = new THREE.Group();
@@ -427,18 +420,157 @@ export function buildWorld(scene: THREE.Scene): World {
   truck.add(trayGun);
   truck.position.set(0, -50, 0);
 
-  // ---------------- far hills and scrub trees on the horizon
-  const hillM = flat('#c0805a', 1);
-  for (const [x, z, sx, sy] of [[-120, -200, 120, 16], [60, -230, 150, 22], [200, -120, 90, 12], [-220, -60, 80, 10], [0, 220, 200, 14]]) {
-    const hill = mesh(new THREE.SphereGeometry(1, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), hillM, root, x, -0.5, z, false);
-    hill.scale.set(sx, sy, sx * 0.5);
+  // ---------------- set round: the land around the places (the user: "the background looks cheap, not real").
+  // Their sets are full from front to back; ours was a bare plane, five domes and faceted green blobs. Everything here
+  // uses its own random stream (R2), and repeats through instancing: thousands of things in a handful of draws.
+  const R2 = rng(4242);
+  const places: [number, number, number][] = [
+    [FIELD.x, FIELD.z, 15], [FARM.x, FARM.z, 13], [CAMP.x, CAMP.z, 11], [DAM.x, DAM.z, DAM_R + 4], [GUN_SPOT.x, GUN_SPOT.z, 5],
+  ];
+  const paddocks = [[-30, -18, 56, 40], [28, -32, 34, 30], [-60, 40, 80, 50], [40, 40, 60, 50], [0, -110, 160, 80]];
+  /** somewhere free: off the track, the paddocks and the places the shots stand in */
+  const free = (x: number, z: number, pad = 0) => {
+    if (Math.abs(z - TRACK_Z) < 3.5 + pad) return false;
+    for (const [px, pz, r] of places) if (Math.hypot(x - px, z - pz) < r + pad) return false;
+    for (const [px, pz, w, d] of paddocks) if (Math.abs(x - px) < w / 2 + pad && Math.abs(z - pz) < d / 2 + pad) return false;
+    return true;
+  };
+  // gum trees: a pale trunk, two or three limbs, a canopy of soft lumpy clumps (smooth, not faceted), lighter on top
+  for (let i = 0; i < 70; i++) {
+    const a = R2() * Math.PI * 2;
+    const d = 22 + Math.pow(R2(), 0.8) * 110;
+    const x = Math.cos(a) * d;
+    const z = Math.sin(a) * d - 10;
+    if (free(x, z, 2)) treeSpecs.push([x, z, 0.9 + R2() * 0.7]);
   }
-  for (let i = 0; i < 40; i++) {
-    const a = R() * Math.PI * 2;
-    const d = 70 + R() * 60;
-    const t = mesh(new THREE.IcosahedronGeometry(2 + R() * 2, 0), leafM, root, Math.cos(a) * d, 2, Math.sin(a) * d - 20, false);
-    t.scale.y = 0.6;
+  for (const [x, z, s] of [[-24, -8, 1.3], [-8, -24, 1.1], [-28, -26, 1.4], [30, 4, 1.2], [12, -14, 1.0], [26, -14, 1.3], [-6, 18, 1.2], [16, 20, 1.1], [-38, 4, 1.5], [44, -6, 1.4]] as number[][])
+    if (free(x, z)) treeSpecs.push([x, z, s]);
+  const clumpG = new THREE.SphereGeometry(1, 16, 12);
+  {
+    const pos = clumpG.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < pos.count; i++) {
+      const v = V(pos.getX(i), pos.getY(i), pos.getZ(i));
+      const n = 1 + 0.13 * Math.sin(v.x * 5.1 + v.y * 3.3) * Math.cos(v.z * 4.7 - v.y * 2.1) + 0.06 * Math.sin(v.x * 11 + v.z * 9);
+      v.multiplyScalar(n);
+      pos.setXYZ(i, v.x, v.y * 0.78, v.z);
+    }
+    clumpG.computeVertexNormals();
   }
+  const trunkG = new THREE.CylinderGeometry(0.55, 1, 1, 10);
+  trunkG.translate(0, 0.5, 0);
+  const nClumps = treeSpecs.length * 9;
+  const clumps = new THREE.InstancedMesh(clumpG, new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.9 }), nClumps);
+  const limbs = new THREE.InstancedMesh(trunkG, flat('#e2d8ca', 0.8), treeSpecs.length * 4);
+  const tm = new THREE.Matrix4();
+  const tq = new THREE.Quaternion();
+  let ci2 = 0;
+  let li = 0;
+  const leafTones = ['#3e5a2e', '#4d6c36', '#5e7e3e', '#6e8e46']; // deep gum greens; the sun lifts the tops
+  for (const [x, z, s] of treeSpecs) {
+    const h = (3.2 + R2() * 1.4) * s;
+    const lean = (R2() - 0.5) * 0.15;
+    tq.setFromEuler(new THREE.Euler(lean * 0.5, 0, lean));
+    tm.compose(V(x, 0, z), tq, V(0.2 * s, h, 0.2 * s));
+    limbs.setMatrixAt(li++, tm);
+    for (let b = 0; b < 3; b++) {
+      const ang = R2() * Math.PI * 2;
+      tq.setFromEuler(new THREE.Euler(Math.sin(ang) * 0.7, 0, Math.cos(ang) * 0.7));
+      tm.compose(V(x, h * (0.55 + R2() * 0.15), z), tq, V(0.09 * s, h * 0.45, 0.09 * s));
+      limbs.setMatrixAt(li++, tm);
+    }
+    for (let c = 0; c < 9; c++) {
+      const ang = R2() * Math.PI * 2;
+      const rr = (c === 0 ? 0 : 0.8 + R2() * 1.1) * s;
+      const y = h + (c === 0 ? 0.5 * s : (R2() - 0.3) * 1.0 * s);
+      const rad = (0.85 + R2() * 0.55) * s;
+      tq.setFromEuler(new THREE.Euler(0, R2() * 6, 0));
+      tm.compose(V(x + Math.cos(ang) * rr, y, z + Math.sin(ang) * rr), tq, V(rad, rad, rad));
+      clumps.setMatrixAt(ci2, tm);
+      // the top clumps catch the sun: lighter; the low ones darker
+      const tone = leafTones[Math.min(3, Math.max(0, Math.round((y - h) / s + 1.5 + (R2() - 0.5))))];
+      clumps.setColorAt(ci2++, new THREE.Color(tone));
+    }
+  }
+  clumps.count = ci2;
+  limbs.count = li;
+  for (const m of [clumps, limbs]) {
+    m.castShadow = true;
+    m.receiveShadow = true;
+    root.add(m);
+  }
+
+  // saltbush and spinifex: low grey-green domes scattered over the bare earth; grass tufts; red rocks
+  const bushG = new THREE.SphereGeometry(1, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2);
+  const bushes = new THREE.InstancedMesh(bushG, new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.95 }), 900);
+  let bi = 0;
+  const bushTones = ['#8a9a6a', '#a0a070', '#7c8c62', '#b0a46a'];
+  for (let i = 0; i < 4000 && bi < 900; i++) {
+    const x = (R2() - 0.5) * 240;
+    const z = (R2() - 0.5) * 240 - 10;
+    if (!free(x, z)) continue;
+    const r = 0.25 + Math.pow(R2(), 2) * 0.7;
+    tq.setFromEuler(new THREE.Euler(0, R2() * 6, 0));
+    tm.compose(V(x, -0.04, z), tq, V(r * (1 + R2() * 0.4), r * (0.55 + R2() * 0.3), r));
+    bushes.setMatrixAt(bi, tm);
+    bushes.setColorAt(bi++, new THREE.Color(bushTones[Math.floor(R2() * 4)]));
+  }
+  bushes.count = bi;
+  const tuftG = new THREE.ConeGeometry(0.03, 0.3, 3, 1);
+  tuftG.translate(0, 0.15, 0);
+  const tufts = new THREE.InstancedMesh(tuftG, new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.9 }), 30000);
+  let ti = 0;
+  for (let i = 0; i < 9000 && ti < 30000 - 5; i++) {
+    const x = (R2() - 0.5) * 140;
+    const z = (R2() - 0.5) * 140 - 8;
+    if (!free(x, z, -2)) continue;
+    const col = new THREE.Color().setHSL(0.12 + R2() * 0.06, 0.4, 0.3 + R2() * 0.1);
+    for (let b = 0; b < 5; b++) {
+      tq.setFromEuler(new THREE.Euler((R2() - 0.5) * 0.9, R2() * 6, (R2() - 0.5) * 0.9));
+      tm.compose(V(x + (R2() - 0.5) * 0.2, 0, z + (R2() - 0.5) * 0.2), tq, V(1, 0.6 + R2() * 0.8, 1));
+      tufts.setMatrixAt(ti, tm);
+      tufts.setColorAt(ti++, col);
+    }
+  }
+  tufts.count = ti;
+  const rockG = new THREE.DodecahedronGeometry(1, 1);
+  const rocks = new THREE.InstancedMesh(rockG, new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1 }), 260);
+  let ri = 0;
+  for (let i = 0; i < 1500 && ri < 260; i++) {
+    const x = (R2() - 0.5) * 160;
+    const z = (R2() - 0.5) * 160 - 8;
+    if (!free(x, z)) continue;
+    const r = 0.12 + Math.pow(R2(), 3) * 0.6;
+    tq.setFromEuler(new THREE.Euler(R2() * 6, R2() * 6, R2() * 6));
+    tm.compose(V(x, r * 0.15, z), tq, V(r * 1.3, r * 0.6, r));
+    rocks.setMatrixAt(ri, tm);
+    rocks.setColorAt(ri++, new THREE.Color().setHSL(0.04 + R2() * 0.03, 0.35, 0.36 + R2() * 0.14));
+  }
+  rocks.count = ri;
+  for (const m of [bushes, tufts, rocks]) {
+    m.castShadow = true;
+    m.receiveShadow = true;
+    root.add(m);
+  }
+
+  // the horizon: three rings of low ridges and mesas, nearer ones redder, the haze turning the far ones lilac
+  const ridgeG = new THREE.SphereGeometry(1, 40, 10, 0, Math.PI * 2, 0, Math.PI / 2);
+  const ridges = new THREE.InstancedMesh(ridgeG, new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1 }), 60);
+  let gi = 0;
+  for (const [dist, n, hmin, hmax, tone] of [[150, 16, 6, 12, '#b8704a'], [220, 18, 10, 22, '#a8786a'], [300, 18, 16, 34, '#9a8090']] as [number, number, number, number, string][]) {
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + R2() * 0.3;
+      const d = dist + (R2() - 0.5) * 40;
+      const w = 30 + R2() * 50;
+      const hh = hmin + R2() * (hmax - hmin);
+      tq.setFromEuler(new THREE.Euler(0, -a, 0));
+      tm.compose(V(Math.cos(a) * d, -0.5, Math.sin(a) * d - 10), tq, V(w * 0.45, hh, w));
+      ridges.setMatrixAt(gi, tm);
+      ridges.setColorAt(gi++, new THREE.Color(tone).offsetHSL(0, 0, (R2() - 0.5) * 0.06));
+    }
+  }
+  ridges.count = gi;
+  root.add(ridges);
+  void leafM;
 
   return { gun, gunFlash, truck, truckWheels, wheat, crates, tally, tallyTex, windmill: hub, houseGlass, reward };
 }

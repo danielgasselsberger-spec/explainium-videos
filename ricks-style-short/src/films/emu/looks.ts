@@ -13,7 +13,7 @@ export type EnvKind = 'day' | 'dusk';
  *  royal blue, stars, the moon's disc (placed by uMoonDir, set once in the constructor), thin pale bands near it.
  *  `bottom` is below the horizon: match it to the fog so the ground's far edge melts into the sky. sky.ts also has
  *  uRanges (far mountains with the worked example's castle drawn in at one bearing): left at 0 here. */
-export interface SkyLook { top: string; horizon: string; bottom: string; clouds: number; cloudCol: string; stars: number; moon: number; bands: number }
+export interface SkyLook { top: string; horizon: string; bottom: string; clouds: number; cloudCol: string; stars: number; moon: number; bands: number; sun: number }
 export interface Look {
   hemiSky: string; hemiGround: string; hemi: number; // the fill: a hemisphere light, one colour from above, one from below
   envKind: EnvKind; env: number; // the image-based light (skyLight below) and its strength: soft fill and gloss
@@ -30,23 +30,25 @@ export interface Look {
  *  bouncing warm light up. Started from the starter's DAY. */
 export const DAY: Look = {
   hemiSky: '#bfe4ea', hemiGround: '#a8603a', hemi: 1.1, envKind: 'day', env: 0.85,
-  key: 2.7, keyColor: '#ffe6c4', keyDir: SUN_DIR,
-  fog: '#e8c8a0', fogDensity: 0.005, clear: '#7cc4cf', tint: [1, 0.98, 0.95],
-  ink: 0.55, bloom: 0.18, bloomThreshold: 1.15,
-  grade: { exposure: 1.0, lift: 0.07, gain: 1.0, sat: 1.05, contrast: 1.0, warm: 0.02 },
+  // set round (the user: "the background looks cheap, not real"): their sets sit in warm, hazy, glowing light with
+  // plum shadows. A warmer, stronger sun; haze that melts the far set into the sky; bloom on the highlights
+  key: 3.0, keyColor: '#ffd8a6', keyDir: SUN_DIR,
+  fog: '#e8c29c', fogDensity: 0.0075, clear: '#7cc4cf', tint: [1, 0.97, 0.93],
+  ink: 0.55, bloom: 0.34, bloomThreshold: 0.95,
+  grade: { exposure: 1.0, lift: 0.07, gain: 1.0, sat: 1.05, contrast: 1.0, warm: 0.03, liftTint: [0.95, 0.82, 1.12] },
   shadow: [0, 0, 14],
-  sky: { top: '#1f8aa6', horizon: '#bfe6e2', bottom: '#e8c8a0', clouds: 0.35, cloudCol: '#fff6ea', stars: 0, moon: 0, bands: 0 },
+  sky: { top: '#1d7fa6', horizon: '#c4e4e0', bottom: '#e8c29c', clouds: 0.55, cloudCol: '#fff3e4', stars: 0, moon: 0, bands: 0, sun: 1 },
   lamp: 0,
 };
 /** Dusk, the army's retreat: a low orange sun behind, long shadows, the house window lit. */
 export const DUSK: Look = {
   hemiSky: '#e8a07a', hemiGround: '#5a3048', hemi: 0.8, envKind: 'dusk', env: 0.8,
   key: 2.2, keyColor: '#ffae6a', keyDir: DUSK_DIR,
-  fog: '#e08a6a', fogDensity: 0.007, clear: '#e08a6a', tint: [1.02, 0.88, 0.82],
+  fog: '#e08a6a', fogDensity: 0.012, clear: '#e08a6a', tint: [1.02, 0.88, 0.82],
   ink: 0.7, bloom: 0.3, bloomThreshold: 1.0,
   grade: { exposure: 0.95, lift: 0.09, gain: 0.95, sat: 1.15, contrast: 1.02, warm: 0.04, liftTint: [1.0, 0.85, 1.05] },
   shadow: [0, 6, 16],
-  sky: { top: '#3a3a7a', horizon: '#ff9a5a', bottom: '#e08a6a', clouds: 0.4, cloudCol: '#ffb08a', stars: 0.2, moon: 0, bands: 0.3 },
+  sky: { top: '#3a3a7a', horizon: '#ff9a5a', bottom: '#e08a6a', clouds: 0.4, cloudCol: '#ffb08a', stars: 0.2, moon: 0, bands: 0.3, sun: 1.3 },
   lamp: 1,
 };
 

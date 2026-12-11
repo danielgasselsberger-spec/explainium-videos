@@ -210,3 +210,28 @@ ours pile 7.5/10.
 Scores (Claude scored it): keep pile 8.5/10 (pace just under theirs; the opening slower than theirs); ours pile 7.5/10.
 Still open: the opening line ("In 1932, Australia went to war against birds.") is 8 words in its first 3 s against
 their 10 to 14, and the first cut comes at 1.37 s against 0.2 to 0.9.
+
+## Round 9, the user's notes on v8: "the camera isn't smooth, it doesn't move all the time; the background looks cheap, not real" (15:00)
+
+Measured first (`camflow.py`: median optical flow per frame, cuts skipped):
+
+| | theirs (jar / japan / draw) | v8 |
+|---|---|---|
+| Frame-to-frame jitter (px/frame, median) | 0.035 / 0.029 / 0.031 | **0.086** |
+| Jitter against motion | 0.06 / 0.04 / 0.05 | **0.19** |
+| Camera motion (px/frame, median) | 0.60 / 0.75 / 0.59 | 0.47 |
+| Frames with a still camera | 23 / 12 / 31% | 8% |
+
+- **Camera** (`film.ts`): the handheld wobble at 2 to 6 Hz becomes a slow float (0.2 to 0.7 Hz); `move()` glides (65% of
+  its speed left at the cut, 40% more travel) instead of easing to a stop; every shot arcs 14° around its target
+  (`life()`, side picked per shot). First 6 s re-rendered: jitter 0.053 → **0.015**, jitter/motion 0.12 → 0.03,
+  motion 0.43 → 0.54, still 7% → 0%.
+- **Sets** (`world.ts`, `looks.ts`, `engine/sky.ts`), against their frames (dense sets, warm glowing light, haze,
+  soft far planes): gum trees (pale trunks, limbs, canopies of soft lumpy clumps, deep greens) replace the faceted
+  blobs, 80 of them around the places; 900 saltbush domes, 45,000 grass blades in tufts, 260 red rocks, all
+  instanced, kept off the track, paddocks and places; three rings of ridges and mesas instead of five domes; haze
+  (fog 0.0075), a warmer sun, bloom 0.34 over 0.95, plum shadows (lift tint); a sun glow in the sky with lit cloud
+  edges; a little depth of field on every shot (aperture 1.2 unless a shot sets its own).
+- **Checked**: `out/set1_peek.jpg` (v8 above, now below), `out/set2_peek.jpg`. First try washed the sky to grey
+  (haze 0.011 and a wide sun halo) and the tufts read as white spikes: haze and halo down, tufts finer and darker,
+  leaves deeper.

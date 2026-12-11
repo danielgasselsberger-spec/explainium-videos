@@ -23,6 +23,9 @@ export class Sky {
         uBandCol: { value: new THREE.Color('#7f8ad6') }, // round 112 (was #8e94cc)
         uMoonDir: { value: new THREE.Vector3(-0.45, 0.42, -0.78).normalize() },
         uTime: { value: 0 },
+        uSun: { value: 0 }, // emu: a sun glow by day (their skies carry a hot glow where the light comes from)
+        uSunDir: { value: new THREE.Vector3(0, 0.5, 1).normalize() },
+        uSunCol: { value: new THREE.Color('#ffd9a0') },
       },
       vertexShader: /* glsl */ `
         varying vec3 vDir;
@@ -33,7 +36,7 @@ export class Sky {
         }`,
       fragmentShader: /* glsl */ `
         uniform vec3 uTop; uniform vec3 uHorizon; uniform vec3 uBottom; uniform vec3 uCloudCol;
-        uniform float uClouds; uniform float uStars; uniform float uMoon; uniform float uBands; uniform float uRanges; uniform vec3 uBandCol; uniform vec3 uMoonDir; uniform float uTime;
+        uniform float uClouds; uniform float uStars; uniform float uMoon; uniform float uBands; uniform float uRanges; uniform vec3 uBandCol; uniform vec3 uMoonDir; uniform float uTime; uniform float uSun; uniform vec3 uSunDir; uniform vec3 uSunCol;
         varying vec3 vDir;
         float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
         float vnoise(vec2 p) {
@@ -61,7 +64,15 @@ export class Sky {
             float n = fbm(uv);
             float k = smoothstep(0.42, 0.62, n) * smoothstep(0.0, 0.25, y);
             float shade = smoothstep(0.5, 0.75, fbm(uv + 0.35));
-            c = mix(c, uCloudCol * (0.82 + 0.18 * shade), k * uClouds);
+            // emu: clouds near the sun glow at their edges (silver lining), the rest stay soft
+            float toSun = uSun > 0.0 ? pow(max(dot(d, normalize(uSunDir)), 0.0), 4.0) : 0.0;
+            c = mix(c, uCloudCol * (0.82 + 0.18 * shade) + uSunCol * toSun * 0.35 * uSun, k * uClouds);
+          }
+          if (uSun > 0.0) {
+            float sd = max(dot(d, normalize(uSunDir)), 0.0);
+            // a hot core (bloom catches it), a wide warm halo, and a band of warmth along the horizon on the sun's side
+            c += uSunCol * (pow(sd, 900.0) * 3.0 + pow(sd, 60.0) * 0.5 + pow(sd, 8.0) * 0.1) * uSun;
+            c += uSunCol * 0.06 * uSun * pow(sd, 2.0) * (1.0 - smoothstep(0.0, 0.25, abs(y)));
           }
           // round 99: the reference's night skies carry thin, crisp, pale cloud strips under the moon (VS1Z at 35 and 44 s);
           // ours were a bare gradient. Long strips in azimuth, thin in elevation, a lit top edge, brighter near the moon

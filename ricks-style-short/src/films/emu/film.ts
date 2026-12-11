@@ -31,6 +31,7 @@ export interface Shot {
   grade?: (t: number) => Partial<Grade>; // on top of the look's grade
   aperture?: number; // depth of field (0, the default, is off); the focus is where the camera aims
   hand?: number; // the handheld wobble's strength (1 = default, 0 = locked off)
+  orbit?: number; // degrees the camera arcs around its target over the shot (default 10, 0 = none)
   focus?: (t: number) => number; // a focus distance override, metres
   part?: (t: number) => Shot; // set by join(): the part on screen at t, for its look, action, lens and handheld
   mix?: (t: number) => { A: Shot; B: Shot; k: number } | null; // set by join(): inside the move, both parts and how far along
@@ -99,9 +100,16 @@ function joinAt(L: Shot[], id: string, at: number, blend = 0.9, lift = 0, turn =
 
 // ---------------------------------------------------------------- camera helpers. mill also has bez (a curved move),
 // keyPath (one camera through many keyframes) and shake (impacts): copy them from films/mill/film.ts as you need them
-/** A straight move from p0 to p1 between times a and b. */
-function move(t: number, a: number, b: number, p0: THREE.Vector3, p1: THREE.Vector3, ease = easeInOutCubic) {
-  return p0.clone().lerp(p1, ease(remap(t, a, b)));
+/** A straight move from p0 to p1 between times a and b. Camera round (the user: "not smooth, it doesn't move all
+ *  the time"; measured: our moves eased to a near stop at both ends): by default a glide that keeps 65% of its speed
+ *  at the cut and travels 40% further than p0 to p1 (the framing mid-shot is unchanged). */
+function move(t: number, a: number, b: number, p0: THREE.Vector3, p1: THREE.Vector3, ease?: (u: number) => number) {
+  if (ease) return p0.clone().lerp(p1, ease(remap(t, a, b)));
+  return p0.clone().lerp(p1, -0.2 + 1.4 * glide((t - a) / Math.max(b - a, 1e-3)));
+}
+/** Mostly linear with a little ease: speed 0.65 at the ends, 1.35 mid-way; unclamped, so it keeps going past 0 and 1. */
+function glide(u: number) {
+  return 0.65 * u + 0.35 * (0.5 - 0.5 * Math.cos(Math.PI * u));
 }
 /** A snap zoom (ref 2: 24 of them, 14% of its time): the lens jumps from fov a to b in `d` seconds from t0, on a steady
  *  frame, for a reaction. The shot's shutterMax keeps the face readable mid-snap. */
@@ -122,16 +130,32 @@ function drift(p: THREE.Vector3, t: number, k = 1) {
 /** Handheld: a small aim and roll wobble at 2 to 6 Hz, the same angle near or far. renderShot applies it to every
  *  shot at the shot's `hand` (mill: the reference's frame-to-frame jitter is 0.5 to 2.5% of the frame's width). */
 function handheld(c: Cam, t: number, k = 1) {
+  // camera round: a slow float (0.2 to 0.7 Hz) in place of the 2 to 6 Hz wobble: ours measured 3x their frame-to-frame
+  // jitter (0.086 against 0.029 to 0.035 px/frame) and read as shaky. Bigger but slow: it drifts, never shakes.
   const d = c.pos.distanceTo(c.tgt);
-  const a = 0.006 * k;
-  const yaw = (noise1(t * 2.4, 21) + 0.6 * noise1(t * 5.5, 22)) * a;
-  const pitch = (noise1(t * 2.2, 23) + 0.6 * noise1(t * 4.7, 24)) * a * 0.8;
+  const a = 0.011 * k;
+  const yaw = (noise1(t * 0.35, 21) + 0.5 * noise1(t * 0.7, 22)) * a;
+  const pitch = (noise1(t * 0.3, 23) + 0.5 * noise1(t * 0.6, 24)) * a * 0.7;
   const fw = c.tgt.clone().sub(c.pos).normalize();
   const r = fw.clone().cross(V(0, 1, 0)).normalize();
   const u = r.clone().cross(fw).normalize();
   c.tgt = c.tgt.clone().addScaledVector(r, yaw * d).addScaledVector(u, pitch * d);
-  c.roll = (c.roll ?? 0) + noise1(t * 1.2, 25) * 0.005 * k;
+  c.roll = (c.roll ?? 0) + noise1(t * 0.25, 25) * 0.008 * k;
   return c;
+}
+
+/** The camera always flies (their sets are seen from a camera that never stops): every shot also arcs around what it
+ *  looks at, `orbit` degrees over the shot (default 14, the side picked per shot so the film doesn't drift one way). */
+function life(shot: Shot, c: Cam, t: number) {
+  const deg = shot.orbit ?? 14;
+  if (!deg) return c;
+  let h = 0;
+  for (const ch of shot.id) h = (h * 31 + ch.charCodeAt(0)) | 0;
+  const side = h & 1 ? 1 : -1;
+  const u = (t - shot.a) / Math.max(shot.b - shot.a, 1e-3);
+  const ang = side * THREE.MathUtils.degToRad(deg) * (u - 0.5);
+  const off = c.pos.clone().sub(c.tgt).applyAxisAngle(V(0, 1, 0), ang);
+  return { ...c, pos: c.tgt.clone().add(off) };
 }
 
 // ---------------------------------------------------------------- the word times we cut on
@@ -642,6 +666,9 @@ export class Film {
     u.uBottom.value.set(k.bottom);
     u.uCloudCol.value.set(k.cloudCol);
     [u.uClouds.value, u.uStars.value, u.uMoon.value, u.uBands.value, u.uRanges.value] = [k.clouds, k.stars, k.moon, k.bands, 0];
+    u.uSun.value = k.sun;
+    u.uSunDir.value.copy(look.keyDir);
+    u.uSunCol.value.set(look.keyColor);
     this.sky.mesh.position.copy(cam.pos); // the dome follows the camera: it's at infinity
     this.world.houseGlass.emissiveIntensity = 1.2 * look.lamp;
     this.tint = look.tint;
@@ -669,7 +696,7 @@ export class Film {
     const [a, b] = this.probeCams;
     for (const [q, tt] of [[a, t0], [b, t1]] as [THREE.PerspectiveCamera, number][]) {
       q.aspect = w / H;
-      this.aim(q, handheld(shot.cam(tt), tt, shot.hand ?? 1));
+      this.aim(q, handheld(life(shot, shot.cam(tt), tt), tt, shot.hand ?? 1));
     }
     let px = 0;
     for (const nx of [-0.8, 0, 0.8])
@@ -689,7 +716,7 @@ export class Film {
     // a joined shot: the part on screen for the action, lens and handheld; inside the move, the two looks blended
     const bl = this.blendAt(shot, t);
     const p: Shot = { ...(shot.part ? shot.part(t) : shot), look: bl.look, aperture: bl.aperture };
-    const cam = tc ? { pos: V(tc.pos[0], tc.pos[1], tc.pos[2]), tgt: V(tc.tgt[0], tc.tgt[1], tc.tgt[2]), fov: tc.fov } : handheld(shot.cam(t), t, p.hand ?? 1);
+    const cam = tc ? { pos: V(tc.pos[0], tc.pos[1], tc.pos[2]), tgt: V(tc.tgt[0], tc.tgt[1], tc.tgt[2]), fov: tc.fov } : handheld(life(shot, shot.cam(t), t), t, p.hand ?? 1);
     this.aim(this.core.camera, cam); // before act: put() turns the cast to face this camera
     this.placed.clear();
     this.curT = t;
@@ -720,7 +747,7 @@ export class Film {
     const m = s0.mix ? s0.mix(t) : null;
     if (!m) {
       const x = s0.part ? s0.part(t) : s0;
-      return { look: x.look, aperture: x.aperture ?? 0 };
+      return { look: x.look, aperture: x.aperture ?? 1.2 }; // set round: a little depth of field everywhere (theirs: the far set always a touch soft)
     }
     const a = this.blendAt(m.A, t);
     const b = this.blendAt(m.B, t);
