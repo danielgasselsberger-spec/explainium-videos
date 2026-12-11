@@ -235,3 +235,20 @@ Measured first (`camflow.py`: median optical flow per frame, cuts skipped):
 - **Checked**: `out/set1_peek.jpg` (v8 above, now below), `out/set2_peek.jpg`. First try washed the sky to grey
   (haze 0.011 and a wide sun halo) and the tufts read as white spikes: haze and halo down, tufts finer and darker,
   leaves deeper.
+
+### Version 9 measured: `out/emu/v9_mix.mp4` (sent as `v9_share.mp4`)
+
+| | theirs | v8 | v9 |
+|---|---|---|---|
+| Jitter (px/frame) | 0.029 to 0.035 | 0.086 | **0.027** |
+| Jitter against motion | 0.04 to 0.06 | 0.19 | **0.05** |
+| Camera motion (px/frame) | 0.59 to 0.75 | 0.47 | 0.54 |
+| Still camera | 12 to 31% | 8% | 1% |
+| Push rate (median) | 4.2 to 15.7%/s | 4.4%/s | 10.95%/s |
+| Snap zooms inside shots | 0 / 24 / 4 | 0 | 10 |
+| Cuts per minute | 11.7 to 21.8 | 20.4 | 22.5 |
+| Brightness / saturation / whites | 0.43-0.52 / 0.39-0.44 / 0.81-0.84 | 0.540 / 0.432 / 0.819 | 0.536 / **0.454** / 0.845 |
+
+Scores (Claude scored it): keep pile 8.5/10; ours pile 8/10 (contact sheet `out/v9_sheet.jpg`: trees, scrub, ridges and
+haze give depth). Open: saturation and whites a touch over theirs after the warmer light; the poster shot runs 6 s
+with little happening; the gun close-up crops the gunner.
