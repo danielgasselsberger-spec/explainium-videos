@@ -284,7 +284,8 @@ function shots(): Shot[] {
       // the ammunition: a push into the stacked crates, "ten thousand bullets"
       id: 'ten thousand bullets: the crates',
       a: W.bullets, b: W.should, look: DAY, aperture: 3,
-      cam: (t) => ({ pos: move(t, W.bullets, W.should, CAMP.clone().add(V(-2.9, 0.9, 2.2)), CAMP.clone().add(V(-2.8, 0.75, 1.4))), tgt: CAMP.clone().add(V(-2.7, 0.55, -0.4)), fov: 44 }),
+      // round 7: the whole stack with its top and the ground (v5: a wall of crates cut on every side)
+      cam: (t) => ({ pos: move(t, W.bullets, W.should, CAMP.clone().add(V(-1.6, 2.4, 6.2)), CAMP.clone().add(V(-1.8, 2.1, 5.2))), tgt: CAMP.clone().add(V(-2.6, 0.5, -0.4)), fov: 44 }),
     },
     {
       // "It should have been easy.": the Major, smug, close

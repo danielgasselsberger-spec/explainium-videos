@@ -121,3 +121,20 @@ Scores (Claude scored it): keep pile 8/10 (the measured numbers sit in or at the
   tray's sides; the truck shot from 13.5 to 15 m, the whole truck with the Major pointing at it.
 - **Checked**: `out/r6/f0826.png`, `f0858.png`, `f0952.png`, `out/r6_peek.jpg`. Tried first: a curved roof from a
   cylinder arc; it came out as a drum on the cab's side, so a flat overhanging roof instead.
+
+## Version 5 measured (09:00): `out/emu/v5_mix.mp4`
+
+| | theirs | v4 | v5 |
+|---|---|---|---|
+| Cuts per minute | 11.7 to 21.8 | 23.3 | 23.3 |
+| Brightness / blacks / saturation | 0.43-0.52 / ~0.15 / 0.39-0.44 | 0.530 / 0.172 / 0.435 | 0.533 / 0.177 / 0.435 |
+
+Contact sheet `out/v5_sheet.jpg`: the truck reads as a 1930s truck in all four shots. Scores (Claude scored it): keep
+pile 8/10; ours pile 7.5/10 (the ammunition insert a flat wall of crates).
+
+## Round 7: the ammunition insert (09:10)
+
+- **Gap**: "ten thousand bullets" (0:12.8, 0.8 s) was a wall of crates cut on every side, the same fault the tally had.
+- **Fix** (`film.ts`): the push starts at 6.2 m and 2.4 m up instead of 2.2 m at chest height: the stack's top, its
+  stepped shape and the ground show.
+- **Checked**: `out/r7/f0385.png`, `f0405.png`. Tried first: 3.6 m at 1.5 m up, still a wall (`out/r7_peek.jpg` history).
