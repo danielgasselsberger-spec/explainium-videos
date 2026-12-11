@@ -163,3 +163,33 @@ ours pile 7.5/10.
   script can grow by a beat or two once approved). Renders here are quality 0 (no motion blur): quality 1 needs a GPU
   or hours. The truck and the sets are simpler than their painted worlds. The tool cannot check cuts against the voice
   or the music level under it until the voice is in.
+
+## Voice round (12:00): the user asked for a voice
+
+- **Voice**: Kokoro (open model, run locally, free; no ElevenLabs, the script goes nowhere). Five male voices measured
+  for warmth (low band 100-300 Hz against 800-1200 Hz) and read back by Whisper: am_fenrir +9.2 dB, theirs +8 to +10;
+  all five read back word for word. One take per sentence, 0.2 s between sentences, 0.3 s between lines.
+- **words.py**: decodes with ffmpeg first (this faster-whisper/av pair refused a path); where Whisper wrote digits
+  ("20,000", "986") the captions keep the script's words, the heard span shared between them by length.
+- **Music** 24 dB under the voice (theirs 23 to 25; was 21).
+- **The chase**: the emus' lead was a jump at "faster", which teleported them once the real timing stretched the shot;
+  now continuous (`emuLead`), and the camera keeps pace with the birds so the truck falls behind.
+
+### Version 7 measured: `out/emu/v7_mix.mp4` (speed 1.15, 194 words)
+
+| | theirs | v7 |
+|---|---|---|
+| Length | 56 to 65 s | 59.4 s |
+| Cuts per minute | 11.7 to 21.8 | 21.2 |
+| Cuts on a word start | 44 to 82% | 90.5% |
+| Captions against the voice | ±0.11 s | -0.1 s |
+| Speech while talking | 226 to 288 wpm | **209 wpm** (opening 8 words in 3 s, theirs 10 to 14) |
+| Words | 221 to 227 | 194 |
+
+## Round 8: the narrator too slow (12:40)
+
+- **Gap**: 209 wpm against 226 to 288; but faster alone would cut the film to ~53 s.
+- **Fix**: two lines of checked facts (PILES.md): the farmers "many of them war veterans themselves", and the bounty
+  "Fifty-seven thousand of them in six months" (it plays over the poster's 57,034 stamp). 207 words, speed 1.25:
+  58.6 s.
+- **Checked**: stills at "veterans", "faster", "Fifty-seven", "worked" (`out/vo_peek.jpg`); every shot's word found.

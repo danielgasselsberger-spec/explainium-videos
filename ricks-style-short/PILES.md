@@ -29,7 +29,7 @@ Each one is a single line to change.
 | Colours | purple-blue shadows, plum, warm gold (ref 1 palette: #393149 #7A686D #967653 #5054A1) | sunset orange and petrol: red earth #b8643a, wheat #d9a646, teal sky #1f8aa6, petrol accents #2f6f73 |
 | Caption font | a heavy rounded grotesque | Archivo Black (open licence), white, thick black outline |
 | Music | tense suspense, strings (heard: CLAP "tense suspense music" 0.71) | placeholder made in code (tools/music_bed.py): sneaky-playful D minor pizzicato, 100 bpm. The user's own track replaces it |
-| Voice | their narrator | **the user's own recording** (no generated voice in this install) |
+| Voice | their narrator | at the user's request (2026-12-11): a local open voice, Kokoro `am_fenrir` at speed 1.25 (warmth +9.2 dB, theirs +8 to +10; no ElevenLabs, nothing sent out). The user's own recording can replace it any time: `scripts/words.py --film emu <file>` |
 | Story | their subjects | the Emu War, 1932 (true; checked facts below) |
 
 ## The story's facts (true)
