@@ -306,7 +306,7 @@ function shots(): Shot[] {
         f.put('major', V(1.8, 0, 4.6), { face: firing ? 'determined' : 'smug', arms: 'point', turn: -0.4 });
         graze(f, t, 12, 0, -4, 14, 8, 11);
       },
-      grade: (t) => ({ flash: t > W.fire ? 0.06 * Math.max(0, Math.sin(t * 60)) : 0 }),
+      grade: (t) => ({ flash: t > W.fire ? 0.025 * smoothstep(W.fire, W.fire + 0.2, t) : 0 }), // a steady warm glow, no strobe
     },
     {
       // they split up: high and wide, birds bursting out of the wheat in every direction
@@ -352,7 +352,7 @@ function shots(): Shot[] {
         f.gunAt(GUN_SPOT, Math.PI, firing ? t : -1);
         f.put('gunner', GUN_SPOT.clone().add(V(-0.2, 0, 0.7)), { face: firing ? 'angry' : 'shock', arms: firing ? 'grope' : 'up', armsFrom: 'grope', armsK: smoothstep(W.jammed, W.jammed + 0.25, t), shake: firing ? 3 : 0, emanata: firing ? 0 : 1 });
       },
-      grade: (t) => ({ flash: t < W.jammed ? 0.06 * Math.max(0, Math.sin(t * 60)) : 0 }),
+      grade: (t) => ({ flash: 0.025 * (1 - smoothstep(W.jammed, W.jammed + 0.15, t)) }), // a steady warm glow that dies on the jam
     },
     {
       // the truck: the gun bolted on the tray, the Major proud beside it
@@ -551,8 +551,10 @@ export class Film {
     const g = this.world.gun;
     g.position.copy(p);
     g.rotation.y = yaw;
-    const on = firing >= 0 && Math.floor(firing * 20) % 2 === 0;
-    this.world.gunFlash.scale.setScalar(on ? 1 : 0.001);
+    // round 5: no on/off strobe (v3: 10 Hz blinking read as six cuts in a second, and fast full flashes are hard on
+    // photosensitive viewers); the flame stays lit while firing and only flickers in size
+    const flick = 0.75 + 0.25 * Math.abs(Math.sin(firing * 37)) * (0.6 + 0.4 * Math.abs(Math.sin(firing * 13)));
+    this.world.gunFlash.scale.setScalar(firing >= 0 ? flick : 0.001);
     g.children[3].position.x = firing >= 0 ? Math.sin(firing * 90) * 0.008 : 0;
   }
 

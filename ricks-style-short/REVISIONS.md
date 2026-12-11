@@ -78,3 +78,24 @@ Scores (Claude scored it): keep pile 7/10 (brightness in; colours now too strong
 - **Fix**: TRIM sat 0.86. `snap()` 0.35 s and a smaller jump (40 → 31 to 32 instead of 28 to 31). The poster gets a red
   stamp "57,034 PAID", the checked number of bounties (PILES.md), since the sum per emu isn't checked.
 - **Checked** on stills: saturation per frame 0.38 to 0.45 (0.25 on the pale poster). `out/r4_peek.jpg`.
+
+## Version 3 measured (08:05): `out/emu/v3_mix.mp4`
+
+| | theirs | v2 | v3 |
+|---|---|---|---|
+| Brightness | 0.43 to 0.52 | 0.529 | 0.529 |
+| Blacks | ~0.15 | 0.172 | 0.173 |
+| Saturation | 0.386 to 0.435 | 0.483 | **0.436** |
+| Snap zooms read as cuts | - | 4 | 1 ("lost" and "worked" now stay inside their shots) |
+| Cuts per minute (measured) | 11.7 to 21.8 | 28.9 | 33.3: six false cuts in one second at 0:25, the muzzle flash |
+
+Scores (Claude scored it): keep pile 7.5/10; ours pile 7/10.
+
+## Round 5: the gun strobes (08:15)
+
+- **Gap**: the gun's flame blinked on and off at 10 Hz, with a full-frame flash on every blink. The detector read it as
+  six cuts in a second; worse, fast full flashes are a risk for photosensitive viewers. Their gunfire is never a strobe.
+- **Fix** (`film.ts`): the flame stays lit while firing and only flickers in size; the full-frame flash is now a steady
+  faint warm glow (0.025) that rises when the gun starts and dies on the jam.
+- **Checked**: four frames 0.1 s apart in the firing shot, mean luminance 143.0, 142.8, 142.4, 142.0 (no blink).
+  `out/r5_peek.jpg`.
