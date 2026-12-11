@@ -223,7 +223,18 @@ export function buildWorld(scene: THREE.Scene): World {
     c.fillText('PER EMU', 128, 120);
     c.font = '900 76px Inter';
     c.fillStyle = '#a8322a';
-    c.fillText('£', 128, 230);
+    c.fillText('£', 128, 205);
+    // a red stamp across the bottom: the checked figure (57,034 bounties paid in six months, 1934; PILES.md),
+    // since the sum per emu is not checked (v1 showed a lone £ that read as a missing number)
+    c.save();
+    c.translate(128, 252);
+    c.rotate(-0.12);
+    c.strokeStyle = '#a8322a';
+    c.lineWidth = 4;
+    c.strokeRect(-92, -24, 184, 44);
+    c.font = '900 26px Inter';
+    c.fillText('57,034 PAID', 0, 8);
+    c.restore();
     c.font = '700 22px Inter';
     c.fillStyle = '#2a1e14';
     c.fillText('W.A. 1934', 128, 300);
