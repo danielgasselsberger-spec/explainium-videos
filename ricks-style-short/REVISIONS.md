@@ -138,3 +138,28 @@ pile 8/10; ours pile 7.5/10 (the ammunition insert a flat wall of crates).
 - **Fix** (`film.ts`): the push starts at 6.2 m and 2.4 m up instead of 2.2 m at chest height: the stack's top, its
   stepped shape and the ground show.
 - **Checked**: `out/r7/f0385.png`, `f0405.png`. Tried first: 3.6 m at 1.5 m up, still a wall (`out/r7_peek.jpg` history).
+
+## Version 6 measured (09:40): `out/emu/v6_mix.mp4` (sent to the user as `v6_share.mp4`, 720p)
+
+| | theirs | v1 | v6 |
+|---|---|---|---|
+| Cuts per minute (measured) | 11.7 to 21.8 | 28.9 | 23.3 (21 real shots in 54 s) |
+| Brightness | 0.43 to 0.52 | 0.588 | 0.534 |
+| Blacks | ~0.15 | 0.249 | 0.177 |
+| Saturation | 0.386 to 0.435 | 0.402 | 0.435 |
+| Captions | 1 word, y 70.5%, 4.4% | same | same |
+| Loudness | about -14 LUFS | -14.1 | -14.1 |
+
+Contact sheet `out/v6_sheet.jpg`: the ammunition insert now shows the stack. Scores (Claude scored it): keep pile 8/10;
+ours pile 7.5/10.
+
+### Where it stands (hand-back)
+
+- Score history (keep / ours): v1 6/6, v2 7/7, v3 7.5/7, v4 8/7, v5 8/7.5, v6 8/7.5.
+- For the user to judge: the voice (theirs; the words are placeholder timings until it's recorded, then
+  `scripts/words.py` re-times everything), the music (a code-made placeholder bed), the topic and script (the Emu War
+  was chosen while the questions were unanswered), the cast's look and colours (ours pile, suggested).
+- Honest gaps: 54 s against their 56 to 65 s and 194 words against 221 to 227 (the recording will move this; the
+  script can grow by a beat or two once approved). Renders here are quality 0 (no motion blur): quality 1 needs a GPU
+  or hours. The truck and the sets are simpler than their painted worlds. The tool cannot check cuts against the voice
+  or the music level under it until the voice is in.
