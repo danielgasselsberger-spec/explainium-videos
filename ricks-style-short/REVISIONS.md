@@ -193,3 +193,20 @@ ours pile 7.5/10.
   "Fifty-seven thousand of them in six months" (it plays over the poster's 57,034 stamp). 207 words, speed 1.25:
   58.6 s.
 - **Checked**: stills at "veterans", "faster", "Fifty-seven", "worked" (`out/vo_peek.jpg`); every shot's word found.
+
+### Version 8 measured: `out/emu/v8_mix.mp4` (sent as `v8_share.mp4`)
+
+| | theirs | v7 | v8 |
+|---|---|---|---|
+| Length | 56 to 65 s | 59.4 s | 58.6 s |
+| Speech while talking | 226 to 288 wpm | 209 | **223** |
+| Opening | 10 to 14 words in 3 s; first cut 0.2 to 0.9 s | 8; 1.0 s | 8; 1.37 s |
+| Cuts per minute | 11.7 to 21.8 | 21.2 | 20.4 |
+| Cuts on a word start | 44 to 82% | 90.5% | 95% |
+| Captions against the voice | ±0.11 s | -0.10 s | -0.13 s |
+| Brightness / saturation | 0.43-0.52 / 0.39-0.44 | 0.534 / 0.438 | 0.540 / 0.432 |
+| Loudness | about -14 LUFS | -14.1 | -14.0 (true peak -0.6 dBFS after AAC) |
+
+Scores (Claude scored it): keep pile 8.5/10 (pace just under theirs; the opening slower than theirs); ours pile 7.5/10.
+Still open: the opening line ("In 1932, Australia went to war against birds.") is 8 words in its first 3 s against
+their 10 to 14, and the first cut comes at 1.37 s against 0.2 to 0.9.
