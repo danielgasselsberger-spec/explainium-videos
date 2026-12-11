@@ -371,10 +371,13 @@ export function buildWorld(scene: THREE.Scene): World {
   root.add(truck);
   const paintM = flat('#4a5a3a', 0.6, 0.2);
   const blackM = flat('#1e1e20', 0.6);
-  box(1.8, 1.0, 1.7, paintM, truck, 1.1, 1.2, 0); // the bonnet
-  box(1.3, 1.6, 1.8, paintM, truck, -0.4, 1.5, 0); // the cab
-  box(1.2, 0.8, 1.75, flat('#2a3a44', 0.2), truck, -0.4, 1.9, 0); // its windows (dark glass)
-  box(1.4, 0.12, 1.9, paintM, truck, -0.4, 2.35, 0); // the roof
+  box(1.6, 0.75, 1.0, paintM, truck, 1.15, 1.25, 0); // the bonnet: long and narrow, 1930s
+  box(1.2, 1.5, 1.6, paintM, truck, -0.3, 1.6, 0); // the cab
+  box(1.22, 0.55, 1.5, flat('#2a3a44', 0.2), truck, -0.3, 1.95, 0); // its windows (dark glass)
+  box(1.4, 0.1, 1.7, paintM, truck, -0.3, 2.38, 0); // the roof
+  box(4.4, 0.06, 0.3, blackM, truck, -0.9, 0.75, 0.95); // the running boards
+  box(4.4, 0.06, 0.3, blackM, truck, -0.9, 0.75, -0.95);
+  for (const z of [-0.55, 0.55]) mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.08, 12), flat('#f4e8c0', 0.3, 0.4), truck, 1.98, 1.45, z).rotation.z = Math.PI / 2; // headlamps
   box(3.2, 0.2, 2.0, paint('wood', { base: '#7a5a3a', seed: 2 }), truck, -2.6, 0.95, 0); // the tray
   for (const z of [-0.95, 0.95]) box(3.2, 0.4, 0.08, paint('wood', { base: '#7a5a3a', seed: 2 }), truck, -2.6, 1.25, z);
   box(0.12, 0.7, 1.4, flat('#b8b8b0', 0.3, 0.7), truck, 2.05, 1.25, 0); // the grille
@@ -390,8 +393,9 @@ export function buildWorld(scene: THREE.Scene): World {
       s.rotation.z = (i / 6) * Math.PI;
     }
     truckWheels.push(w);
-    const fender = mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.32, 16, 1, true, 0, Math.PI), paintM, truck, x, 0.5, z * 1.02);
-    fender.rotation.set(Math.PI / 2, 0, Math.PI / 2);
+    // a mudguard arching over the wheel: half a tube, its axis along the axle
+    const fender = mesh(new THREE.CylinderGeometry(0.56, 0.56, 0.34, 16, 1, true, -Math.PI / 2, Math.PI), blackM, truck, x, 0.5, z * 1.0);
+    fender.rotation.x = Math.PI / 2;
   }
   // a copy of the gun's silhouette on the tray (the real gun group is used for close shots)
   const trayGun = gun.clone(true);

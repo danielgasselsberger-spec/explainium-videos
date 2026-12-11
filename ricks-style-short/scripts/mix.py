@@ -89,7 +89,15 @@ def master(pre, dst):
 
 def main():
     voice = f.voice
-    vI = float(loud(voice, VOICE_EQ)['input_i'])
+    if voice.exists():
+        vI = float(loud(voice, VOICE_EQ)['input_i'])
+    else:
+        # no recording yet (the voice is the user's own): mix the bed and effects as if a voice at -14 LUFS sat on top,
+        # over silence, so the picture can be watched with sound; the master then lifts the bed alone to the target
+        voice = f.out / 'voice_silent.wav'
+        ff(['-f', 'lavfi', '-i', f'anullsrc=r=48000:cl=mono', '-t', f'{END:.2f}', str(voice)])
+        vI = -14.0
+        print('note: no voice yet (public/<film>/voice.wav): mixed over silence, as if a voice at -14 LUFS')
     ins = [voice] + ([music] if music else []) + [f.pub / 'sfx' / e[0] for e in EVENTS]
     first_fx = 2 if music else 1
     chains, labels = [], []

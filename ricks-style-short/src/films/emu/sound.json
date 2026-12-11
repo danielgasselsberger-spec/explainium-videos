@@ -1,0 +1,14 @@
+{
+ "_about": "The mix for scripts/mix.py. Events: [file in public/emu/sfx/, when its peak lands (a word, so they follow the user's take), the peak's offset in the file, gain dB, trim or null, fade-out s]. The bed and effects are made in code (tools/music_bed.py, tools/sfx_make.py) until the user brings their own. Ref 1 has about 4 added effects (a boing, a counter ticking, a shutter click, a punch): ours are 6, on story actions.",
+ "end": "last+0.45",
+ "music": "music.mp3",
+ "bed_under": 21,
+ "events": [
+  ["boing.wav", "In+0.25", 0.03, -10, null, 0.1],
+  ["whoosh.wav", "army-0.2", 0.4, -16, null, 0.2],
+  ["burst.wav", "fire.e", 0.0, -8, null, 0.15],
+  ["burst.wav", "gun+0.1", 0.0, -8, [0.0, 0.85], 0.1],
+  ["clank.wav", "jammed", 0.0, -7, null, 0.1],
+  ["ticker.wav", "final", 0.0, -12, null, 0.2]
+ ]
+}
