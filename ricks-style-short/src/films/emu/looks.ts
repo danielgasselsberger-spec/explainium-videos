@@ -52,7 +52,7 @@ export const DUSK: Look = {
 
 /** The film-wide trim, multiplied onto every shot's grade: set on full-size renders against the reference's numbers. */
 // round 3: v1 measured brightness 0.588 and blacks 0.249 against their 0.43-0.52 and ~0.15; midtones down
-export const TRIM: Partial<Grade> = { exposure: 0.93, gamma: 1.32, lift: 1, contrast: 1.06, sat: 1 };
+export const TRIM: Partial<Grade> = { exposure: 0.93, gamma: 1.32, lift: 1, contrast: 1.06, sat: 0.86 }; // round 4: sat 0.483 → their 0.39-0.44
 
 /** The image-based light (soft fill and gloss on every surface): a gradient sky with a glow where the sun or the moon
  *  is, blurred into an environment map, one per kind of light. Look.envKind picks one, Look.env sets its strength.

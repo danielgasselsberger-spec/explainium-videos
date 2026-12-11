@@ -105,7 +105,9 @@ function move(t: number, a: number, b: number, p0: THREE.Vector3, p1: THREE.Vect
 }
 /** A snap zoom (ref 2: 24 of them, 14% of its time): the lens jumps from fov a to b in `d` seconds from t0, on a steady
  *  frame, for a reaction. The shot's shutterMax keeps the face readable mid-snap. */
-function snap(t: number, t0: number, a: number, b: number, d = 0.2) {
+// round 4: 0.2 s read as a cut to the detector (v2: all four counted as jump cuts; theirs count as zooms inside a
+// shot), so 0.35 s, and a slightly smaller jump at each call
+function snap(t: number, t0: number, a: number, b: number, d = 0.35) {
   return lerp(a, b, easeSnap(remap(t, t0, t0 + d)));
 }
 /** A slow gimbal drift: a little life in a camera that would otherwise sit still. */
@@ -236,7 +238,7 @@ function shots(): Shot[] {
       // "And lost.": the same pair, the Major deflated, an emu stalking past behind him
       id: 'and lost: the Major sags',
       a: W.and, b: W.twenty, look: DAY, aperture: 2, shutterMax: 0.25,
-      cam: (t) => ({ pos: move(t, W.and, W.twenty, HEAD(MAJ, 1.2).add(V(0.6, 0.1, 2.6)), HEAD(MAJ, 1.2).add(V(0.5, 0.05, 2.2))), tgt: HEAD(MAJ, 1.15), fov: snap(t, at('lost') - 0.05, 40, 29) }),
+      cam: (t) => ({ pos: move(t, W.and, W.twenty, HEAD(MAJ, 1.2).add(V(0.6, 0.1, 2.6)), HEAD(MAJ, 1.2).add(V(0.5, 0.05, 2.2))), tgt: HEAD(MAJ, 1.15), fov: snap(t, at('lost') - 0.1, 40, 31) }),
       act: (t, f) => {
         f.put('major', MAJ, { face: 'worried', arms: 'shrug', armsFrom: 'hips', armsK: smoothstep(W.and, W.and + 0.3, t), turn: -0.2 });
         f.emu({ x: MAJ.x + lerp(-2.2, 1.8, remap(t, W.and, W.twenty)), z: MAJ.z - 1.4, pose: 'run', phase: t * 2.2 });
@@ -344,7 +346,7 @@ function shots(): Shot[] {
       // the gun fires, then jams: a close shot of the gun, the flash dies, the gunner's shock
       id: 'twelve shots, and jammed',
       a: W.gun, b: W.so, look: DAY, hand: 1.6, aperture: 2, shutterMax: 0.25,
-      cam: (t) => ({ pos: move(t, W.gun, W.so, GUN_SPOT.clone().add(V(1.7, 1.15, 1.6)), GUN_SPOT.clone().add(V(1.45, 1.1, 1.15))), tgt: GUN_SPOT.clone().add(V(0, 0.9, -0.3)), fov: snap(t, W.jammed - 0.05, 44, 30) }),
+      cam: (t) => ({ pos: move(t, W.gun, W.so, GUN_SPOT.clone().add(V(1.7, 1.15, 1.6)), GUN_SPOT.clone().add(V(1.45, 1.1, 1.15))), tgt: GUN_SPOT.clone().add(V(0, 0.9, -0.3)), fov: snap(t, W.jammed - 0.1, 44, 33) }),
       act: (t, f) => {
         const firing = t < W.jammed;
         f.gunAt(GUN_SPOT, Math.PI, firing ? t : -1);
@@ -403,7 +405,7 @@ function shots(): Shot[] {
       // "Ten bullets per emu.": push in on the tally, the Major's face beside it
       id: 'ten bullets per emu',
       a: W.ten, b: W.major, look: DAY, aperture: 2.5, shutterMax: 0.25,
-      cam: (t) => ({ pos: move(t, W.ten, W.major, HEAD(CAMP.clone().add(V(0.9, 0, 1.2)), 1.25).add(V(0.9, 0.05, 2.5)), HEAD(CAMP.clone().add(V(0.9, 0, 1.2)), 1.25).add(V(0.7, 0.05, 2.1))), tgt: HEAD(CAMP.clone().add(V(0.9, 0, 1.2)), 1.2), fov: snap(t, at('emu') - 0.08, 40, 28) }),
+      cam: (t) => ({ pos: move(t, W.ten, W.major, HEAD(CAMP.clone().add(V(0.9, 0, 1.2)), 1.25).add(V(0.9, 0.05, 2.5)), HEAD(CAMP.clone().add(V(0.9, 0, 1.2)), 1.25).add(V(0.7, 0.05, 2.1))), tgt: HEAD(CAMP.clone().add(V(0.9, 0, 1.2)), 1.2), fov: snap(t, at('emu') - 0.13, 40, 30.5) }),
       act: (t, f) => {
         f.tally(9860, 986);
         f.put('major', CAMP.clone().add(V(0.9, 0, 1.2)), { face: 'shock', arms: 'cross', turn: 0.3, emanata: 0.8 });
@@ -430,7 +432,7 @@ function shots(): Shot[] {
       // "That worked.": the farmer laughing, a pile of reward coins
       id: 'that worked: farmer laughs',
       a: W.worked, b: W.never, look: DAY, aperture: 2.5, shutterMax: 0.25,
-      cam: (t) => ({ pos: move(t, W.worked, W.never, HEAD(FARMER, 1.2).add(V(0.6, 0.05, 2.5)), HEAD(FARMER, 1.2).add(V(0.5, 0.05, 2.1))), tgt: HEAD(FARMER, 1.15), fov: snap(t, at('worked') - 0.05, 40, 31) }),
+      cam: (t) => ({ pos: move(t, W.worked, W.never, HEAD(FARMER, 1.2).add(V(0.6, 0.05, 2.5)), HEAD(FARMER, 1.2).add(V(0.5, 0.05, 2.1))), tgt: HEAD(FARMER, 1.15), fov: snap(t, at('worked') - 0.1, 40, 32) }),
       act: (t, f) => f.put('farmer', FARMER, { face: 'laugh', arms: 'up', armsFrom: 'coin', armsK: smoothstep(W.worked, W.worked + 0.3, t), turn: 0.2 }),
     },
     {

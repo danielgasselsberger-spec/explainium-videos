@@ -57,3 +57,24 @@ chase shot was a truck filling the frame; the tally board was cut off).
   pulled back with the Major beside the board.
 - **Checked** on stills (mean luminance per frame): 0.635 → 0.534 (farmer), 0.678 → 0.584 (chase), 0.579 → 0.492
   (tally); 5th percentile 0.27-0.29 → 0.12-0.18. `out/r3_peek.jpg`. Full measure on version 2.
+
+## Version 2 measured (07:30): `out/emu/v2_mix.mp4`
+
+| | theirs | v1 | v2 |
+|---|---|---|---|
+| Brightness | 0.43 to 0.52 | 0.588 | **0.529** |
+| Blacks | 0.146 to 0.153 | 0.249 | **0.172** |
+| Whites | 0.81 to 0.84 | 0.85 | 0.817 |
+| Saturation | 0.386 to 0.435 | 0.402 | **0.483** (the darker midtones made the colours richer) |
+| Snap zooms inside shots | 0 / 24 / 4 | 0 | 0: all four read as jump cuts (0:02.8, 0:26.0, 0:41.8, 0:50.4) |
+
+Scores (Claude scored it): keep pile 7/10 (brightness in; colours now too strong; snaps measure as cuts); ours pile
+7/10 (the chase and the tally read; the poster showed a lone £).
+
+## Round 4: colours too strong, snap zooms counted as cuts, the poster (07:45)
+
+- **Gap**: saturation 0.483 against 0.39 to 0.44. Our snaps (fov down ~38% in 0.2 s) read as cuts; theirs measure as
+  zooms within a shot. The reward poster's lone "£" looked like a missing number.
+- **Fix**: TRIM sat 0.86. `snap()` 0.35 s and a smaller jump (40 → 31 to 32 instead of 28 to 31). The poster gets a red
+  stamp "57,034 PAID", the checked number of bounties (PILES.md), since the sum per emu isn't checked.
+- **Checked** on stills: saturation per frame 0.38 to 0.45 (0.25 on the pale poster). `out/r4_peek.jpg`.
