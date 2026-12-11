@@ -2,7 +2,7 @@
  "_about": "The mix for scripts/mix.py. Events: [file in public/emu/sfx/, when its peak lands (a word, so they follow the user's take), the peak's offset in the file, gain dB, trim or null, fade-out s]. The bed and effects are made in code (tools/music_bed.py, tools/sfx_make.py) until the user brings their own. Ref 1 has about 4 added effects (a boing, a counter ticking, a shutter click, a punch): theirs 1 to 4 a video (STYLE.md); ours 5, on story actions (round 2: the whoosh dropped).",
  "end": "last+0.45",
  "music": "music.mp3",
- "bed_under": 21,
+ "bed_under": 24,
  "events": [
   [
    "boing.wav",

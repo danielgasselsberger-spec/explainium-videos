@@ -110,6 +110,11 @@ function move(t: number, a: number, b: number, p0: THREE.Vector3, p1: THREE.Vect
 function snap(t: number, t0: number, a: number, b: number, d = 0.35) {
   return lerp(a, b, easeSnap(remap(t, t0, t0 + d)));
 }
+/** How far the emus run ahead of the truck in the chase: slowly gaining, then pulling away after "faster". Continuous
+ *  (a jump at 'faster' teleported the birds once the voice stretched the shot). */
+function emuLead(t: number) {
+  return 3.5 + 0.6 * (Math.min(t, W.faster) - W.but) + 2.2 * Math.max(0, t - W.faster);
+}
 /** A slow gimbal drift: a little life in a camera that would otherwise sit still. */
 function drift(p: THREE.Vector3, t: number, k = 1) {
   return p.clone().add(V(noise1(t * 0.6, 11) * 0.03 * k, noise1(t * 0.5, 12) * 0.02 * k, noise1(t * 0.55, 13) * 0.03 * k));
@@ -372,12 +377,15 @@ function shots(): Shot[] {
       cam: (t) => {
         const x = (t - W.but) * 6;
         // round 3: from ahead and to the side, looking back down the track: birds big in front, the truck chasing behind (v1: the truck filled the frame)
-        return { pos: V(x + 15, 1.3, TRACK_Z + 4.5), tgt: V(x + 1, 1.2, TRACK_Z), fov: 40 };
+        // voice round: the camera keeps pace with the birds, so the truck falls behind as they pull away (with the real
+        // voice the shot is longer and the birds ran past a camera tied to the truck)
+        const ld = emuLead(t);
+        return { pos: V(x + ld + 11, 1.3, TRACK_Z + 4.5), tgt: V(x + ld * 0.7, 1.2, TRACK_Z), fov: 40 };
       },
       act: (t, f) => {
         const x = (t - W.but) * 6;
         f.truckAt(x, Math.abs(Math.sin(t * 9)) * 0.22, Math.sin(t * 7) * 0.06);
-        const lead = 3.5 + (t - W.but) * (t > W.faster ? 3 : 0.6);
+        const lead = emuLead(t);
         for (let i = 0; i < 8; i++) f.emu({ x: x + lead + hash(i, 31) * 5, z: TRACK_Z - 1.5 + hash(i, 32) * 3, pose: 'run', phase: t * 3 + hash(i, 33) });
       },
     },

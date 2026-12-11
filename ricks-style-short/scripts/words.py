@@ -23,7 +23,11 @@ if src != str(f.voice):
 from faster_whisper import WhisperModel  # noqa: E402
 
 model = WhisperModel('medium', device='cpu', compute_type='int8')
-segs, _ = model.transcribe(str(f.voice), word_timestamps=True, vad_filter=False, language='en')
+# decode with ffmpeg ourselves: some faster-whisper/av pairs refuse a file path (av.open's metadata_errors)
+import subprocess, numpy as np  # noqa: E402
+pcm = np.frombuffer(subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', str(f.voice), '-f', 'f32le', '-ac', '1', '-ar', '16000', '-'],
+                                   capture_output=True, check=True).stdout, np.float32)
+segs, _ = model.transcribe(pcm, word_timestamps=True, vad_filter=False, language='en')
 heard = [w for s in segs for w in s.words]
 words = []
 for w in heard:
@@ -37,10 +41,29 @@ if script_p.exists():
     toks = re.findall(r"([\w'’-]+)([^\w\s'’-]*)", script_p.read_text(encoding='utf-8'))
     norm = lambda s: re.sub(r'[^\w]', '', s.lower())
     sm = difflib.SequenceMatcher(a=[norm(w['w']) for w in words], b=[norm(t[0]) for t in toks], autojunk=False)
+    fixed = []
     for tag, a0, a1, b0, b1 in sm.get_opcodes():
         if tag in ('equal', 'replace') and a1 - a0 == b1 - b0:
             for k in range(a1 - a0):
                 words[a0 + k]['w'], words[a0 + k]['p'] = toks[b0 + k]
+                fixed.append(words[a0 + k])
+        elif tag == 'replace' and a1 > a0:
+            # Whisper wrote "Twenty thousand" as "20,000" or "nine hundred and eighty-six" as "986": keep the script's
+            # words (captions never show digits the narrator spoke as words) and share the heard span between them,
+            # by length
+            s0, e0 = words[a0]['s'], words[a1 - 1]['e']
+            lens = [len(t[0]) + 1 for t in toks[b0:b1]]
+            acc = 0
+            for t, n in zip(toks[b0:b1], lens):
+                s1 = s0 + (e0 - s0) * acc / sum(lens)
+                acc += n
+                fixed.append({'w': t[0], 's': round(s1, 3), 'e': round(s0 + (e0 - s0) * acc / sum(lens), 3), 'p': t[1]})
+        elif tag == 'delete':
+            fixed.extend(words[a0:a1])
+        elif tag == 'equal':
+            fixed.extend(words[a0:a1])
+        # 'insert' (a script word Whisper never heard) is left out: it has no time
+    words = fixed
     print(f'matched to script.txt: {sm.ratio() * 100:.0f}% of words the same')
 
 f.words.write_text(json.dumps(words, ensure_ascii=False, indent=1), encoding='utf-8')
