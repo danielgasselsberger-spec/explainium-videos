@@ -295,7 +295,8 @@ function shots(): Shot[] {
       // day one: behind the gun at the field's edge, the flock out in the wheat; it opens fire
       id: 'day one: open fire',
       a: W.day, b: W.split, look: DAY, hand: 1.4,
-      cam: (t) => ({ pos: move(t, W.day, W.split, V(1.6, 1.3, 6.4), V(1.0, 1.15, 5.6)), tgt: V(0, 0.7, -3), fov: 46 }),
+      // round 3: back far enough that the gunner and the Major are whole (v1 cut both at the frame's edges)
+      cam: (t) => ({ pos: move(t, W.day, W.split, V(2.6, 1.9, 9.4), V(2.0, 1.7, 8.4)), tgt: V(0.6, 0.9, -1.5), fov: 46 }),
       act: (t, f) => {
         const firing = t > W.fire;
         f.gunAt(V(0.3, 0, 4.2), Math.PI, firing ? t : -1);
@@ -367,13 +368,14 @@ function shots(): Shot[] {
       a: W.but, b: W.after, look: DAY, hand: 1.6, shutter: 0.5,
       cam: (t) => {
         const x = (t - W.but) * 6;
-        return { pos: V(x - 2, 1.5, TRACK_Z + 6.5), tgt: V(x + 2.5, 1.0, TRACK_Z - 1), fov: 50 };
+        // round 3: from ahead and to the side, looking back down the track: birds big in front, the truck chasing behind (v1: the truck filled the frame)
+        return { pos: V(x + 15, 1.3, TRACK_Z + 4.5), tgt: V(x + 1, 1.2, TRACK_Z), fov: 40 };
       },
       act: (t, f) => {
         const x = (t - W.but) * 6;
         f.truckAt(x, Math.abs(Math.sin(t * 9)) * 0.22, Math.sin(t * 7) * 0.06);
-        const lead = 3 + (t - W.but) * (t > W.faster ? 5 : 2);
-        for (let i = 0; i < 8; i++) f.emu({ x: x + lead + hash(i, 31) * 6, z: TRACK_Z - 1.5 + hash(i, 32) * 3, pose: 'run', phase: t * 3 + hash(i, 33) });
+        const lead = 3.5 + (t - W.but) * (t > W.faster ? 3 : 0.6);
+        for (let i = 0; i < 8; i++) f.emu({ x: x + lead + hash(i, 31) * 5, z: TRACK_Z - 1.5 + hash(i, 32) * 3, pose: 'run', phase: t * 3 + hash(i, 33) });
       },
     },
     {
@@ -390,11 +392,11 @@ function shots(): Shot[] {
       // they came back: the tally board at the camp counting up, bullets and birds
       id: 'the final count: the tally',
       a: W.they, b: W.ten, look: DAY, dissolve: true, aperture: 2,
-      cam: (t) => ({ pos: move(t, W.they, W.ten, CAMP.clone().add(V(2.2, 1.6, 3.4)), CAMP.clone().add(V(2.2, 1.55, 2.1))), tgt: CAMP.clone().add(V(2.2, 1.5, 0.3)), fov: 44 }),
+      cam: (t) => ({ pos: move(t, W.they, W.ten, CAMP.clone().add(V(1.6, 1.6, 6.4)), CAMP.clone().add(V(1.7, 1.55, 5.5))), tgt: CAMP.clone().add(V(1.8, 1.25, 0.3)), fov: 44 }),
       act: (t, f) => {
         const k = easeOutCubic(remap(t, W.final, W.ten - 0.2));
         f.tally(9860 * k, 986 * k);
-        f.put('major', CAMP.clone().add(V(0.9, 0, 1.2)), { face: 'worried', arms: 'cross', turn: 0.4 });
+        f.put('major', CAMP.clone().add(V(1.05, 0, 1.2)), { face: 'worried', arms: 'cross', turn: 0.4 });
       },
     },
     {

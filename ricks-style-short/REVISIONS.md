@@ -24,3 +24,36 @@ records the narration; the music and effects are made in code until the user bri
 - **Fix** (`film.ts`): camera 2.2 to 2.6 m from the face instead of 1.0 to 1.6 m; the gun shot pulled back to 1.6 m;
   the truck rebuilt (a long narrow bonnet, running boards, headlamps, black mudguards).
 - **Checked**: `out/emu_sheet1.jpg`.
+
+## Round 2: their snap zooms, fewer effects (06:30)
+
+- **Gap**: their reaction beats snap-zoom in (ref 2: 14% of shots); ours had none. Six effects against their 1 to 4.
+- **Fix** (`film.ts`, `sound.json`): `snap()` on "lost", "jammed", "emu" (Ten bullets per emu) and "worked"; the whoosh
+  dropped (5 effects).
+
+## Version 1 measured (07:15): `out/emu/v1_mix.mp4`, quality 0, no voice yet
+
+| | theirs (3 videos) | v1 |
+|---|---|---|
+| Cuts per minute | 11.7 to 21.8 | 28.9 measured; 23 real (21 shots in 54 s; muzzle flashes and the counter read as cuts at 0:25 and 0:50) |
+| Brightness | 0.43 to 0.52 | **0.588** |
+| Blacks | 0.146 to 0.153 | **0.249** |
+| Whites | 0.81 to 0.84 | 0.85 |
+| Saturation | 0.386 to 0.435 | 0.402 |
+| Detail (edge pixels) | 1.6 to 4.0% | 1.80% |
+| Captions | 1 word, y 70.5%, 4.4% high | 1 word, y 70.7%, 4.48% high |
+| Loudness | about -14 LUFS | -14.1 LUFS |
+| Music under the voice | 23 to 25 dB | not measurable until the voice is in |
+
+Scores (Claude scored it): keep pile 6/10 (captions and pace right; too bright, washed blacks); ours pile 6/10 (the
+chase shot was a truck filling the frame; the tally board was cut off).
+
+## Round 3: too bright, two shots framed wrong (07:40)
+
+- **Gap**: brightness 0.588 and blacks 0.249 against their 0.43 to 0.52 and ~0.15. The chase ("so they put the gun on a
+  truck") showed only the truck; the tally lost half the board and the Major behind the frame edge.
+- **Fix**: `looks.ts` TRIM exposure 0.93, gamma 1.32, contrast 1.06 (midtones down, blacks and whites kept). The chase
+  shot from ahead and to the side, looking back down the track: emus big in front, the truck behind them. The tally
+  pulled back with the Major beside the board.
+- **Checked** on stills (mean luminance per frame): 0.635 → 0.534 (farmer), 0.678 → 0.584 (chase), 0.579 → 0.492
+  (tally); 5th percentile 0.27-0.29 → 0.12-0.18. `out/r3_peek.jpg`. Full measure on version 2.
