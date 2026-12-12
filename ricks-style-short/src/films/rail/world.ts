@@ -98,6 +98,29 @@ function scaleTex() {
     c.fillText('°C', 128, 1010);
   });
 }
+/** ballast: grey and brown chippings, one tile a metre */
+function gravelTex() {
+  const r = rng(31);
+  const t = canvasTexture(512, 512, (c) => {
+    c.fillStyle = '#7a746c';
+    c.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 5000; i++) {
+      const v = 90 + Math.floor(r() * 90);
+      const b = r() < 0.25 ? 20 : 0;
+      c.fillStyle = `rgb(${v + b},${v + b * 0.6},${v - 4})`;
+      const x = r() * 512;
+      const y = r() * 512;
+      const w = 4 + r() * 9;
+      c.beginPath();
+      c.moveTo(x, y);
+      c.lineTo(x + w, y + r() * 4);
+      c.lineTo(x + w * 0.7, y + w * 0.8);
+      c.lineTo(x - r() * 3, y + w * 0.6);
+      c.fill();
+    }
+  }, [1, 1]);
+  return t;
+}
 /** jar labels in the lab */
 function labelTex(text: string, bg: string) {
   return canvasTexture(256, 160, (c) => {
@@ -151,7 +174,7 @@ export class Track {
 
   constructor(root: THREE.Object3D) {
     this.n = X1 - X0;
-    this.railMat = new THREE.MeshStandardMaterial({ color: '#8a8580', roughness: 0.35, metalness: 0.75, emissive: '#ff5a1a', emissiveIntensity: 0 });
+    this.railMat = new THREE.MeshStandardMaterial({ color: '#9a948e', roughness: 0.32, metalness: 0.6, emissive: '#ff5a1a', emissiveIntensity: 0 });
     // a rail piece: head, web and foot in one profile, 1 m long, along x
     const sh = new THREE.Shape();
     const p = [[-0.07, 0], [0.07, 0], [0.07, 0.015], [0.012, 0.03], [0.012, 0.12], [0.034, 0.128], [0.034, 0.16], [-0.034, 0.16], [-0.034, 0.128], [-0.012, 0.12], [-0.012, 0.03], [-0.07, 0.015]];
@@ -242,7 +265,7 @@ export class Track {
     pool.visible = st.weld > 0.01;
     pool.scale.set(1, Math.min(1, st.weld * 1.4), 1);
     this.poolMat.emissiveIntensity = 3 * st.glow;
-    this.railMat.emissiveIntensity = 0.5 * st.force;
+    this.railMat.emissiveIntensity = 0.14 * st.force;
     for (const c of this.cracks) c.visible = st.cracks;
   }
 }
@@ -365,7 +388,7 @@ export function buildWorld(scene: THREE.Scene): World {
     const uv = g.attributes.uv;
     const pos = g.attributes.position;
     for (let i = 0; i < uv.count; i++) uv.setXY(i, pos.getX(i), pos.getZ(i) + pos.getY(i));
-    mesh(g, paint('cobbles', { base: '#8a847c', seed: 9, scale: 0.18 }), root, 0, 0, 0, false);
+    mesh(g, new THREE.MeshStandardMaterial({ map: gravelTex(), roughness: 1 }), root, 0, 0, 0, false);
   }
   const track = new Track(root);
   const train = makeTrain(root);
@@ -441,8 +464,9 @@ export function buildWorld(scene: THREE.Scene): World {
   const pc = ['#c8a84a', '#6e8a44', '#a89a4a', '#7a9a4a'];
   for (let i = 0; i < 120; i++) {
     const x = X0 + R2() * (X1 - X0);
-    const z = (R2() < 0.5 ? -1 : 1) * (16 + R2() * 140);
-    patches.setMatrixAt(nf, Mx.compose(V(x, 0.025, z), q, V(30 + R2() * 30, 1, 20 + R2() * 30)));
+    const dz = 20 + R2() * 30;
+    const z = (R2() < 0.5 ? -1 : 1) * (12 + dz / 2 + R2() * 130);
+    patches.setMatrixAt(nf, Mx.compose(V(x, 0.025, z), q, V(30 + R2() * 30, 1, dz)));
     patches.setColorAt(nf++, col.set(pc[Math.floor(R2() * 4)]));
   }
   patches.count = nf;
@@ -459,7 +483,7 @@ export function buildWorld(scene: THREE.Scene): World {
   cottage(root, 105, -24, Math.PI - 0.15);
   cottage(root, 160, 30, -0.3);
   // tufts of grass along the line
-  const tuftG = new THREE.ConeGeometry(0.02, 0.16, 3).translate(0, 0.08, 0);
+  const tuftG = new THREE.ConeGeometry(0.012, 0.11, 3).translate(0, 0.055, 0);
   const tufts = new THREE.InstancedMesh(tuftG, new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.9 }), 30000);
   let nu = 0;
   for (let i = 0; i < 30000; i++) {

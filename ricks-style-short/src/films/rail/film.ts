@@ -182,7 +182,7 @@ function shots(): Shot[] {
       // the hook: low at a joint, the knitted train thunders through, bouncing on every gap
       id: 'hook: the train over the gaps',
       a: 0, b: wi(13), look: DAY, shutterMax: 0.5,
-      cam: (t) => ({ pos: move(t, 0, wi(13), V(2.6, 0.62, 2.2), V(2.2, 0.6, 2.1)), tgt: V(-5, 0.85, 0.3), fov: 46 }),
+      cam: (t) => ({ pos: move(t, 0, wi(13), V(3.2, 0.75, 4.4), V(2.6, 0.72, 4.0)), tgt: V(-5, 1.0, 0.2), fov: 46 }),
       act: (t, f) => {
         f.trackSet(tr({}));
         f.trainAt(-34 + 21 * t, t);
@@ -219,7 +219,7 @@ function shots(): Shot[] {
       // "That's the clickety-clack.": the wheels drop into a gap and out again
       id: 'clickety-clack: the wheels',
       a: wi(25), b: wi(28), look: DAY, hand: 1.2, shutterMax: 0.4,
-      cam: (t) => ({ pos: move(t, wi(25), wi(28), V(12.8, 0.6, 2.4), V(12.5, 0.58, 2.2)), tgt: V(11.8, 0.6, 0.7), fov: 42 }),
+      cam: (t) => ({ pos: move(t, wi(25), wi(28), V(13.4, 0.75, 4.0), V(13.0, 0.72, 3.6)), tgt: V(11.8, 0.65, 0.8), fov: 42 }),
       act: (t, f) => {
         f.trackSet(tr({}));
         f.trainAt(2 + 13 * (t - wi(25)), t);
@@ -303,7 +303,7 @@ function shots(): Shot[] {
       id: 'Goldschmidt in his laboratory',
       a: wi(80), b: wi(93), look: LAB_L, dissolve: true, hand: 0.6,
       cam: (t) => ({ pos: move(t, wi(80), wi(93), BENCH.clone().add(V(0.7, 1.6, 3.9)), BENCH.clone().add(V(0.35, 1.4, 2.4))), tgt: BENCH.clone().add(V(-0.1, 1.05, -0.3)), fov: 44 }),
-      act: (t, f) => f.put('chem', BENCH.clone().add(V(-0.2, 0, -0.75)), { face: 'happy', arms: 'carry', phase: t, tilt: 0.08 * Math.sin(t * 2.2) }),
+      act: (t, f) => f.put('chem', BENCH.clone().add(V(-0.2, 0.32, -0.75)), { face: 'happy', arms: 'carry', phase: t, tilt: 0.08 * Math.sin(t * 2.2) }),
     },
     {
       // "Light it, and it makes liquid iron.": the crucible flares; he unravels a little
@@ -313,7 +313,7 @@ function shots(): Shot[] {
       act: (t, f) => {
         const lit = smoothstep(wi(93) + 0.15, wi(93) + 0.4, t);
         f.labFire(lit, t);
-        f.put('chem', BENCH.clone().add(V(-0.2, 0, -0.75)), { face: lit > 0.5 ? 'shock' : 'happy', arms: lit > 0.5 ? 'up' : 'carry', armsFrom: 'carry', armsK: lit, unravel: 0.35 * lit });
+        f.put('chem', BENCH.clone().add(V(-0.2, 0.32, -0.75)), { face: lit > 0.5 ? 'shock' : 'happy', arms: lit > 0.5 ? 'up' : 'carry', armsFrom: 'carry', armsK: lit, unravel: 0.35 * lit });
       },
     },
     {
@@ -406,7 +406,7 @@ function shots(): Shot[] {
       // "Hotter, the steel pushes. Colder, it pulls. It never moves.": the engineer pushes, pulls, and gives up
       id: 'pushes, pulls, never moves',
       a: wi(172), b: wi(182), look: DAY, hand: 0.8,
-      cam: (t) => ({ pos: move(t, wi(172), wi(182), V(60.0, 1.3, 5.6), V(59.4, 1.25, 5.0)), tgt: V(57.4, 1.0, 1.3), fov: 46 }),
+      cam: (t) => ({ pos: move(t, wi(172), wi(182), V(59.7, 1.15, 4.1), V(59.3, 1.1, 3.6)), tgt: V(57.7, 0.85, 1.5), fov: 42 }),
       grade: (t) => ({ warm: t < wi(176) ? 0.1 : t < wi(179) ? -0.07 : 0.025 }),
       act: (t, f) => {
         f.trackSet(tr({ gap: 0 }));
@@ -422,7 +422,7 @@ function shots(): Shot[] {
       a: wi(182), b: wi(186), look: DAY, hand: 0.5,
       cam: (t) => {
         const xh = 60 + 10 * (t - wi(182));
-        return { pos: V(xh - 2, 2.1, 5.2), tgt: V(xh - 3.5, 1.6, 0), fov: 46 };
+        return { pos: V(xh - 1, 2.8, 6.4), tgt: V(xh - 4.5, 1.2, 0), fov: 44 };
       },
       act: (t, f) => {
         f.trackSet(tr({ gap: 0 }));
@@ -463,11 +463,11 @@ function shots(): Shot[] {
       // "So in a heatwave, trains slow down.": the train crawls past the thermometer
       id: 'trains slow down',
       a: wi(207), b: wi(214), look: HOT, hand: 0.6,
-      cam: (t) => ({ pos: move(t, wi(207), wi(214), V(61.5, 1.7, 7.5), V(60.5, 1.6, 6.6)), tgt: V(54, 1.5, 0), fov: 46 }),
+      cam: (t) => ({ pos: move(t, wi(207), wi(214), V(49.5, 1.8, 7.2), V(50.5, 1.7, 6.6)), tgt: V(56, 1.2, 0), fov: 46 }),
       act: (t, f) => {
         f.trackSet(tr({ gap: 0 }));
         f.thermo(38);
-        f.trainAt(44 + 1.6 * (t - wi(207)), t);
+        f.trainAt(53 + 1.6 * (t - wi(207)), t);
         f.put('eng', V(58.6, 0, 3.4), { face: 'worried', arms: 'wave', phase: t * 0.5 });
       },
     },
@@ -478,7 +478,7 @@ function shots(): Shot[] {
       a: wi(214), b: END, look: DUSK, dissolve: true, hand: 0.5, orbit: 6,
       cam: (t) => {
         const k = easeInOutSine(remap(t, wi(214), END));
-        return { pos: V(lerp(59.4, 66, k), lerp(1.9, 5, k), lerp(4.4, 13, k)), tgt: V(lerp(57.1, 40, k), lerp(1.9, 1, k), lerp(2.6, 0, k)), fov: 44 };
+        return { pos: V(lerp(59.4, 66, k), lerp(1.9, 5.5, k), lerp(4.4, 6.3, k)), tgt: V(lerp(57.1, 40, k), lerp(1.9, 1, k), lerp(2.6, 0, k)), fov: 44 };
       },
       act: (t, f) => {
         f.trackSet(tr({ gap: 0 }));
@@ -645,7 +645,7 @@ export class Film {
   labFire(k: number, t: number) {
     const w = this.world;
     w.labGlow.visible = k > 0.05;
-    w.labGlow.scale.setScalar(0.6 + 0.6 * k + 0.1 * Math.sin(t * 30));
+    w.labGlow.scale.setScalar(0.3 + 0.35 * k + 0.05 * Math.sin(t * 30));
     w.labLight.intensity = 10 * k;
     this.sparks(k, t, BENCH.clone().add(V(0.3, 1.25, 0.05)));
   }
