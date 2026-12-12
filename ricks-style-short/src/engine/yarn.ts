@@ -43,7 +43,7 @@ export interface YarnPose {
 const INK = '#1a1418';
 
 /** A yarn-ball texture: strands wound in bands at several angles, a dark groove between them, little fibres. */
-function woolTex(base: string, seed: number) {
+export function woolTex(base: string, seed: number) {
   const r = rng(seed);
   return canvasTexture(512, 256, (c) => {
     const col = new THREE.Color(base);
@@ -399,6 +399,16 @@ export class YarnPerson {
 
   hide() {
     this.group.visible = false;
+  }
+
+  /** Where a hand (0 left, 1 right) or both hands' middle (-1) is in the world, after place(): to hand them a prop. */
+  handPos(i: number, out = new THREE.Vector3()) {
+    this.group.updateMatrixWorld(true);
+    if (i >= 0) return this.arms[i].hand.getWorldPosition(out);
+    const b = new THREE.Vector3();
+    this.arms[0].hand.getWorldPosition(out);
+    this.arms[1].hand.getWorldPosition(b);
+    return out.add(b).multiplyScalar(0.5);
   }
 
   private pose(p: YarnPose) {

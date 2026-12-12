@@ -1,0 +1,13 @@
+{
+ "_about": "The mix for scripts/mix.py (format: films/emu/sound.json). Bed and effects made in code (tools/music_jig.py, tools/sfx_bucket.py). Effects on story actions only, like the reference's 1 to 4 a video: the bucket's knock, the war horn at Zappolino, the wool unravelling as Bologna runs, the bucket taken, the poet's quill.",
+ "end": "last+0.45",
+ "music": "music.mp3",
+ "bed_under": 24,
+ "events": [
+  ["knock.wav", "bucket+0.12", 0.0, -9, null, 0.1],
+  ["horn.wav", "Zappolino", 0.6, -13, null, 0.4],
+  ["unravel.wav", "broken", 0.1, -11, null, 0.15],
+  ["knock.wav", "bucket#2+0.1", 0.0, -9, null, 0.1],
+  ["scratch.wav", "wrote", 0.2, -15, null, 0.2]
+ ]
+}

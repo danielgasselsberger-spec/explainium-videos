@@ -5,5 +5,6 @@ import { mill } from './mill';
 import { starterDay, starterNight } from './starter';
 import { emu } from './emu';
 import { yarnLab } from './yarnlab';
+import { bucket } from './bucket';
 
-export const FILMS: FilmDef[] = [mill, starterDay, starterNight, emu, yarnLab];
+export const FILMS: FilmDef[] = [mill, starterDay, starterNight, emu, yarnLab, bucket];
