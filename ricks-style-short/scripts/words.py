@@ -62,7 +62,18 @@ if script_p.exists():
             fixed.extend(words[a0:a1])
         elif tag == 'equal':
             fixed.extend(words[a0:a1])
-        # 'insert' (a script word Whisper never heard) is left out: it has no time
+        elif tag == 'insert':
+            # a script word Whisper never heard ("It's" swallowed before "still"): it still gets its caption, timed in
+            # the gap before the next word, or in the first half of that word when there is no gap
+            nxt = words[a0] if a0 < len(words) else None
+            g0 = fixed[-1]['e'] if fixed else 0.0
+            g1 = nxt['s'] if nxt else g0 + 0.3
+            n = b1 - b0
+            if g1 - g0 < 0.08 * n and nxt:
+                g0, g1 = nxt['s'], nxt['s'] + (nxt['e'] - nxt['s']) / 2
+                nxt['s'] = round(g1, 3)
+            for k, t in enumerate(toks[b0:b1]):
+                fixed.append({'w': t[0], 's': round(g0 + (g1 - g0) * k / n, 3), 'e': round(g0 + (g1 - g0) * (k + 1) / n, 3), 'p': t[1]})
     words = fixed
     print(f'matched to script.txt: {sm.ratio() * 100:.0f}% of words the same')
 
