@@ -13,3 +13,6 @@
 - From the first stills: the tug and banner shots reframed, the sunset fill raised (the field went brown-black),
   hills kept off the gate, pikes shortened and dropped on the run, the charge and the rout reframed, the closing
   tower shot moved in front of the houses that hid it, fallen leaves and finer grass on the meadow.
+- Rendered v1 (quality 0, 2982 s), mixed: -13.98 LUFS, -1.40 dBTP, bed 24 LU under. Sent v1_share.
+- Gaps seen on v1's frames, for the next round: the Zappolino flight ends with both armies too small against the
+  hill; the rout is still dark. Measuring against the references is still to do.
