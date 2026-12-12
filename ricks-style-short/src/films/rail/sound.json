@@ -1,0 +1,13 @@
+{
+ "_about": "The mix for scripts/mix.py (format: films/emu/sound.json). Bed and effects made in code (tools/music_jig.py at 128 bpm, tools/sfx_rail.py). Effects on story actions: the clickety-clack in the hook and on its line, the thermite's roar, the hammer, the track's groan as it kinks.",
+ "end": "last+0.45",
+ "music": "music.mp3",
+ "bed_under": 24,
+ "events": [
+  ["clack.wav", "holes", 0.0, -10, null, 0.1],
+  ["clack.wav", "clickety-clack", 0.0, -9, null, 0.1],
+  ["sizzle.wav", "liquid", 0.1, -13, null, 0.4],
+  ["clang.wav", "clamped", 0.0, -12, null, 0.2],
+  ["creak.wav", "bends#1", 0.5, -11, null, 0.3]
+ ]
+}

@@ -6,5 +6,6 @@ import { starterDay, starterNight } from './starter';
 import { emu } from './emu';
 import { yarnLab } from './yarnlab';
 import { bucket } from './bucket';
+import { rail } from './rail';
 
-export const FILMS: FilmDef[] = [mill, starterDay, starterNight, emu, yarnLab, bucket];
+export const FILMS: FilmDef[] = [mill, starterDay, starterNight, emu, yarnLab, bucket, rail];
