@@ -4,5 +4,6 @@ import { FilmDef } from '../types';
 import { mill } from './mill';
 import { starterDay, starterNight } from './starter';
 import { emu } from './emu';
+import { yarnLab } from './yarnlab';
 
-export const FILMS: FilmDef[] = [mill, starterDay, starterNight, emu];
+export const FILMS: FilmDef[] = [mill, starterDay, starterNight, emu, yarnLab];
