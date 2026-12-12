@@ -208,7 +208,7 @@ function shots(): Shot[] {
       // "went to war over a bucket": a Modenese and a Bolognese pull at it from either side
       id: 'tug of war over the bucket',
       a: wi(5), b: wi(11), look: DAY, hand: 1.2,
-      cam: (t) => ({ pos: move(t, wi(5), wi(11), MEADOW.clone().add(V(0.15, 1.3, 3.3)), MEADOW.clone().add(V(0.05, 1.2, 2.5))), tgt: MEADOW.clone().add(V(0, 0.8, 0)), fov: 44 }),
+      cam: (t) => ({ pos: move(t, wi(5), wi(11), MEADOW.clone().add(V(0.25, 1.45, 4.4)), MEADOW.clone().add(V(0.1, 1.35, 3.7))), tgt: MEADOW.clone().add(V(0, 0.7, 0)), fov: 46 }),
       act: (t, f) => {
         const pull = 0.09 * Math.sin(t * 7);
         f.put('bologna', MEADOW.clone().add(V(-0.68 + pull, 0, 0)), { face: 'angry', arms: 'carry', lean: -0.14, phase: t }, PI / 2 - 0.45);
@@ -248,14 +248,14 @@ function shots(): Shot[] {
       // "Bologna backed the Pope.": under the Pope's keys
       id: 'Bologna and the Pope',
       a: wi(26), b: wi(30), look: DAY, hand: 0.8,
-      cam: (t) => ({ pos: move(t, wi(26), wi(30), V(6.9, 1.5, 19.7), V(7.0, 1.55, 19.2)), tgt: V(7.25, 1.6, 16), fov: 44 }),
+      cam: (t) => ({ pos: move(t, wi(26), wi(30), V(6.9, 1.5, 19.7), V(7.0, 1.55, 19.2)), tgt: V(6.95, 1.55, 16), fov: 46 }),
       act: (t, f) => flags(f, t),
     },
     {
       // "Modena backed the Emperor.": under the Emperor's eagle
       id: 'Modena and the Emperor',
       a: wi(30), b: wi(34), look: DAY, hand: 0.8,
-      cam: (t) => ({ pos: move(t, wi(30), wi(34), V(12.9, 1.55, 19.2), V(13.1, 1.5, 18.8)), tgt: V(13.25, 1.6, 16), fov: 44 }),
+      cam: (t) => ({ pos: move(t, wi(30), wi(34), V(12.9, 1.55, 19.2), V(13.1, 1.5, 18.8)), tgt: V(12.95, 1.55, 16), fov: 46 }),
       act: (t, f) => flags(f, t),
     },
     {
@@ -264,16 +264,16 @@ function shots(): Shot[] {
       a: wi(34), b: wi(44), look: DAY, hand: 1.3, shutterMax: 0.4,
       cam: (t) => {
         const x = raidX(t);
-        const z = VILLAGE.z + 22;
+        const z = VILLAGE.z + 31;
         const y = villageY(x, z);
-        return { pos: V(x - 1.2, y + 1.5, z + 4.6), tgt: V(x + 0.6, y + 0.8, z - 0.5), fov: 46 };
+        return { pos: V(x - 0.6, y + 1.7, z + 5.2), tgt: V(x + 0.5, y + 0.7, z - 0.3), fov: 46 };
       },
       act: (t, f) => {
-        const z = VILLAGE.z + 22;
+        const z = VILLAGE.z + 31;
         const xm = raidX(t) + 0.8;
-        const xb = raidX(t) - 1.4;
+        const xb = raidX(t) - 1.0;
         f.put('modena', V(xm, villageY(xm, z), z), { face: 'happy', arms: 'carry', walk: t * 2.6 }, PI / 2 + 0.5);
-        f.put('bologna', V(xb, villageY(xb, z + 0.4), z + 0.4), { face: 'angry', arms: 'flail', walk: t * 2.6, phase: t }, PI / 2 + 0.4);
+        f.put('bologna', V(xb, villageY(xb, z + 0.9), z + 0.9), { face: 'angry', arms: 'flail', walk: t * 2.6, phase: t }, PI / 2 + 0.4);
         const s = f.cast.modena.handPos(-1);
         f.world.sack.position.copy(s).add(V(0, -0.12, 0.05));
         for (let i = 0; i < 18; i++) {
@@ -301,7 +301,7 @@ function shots(): Shot[] {
       a: wi(53), b: wi(61), look: DAY, hand: 0.6, orbit: 6,
       cam: (t) => {
         const k = easeInOutSine(remap(t, wi(53) - 0.2, wi(61) + 0.4));
-        return { pos: V(lerp(0.4, 9, k), lerp(1.15, 27, k), lerp(66.3, 94, k)), tgt: V(lerp(0, 0, k), lerp(1.0, 0, k), lerp(64, 34, k)), fov: 44 };
+        return { pos: V(lerp(0.4, 6, k), lerp(1.15, 15, k), lerp(66.3, 82, k)), tgt: V(lerp(0, 0, k), lerp(1.0, 0, k), lerp(64, 42, k)), fov: 44 };
       },
       act: (t, f) => {
         f.put('bologna', V(0, 0, 64), { face: 'smug', arms: 'hips' });
@@ -326,7 +326,7 @@ function shots(): Shot[] {
       // Bologna's army towards Modena's, the village on its hill behind
       id: 'Zappolino: the armies meet',
       a: wi(65), b: wi(79), look: SUNSET, dissolve: true, hand: 0.6, orbit: 8,
-      cam: (t) => ({ pos: move(t, wi(65), wi(79), V(FX - 34, 10, 26), V(FX - 8, 7.5, 20)), tgt: move(t, wi(65), wi(79), V(FX - 20, 0, -12), V(FX + 6, 1, -26)), fov: 46 }),
+      cam: (t) => ({ pos: move(t, wi(65), wi(79), V(FX - 30, 15, 30), V(FX - 6, 12, 27)), tgt: move(t, wi(65), wi(79), V(FX - 22, 0, -2), V(FX + 4, 0, -8)), fov: 46 }),
       act: (t, f) => {
         armies(f, t);
         f.banner('bologna', V(FX - 10, 0, -2), t);
@@ -368,11 +368,11 @@ function shots(): Shot[] {
       // "Just not the one they expected.": Modena's champion roars and his little army charges
       id: 'Modena charges',
       a: wi(93), b: wi(99), look: SUNSET, hand: 1.4,
-      cam: (t) => ({ pos: move(t, wi(93), wi(99), ZAP_M.clone().add(V(2.2, 0.65, 4.6)), ZAP_M.clone().add(V(-1.8, 0.75, 4.0))), tgt: ZAP_M.clone().add(V(-3.5, 1.2, 0)), fov: 46 }),
+      cam: (t) => ({ pos: move(t, wi(93), wi(99), ZAP_M.clone().add(V(-2.2, 1.5, 5.4)), ZAP_M.clone().add(V(-5.2, 1.6, 4.8))), tgt: ZAP_M.clone().add(V(-2.5, 1.0, 0)), fov: 46 }),
       act: (t, f) => {
         const go = Math.max(0, t - wi(96));
         f.put('modena', ZAP_M.clone().add(V(-go * 3.2, 0, 0)), { face: 'angry', arms: 'up', armsFrom: 'down', armsK: smoothstep(wi(93), wi(93) + 0.3, t), walk: go > 0 ? t * 2.6 : undefined }, go > 0 ? -PI / 2 + 0.6 : undefined);
-        block(f.yellow, 340, FX + 11, FX + 18, -13, 13, 5, (x, z, i) => ({ x: x - go * (3.4 + hash(i, 4)), z, yaw: -PI / 2, run: go > 0 ? t * 2.5 + hash(i, 6) : undefined }));
+        block(f.yellow, 340, FX + 11, FX + 18, -13, 13, 5, (x, z, i) => ({ x: x - go * (3.4 + hash(i, 4)), z, yaw: -PI / 2, run: go > 0 ? t * 2.5 + hash(i, 6) : undefined, pike: go <= 0 }));
       },
     },
     {
@@ -381,7 +381,7 @@ function shots(): Shot[] {
       a: wi(99), b: wi(109), look: DUSK_F, hand: 1.3, shutterMax: 0.4,
       cam: (t) => {
         const x = FX - 4 - 4.2 * (t - wi(99));
-        return { pos: V(x, 1.7, 4.2), tgt: V(x - 6, 1.0, -0.5), fov: 46 };
+        return { pos: V(x - 1.5, 1.5, 3.4), tgt: V(x - 6.5, 1.0, 0), fov: 44 };
       },
       act: (t, f) => {
         const u = t - wi(99);
@@ -428,9 +428,9 @@ function shots(): Shot[] {
       // "They took the bucket.": he holds it up, delighted; a snap
       id: 'they took the bucket',
       a: wi(139), b: wi(143), look: NIGHT, aperture: 2.5, shutterMax: 0.25,
-      cam: (t) => ({ pos: move(t, wi(139), wi(143), V(WELL.x + 0.35, 1.15, 13.1), V(WELL.x + 0.3, 1.1, 12.5)), tgt: HEAD(V(WELL.x, 0, 10.7), 0.85), fov: snap(t, wi(142) - 0.1, 42, 32) }),
+      cam: (t) => ({ pos: move(t, wi(139), wi(143), V(WELL.x - 1.5, 1.12, 13.4), V(WELL.x - 1.45, 1.08, 12.8)), tgt: HEAD(V(WELL.x - 1.1, 0, 10.9), 0.8), fov: snap(t, wi(142) - 0.1, 42, 32) }),
       act: (t, f) => {
-        f.put('modena', V(WELL.x, 0, 10.7), { face: t > wi(142) ? 'laugh' : 'happy', arms: 'carry', armsFrom: 'down', armsK: smoothstep(wi(139), wi(139) + 0.35, t) });
+        f.put('modena', V(WELL.x - 1.1, 0, 10.9), { face: t > wi(142) ? 'laugh' : 'happy', arms: 'carry', armsFrom: 'down', armsK: smoothstep(wi(139), wi(139) + 0.35, t) });
         f.bucketIn('modena');
       },
     },
@@ -476,8 +476,8 @@ function shots(): Shot[] {
         f.put('poet', P.clone().add(V(-2, 0, 6)), { face: 'happy', arms: 'carry' });
         f.bookIn('poet');
         const k = smoothstep(wi(161), wi(162), t);
-        f.put('townA', P.clone().add(V(-3.3, 0, 6.9)), { face: k > 0.5 ? 'laugh' : 'happy', arms: 'up', armsFrom: 'down', armsK: k, bob: k * Math.abs(Math.sin(t * 9)) * 0.04 });
-        f.put('townB', P.clone().add(V(-0.6, 0, 7.0)), { face: k > 0.5 ? 'laugh' : 'neutral', arms: 'cross', bob: k * Math.abs(Math.sin(t * 8 + 1)) * 0.04 });
+        f.put('townA', P.clone().add(V(-2.95, 0, 6.8)), { face: k > 0.5 ? 'laugh' : 'happy', arms: 'up', armsFrom: 'down', armsK: k, bob: k * Math.abs(Math.sin(t * 9)) * 0.04 });
+        f.put('townB', P.clone().add(V(-1.05, 0, 6.9)), { face: k > 0.5 ? 'laugh' : 'neutral', arms: 'cross', bob: k * Math.abs(Math.sin(t * 8 + 1)) * 0.04 });
       },
     },
     {
@@ -500,7 +500,7 @@ function shots(): Shot[] {
       a: wi(180), b: wi(188), look: DAY, dissolve: true, hand: 0.5, orbit: 6,
       cam: (t) => {
         const k = easeInOutSine(remap(t, wi(180), wi(188) + 0.3));
-        return { pos: PIAZZA.clone().add(V(lerp(7, 3, k), lerp(3.2, 2.4, k), lerp(32, 22, k))), tgt: V(lerp(TOWER.x, PIAZZA.x - 6, k), lerp(46, 8, k), lerp(TOWER.z, PIAZZA.z - 7, k)), fov: 50 };
+        return { pos: PIAZZA.clone().add(V(lerp(5, 1, k), lerp(2.2, 1.9, k), lerp(17, 13, k))), tgt: V(lerp(TOWER.x, PIAZZA.x - 6, k), lerp(46, 8, k), lerp(TOWER.z, PIAZZA.z - 7, k)), fov: 50 };
       },
     },
     {
@@ -508,7 +508,7 @@ function shots(): Shot[] {
       id: 'Bologna never got it back',
       a: wi(188), b: END, look: MUSEUM_L, aperture: 1.8,
       cam: (t) => ({ pos: move(t, wi(188), END, CASE.clone().add(V(0.3, 1.32, -0.95)), CASE.clone().add(V(0.55, 1.5, -1.9))), tgt: HEAD(CASE.clone().add(V(0, 0, 0.85))), fov: 44 }),
-      act: (t, f) => f.put('bologna', CASE.clone().add(V(0, 0, 0.85)), { face: 'sad', arms: 'up', lean: 0.18 }),
+      act: (t, f) => f.put('bologna', CASE.clone().add(V(0, 0, 0.85)), { face: 'sad', arms: 'up', lean: 0.18, bob: 0.22 }),
     },
   ];
   joinAt(S, 'Bologna and the Pope', wi(30), 0.9);
@@ -523,9 +523,9 @@ function raidX(t: number) {
 /** both champions under their banners (the Pope's keys, the Emperor's eagle), for the pan between them */
 function flags(f: Film, t: number) {
   f.put('bologna', V(7, 0, 16), { face: 'smug', arms: 'point' });
-  f.banner('pope', V(7.75, 0, 15.8), t);
+  f.banner('pope', V(6.2, 0, 15.6), t);
   f.put('modena', V(13, 0, 16), { face: 'smug', arms: 'point' });
-  f.banner('emperor', V(13.75, 0, 15.8), t + 1.3);
+  f.banner('emperor', V(12.2, 0, 15.6), t + 1.3);
 }
 
 /** Blend two looks (or grades) k of the way from a to b: numbers, number arrays, '#rrggbb' colours and Vector3s blend,
@@ -548,7 +548,7 @@ function blendObj(a: object, b: object, k: number): object {
 
 
 /** the battle's end: the sunset going to night */
-const DUSK_F = { ...(blendObj(SUNSET, NIGHT, 0.4) as Look), keyDir: SUNSET.keyDir, envKind: 'dusk' as EnvKind, sky: { ...(blendObj(SUNSET.sky, NIGHT.sky, 0.4) as Look['sky']), moon: 0, stars: 0.3 } };
+const DUSK_F = { ...(blendObj(SUNSET, NIGHT, 0.25) as Look), keyDir: SUNSET.keyDir, envKind: 'dusk' as EnvKind, sky: { ...(blendObj(SUNSET.sky, NIGHT.sky, 0.25) as Look['sky']), moon: 0, stars: 0.3 } };
 
 // ---------------------------------------------------------------- the film
 type Who = 'modena' | 'bologna' | 'poet' | 'townA' | 'townB';
@@ -717,7 +717,7 @@ export class Film {
     const w = this.world;
     for (const L of w.torches) L.intensity = 14 * look.lamp;
     w.flames.emissiveIntensity = 2.6 * Math.max(look.lamp, look.candle);
-    w.candle.intensity = 5 * look.candle;
+    w.candle.intensity = 2.6 * look.candle;
   }
 
   private aim(q: THREE.PerspectiveCamera, c: Cam) {

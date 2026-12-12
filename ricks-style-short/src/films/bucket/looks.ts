@@ -36,11 +36,11 @@ export const DAY: Look = {
 export const AERIAL: Look = { ...DAY, fogDensity: 0.0032, shadow: [0, 270, 110], ink: 0.45 };
 /** sunset at Zappolino: a low orange sun behind the armies, long shadows, the hills going plum */
 export const SUNSET: Look = {
-  hemiSky: '#f0a87a', hemiGround: '#5a3048', hemi: 0.85, envKind: 'dusk', env: 0.8,
+  hemiSky: '#f0a87a', hemiGround: '#7a4a5a', hemi: 1.25, envKind: 'dusk', env: 1.0,
   key: 2.6, keyColor: '#ffa860', keyDir: SUNSET_DIR,
   fog: '#e8946a', fogDensity: 0.0085, clear: '#e8946a', tint: [1.03, 0.9, 0.82],
   ink: 0.7, bloom: 0.42, bloomThreshold: 0.92,
-  grade: { exposure: 0.97, lift: 0.08, gain: 0.97, sat: 1.12, contrast: 1.03, warm: 0.05, liftTint: [1.0, 0.84, 1.08] },
+  grade: { exposure: 1.08, lift: 0.09, gain: 1.0, sat: 1.1, contrast: 1.03, warm: 0.05, liftTint: [1.0, 0.84, 1.08] },
   shadow: [170, 0, 30],
   sky: { top: '#4a4a8a', horizon: '#ff9a5a', bottom: '#e8946a', clouds: 0.45, cloudCol: '#ffb08a', stars: 0.05, moon: 0, bands: 0.25, sun: 1.5 },
   lamp: 0, candle: 0,

@@ -74,7 +74,7 @@ export class YarnCrowd {
     mk('plume', new THREE.SphereGeometry(rh * 0.24, 8, 6), plume, n);
     mk('eye', new THREE.CylinderGeometry(rh * 0.2, rh * 0.2, rh * 0.06, 10).rotateX(Math.PI / 2), ink, n * 2);
     mk('foot', new THREE.SphereGeometry(h * 0.05, 8, 6).scale(1.3, 0.8, 1.6), wool, n * 2);
-    mk('pike', new THREE.CylinderGeometry(0.018, 0.018, h * 2.1, 5).translate(0, h * 1.05, 0), wood, n);
+    mk('pike', new THREE.CylinderGeometry(0.018, 0.018, h * 1.6, 5).translate(0, h * 0.8, 0), wood, n);
     // where each part sits on a standing soldier (its feet at the origin, facing +z)
     const L = (x: number, y: number, z: number, rx = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, 0, 0)), new THREE.Vector3(1, 1, 1));
     const headY = legLen + rb * 1.84 + rh * 0.9;

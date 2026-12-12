@@ -498,7 +498,7 @@ export function buildWorld(scene: THREE.Scene): World {
     root.add(im);
   }
   // grass tufts and fallen leaves near the places the camera goes low
-  const tuftG = new THREE.ConeGeometry(0.03, 0.3, 3).translate(0, 0.15, 0);
+  const tuftG = new THREE.ConeGeometry(0.018, 0.14, 3).translate(0, 0.07, 0);
   const tufts = new THREE.InstancedMesh(tuftG, new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.9 }), 40000);
   let nf = 0;
   const tuftCols = ['#5e6a34', '#7a7a3a', '#8a7a44', '#4e5a2e'];
@@ -515,6 +515,23 @@ export function buildWorld(scene: THREE.Scene): World {
     }
   q.identity();
   tufts.count = nf;
+  // fallen leaves on the grass round the gate and the field: small flat discs in autumn colours
+  const leafG = new THREE.CircleGeometry(0.06, 5).rotateX(-Math.PI / 2);
+  const leaves = new THREE.InstancedMesh(leafG, new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1 }), 16000);
+  let nl = 0;
+  for (const [cx, cz, rad, n2] of [[GATE.x + 4, 16, 22, 10000], [FIELD.x, 0, 40, 6000]] as [number, number, number, number][])
+    for (let i = 0; i < n2; i++) {
+      const x = cx + (R2() - 0.5) * 2 * rad;
+      const z = cz + (R2() - 0.5) * 2 * rad;
+      if (z < 2 && Math.abs(x) < 64) continue;
+      const s = 0.7 + R2() * 0.8;
+      leaves.setMatrixAt(nl, Mx.compose(V(x, 0.012 + R2() * 0.01, z), q.setFromEuler(new THREE.Euler(0, R2() * 6, 0)), V(s, 1, s * 0.7)));
+      leaves.setColorAt(nl++, col.set(leafCols[Math.floor(R2() * 4)]).multiplyScalar(0.8 + R2() * 0.3));
+    }
+  q.identity();
+  leaves.count = nl;
+  leaves.receiveShadow = true;
+  root.add(leaves);
   tufts.receiveShadow = true;
   root.add(tufts);
 
@@ -528,6 +545,7 @@ export function buildWorld(scene: THREE.Scene): World {
     const x = FIELD.x + Math.cos(a) * d;
     const z = FIELD.z + Math.sin(a) * d * 0.9;
     const rr = 30 + R2() * 45;
+    if (x < 90) continue; // not over the gate
     const h = mesh(hillG, hillM, root, x, 0, z, false);
     h.scale.set(rr, rr * (0.18 + R2() * 0.22), rr * (0.7 + R2() * 0.5));
   }
