@@ -12,5 +12,6 @@ import { gauge } from './gauge';
 import { dance } from './dance';
 import { marathon } from './marathon';
 import { pig } from './pig';
+import { tower } from './tower';
 
-export const FILMS: FilmDef[] = [mill, starterDay, starterNight, emu, yarnLab, bucket, rail, noon, gauge, dance, marathon, pig];
+export const FILMS: FilmDef[] = [mill, starterDay, starterNight, emu, yarnLab, bucket, rail, noon, gauge, dance, marathon, pig, tower];

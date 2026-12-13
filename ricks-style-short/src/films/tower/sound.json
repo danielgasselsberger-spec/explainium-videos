@@ -1,0 +1,15 @@
+{
+ "_about": "The mix for scripts/mix.py (format: films/emu/sound.json). Bed and effects made in code (tools/music_jig.py at 120 bpm seed 67; effects reused). Effects on story actions: a bell on the hook's sale, the typewriter tap of the letterhead, the knock of the hotel door, a bell for the bribe, the train's whistle and clack, the policeman's whistle.",
+ "end": "last+0.45",
+ "music": "music.mp3",
+ "bed_under": 24,
+ "events": [
+  ["bell.wav", "Twice", 0.0, -13, null, 0.6],
+  ["tap.wav", "printed", 0.0, -12, null, 0.1],
+  ["knock.wav", "secret", 0.0, -12, null, 0.1],
+  ["bell.wav", "bribe#0", 0.0, -15, null, 0.6],
+  ["whistle.wav", "train", 0.0, -14, null, 0.3],
+  ["clack.wav", "Vienna", 0.0, -14, null, 0.2],
+  ["whistle.wav", "police#1", 0.0, -12, null, 0.3]
+ ]
+}
