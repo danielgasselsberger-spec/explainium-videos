@@ -1,0 +1,15 @@
+{
+ "_about": "The mix for scripts/mix.py (format: films/emu/sound.json). Bed and effects made in code (tools/music_jig.py at 126 bpm seed 55; effects reused from noon, bucket and emu). Effects on story actions: a motor horn on the hook's car, the starter's whistle, the car breaking down, the crowd's bell, the knock of the ban, the clock on the slowest time, a horn again for the car that never finished.",
+ "end": "last+0.45",
+ "music": "music.mp3",
+ "bed_under": 24,
+ "events": [
+  ["horn.wav", "car#0", 0.0, -14, null, 0.4],
+  ["whistle.wav", "started", 0.0, -13, null, 0.3],
+  ["burst.wav", "broke", 0.0, -12, null, 0.3],
+  ["bell.wav", "cheered", 0.0, -14, null, 0.6],
+  ["knock.wav", "banned", 0.0, -11, null, 0.1],
+  ["tick.wav", "slowest", 0.0, -12, null, 0.1],
+  ["horn.wav", "never", 0.0, -16, null, 0.4]
+ ]
+}
