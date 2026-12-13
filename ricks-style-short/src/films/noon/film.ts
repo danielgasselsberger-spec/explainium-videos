@@ -381,7 +381,7 @@ function shots(): Shot[] {
       cam: (t) => ({ pos: move(t, wi(96), wi(109), OFFICE.clone().add(V(1.2, 1.7, 2.6)), OFFICE.clone().add(V(0.5, 1.75, 1.5))), tgt: MAP.clone().add(V(-0.5, -0.9, 0)), fov: 56 }),
       act: (t, f) => {
         for (let i = 0; i < 4; i++) f.world.zones[i].scale.x = Math.max(0.001, smoothstep(wi(102) + i * 0.35, wi(102) + i * 0.35 + 0.45, t));
-        f.put('allen', OFFICE.clone().add(V(-1.0, 0, -2.0)), { face: t > wi(104) ? 'smug' : 'happy', arms: 'point', turn: -0.9, phase: t });
+        f.put('allen', OFFICE.clone().add(V(-0.45, 0, -0.35)), { face: t > wi(104) ? 'smug' : 'happy', arms: 'point', turn: -0.9, phase: t });
       },
     },
     {
