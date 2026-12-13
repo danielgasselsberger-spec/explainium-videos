@@ -8,5 +8,6 @@ import { yarnLab } from './yarnlab';
 import { bucket } from './bucket';
 import { rail } from './rail';
 import { noon } from './noon';
+import { gauge } from './gauge';
 
-export const FILMS: FilmDef[] = [mill, starterDay, starterNight, emu, yarnLab, bucket, rail, noon];
+export const FILMS: FilmDef[] = [mill, starterDay, starterNight, emu, yarnLab, bucket, rail, noon, gauge];

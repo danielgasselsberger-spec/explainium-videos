@@ -1,0 +1,16 @@
+{
+ "_about": "The mix for scripts/mix.py (format: films/emu/sound.json). Bed made in code (tools/music_jig.py at 112 bpm, seed 33); effects reused from the Rail and Noon films (tools/sfx_rail.py, tools/sfx_noon.py): the rail's groan as it slides in, hammers on the spikes, the whistle as the trains stop and start, the wheels' clack through the border.",
+ "end": "last+0.45",
+ "music": "music.mp3",
+ "bed_under": 24,
+ "events": [
+  ["creak.wav", "sideways#0", 0.1, -12, null, 0.3],
+  ["clang.wav", "hammered", 0.0, -13, null, 0.2],
+  ["clang.wav", "inside", 0.1, -12, null, 0.2],
+  ["whistle.wav", "stopped#1", 0.0, -14, null, 0.3],
+  ["creak.wav", "sideways#1", 0.0, -11, null, 0.3],
+  ["clang.wav", "spikes#1", 0.1, -12, null, 0.2],
+  ["whistle.wav", "rolling", 0.0, -13, null, 0.3],
+  ["clack.wav", "North", 0.0, -12, null, 0.1]
+ ]
+}
