@@ -1,0 +1,15 @@
+{
+ "_about": "The mix for scripts/mix.py (format: films/emu/sound.json). Bed made in code (tools/music_jig.py at 132 bpm, seed 44: a dance tune, fitting); effects reused: the tower bell as the clock spins, a tick, a hammer on the stage, drum knocks for the musicians, a knock for the notice.",
+ "end": "last+0.45",
+ "music": "music.mp3",
+ "bed_under": 23,
+ "events": [
+  ["tick.wav", "hour", 0.0, -13, null, 0.1],
+  ["bell.wav", "days", 0.0, -13, null, 0.6],
+  ["clang.wav", "built", 0.1, -13, null, 0.2],
+  ["knock.wav", "musicians", 0.0, -11, null, 0.1],
+  ["knock.wav", "banned#0", 0.0, -11, null, 0.1],
+  ["knock.wav", "banned#1", 0.0, -11, null, 0.1],
+  ["knock.wav", "band", 0.0, -10, null, 0.2]
+ ]
+}

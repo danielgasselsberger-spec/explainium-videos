@@ -9,5 +9,6 @@ import { bucket } from './bucket';
 import { rail } from './rail';
 import { noon } from './noon';
 import { gauge } from './gauge';
+import { dance } from './dance';
 
-export const FILMS: FilmDef[] = [mill, starterDay, starterNight, emu, yarnLab, bucket, rail, noon, gauge];
+export const FILMS: FilmDef[] = [mill, starterDay, starterNight, emu, yarnLab, bucket, rail, noon, gauge, dance];
