@@ -65,7 +65,7 @@ function bannerTex() {
     c.fillText('FINISH', 512, 145);
   });
 }
-function labelTex(text: string, bg: string, fg: string) {
+export function labelTex(text: string, bg: string, fg: string) {
   return canvasTexture(256, 128, (c) => {
     c.fillStyle = bg;
     c.fillRect(0, 0, 256, 128);

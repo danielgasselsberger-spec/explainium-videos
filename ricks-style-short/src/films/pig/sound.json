@@ -1,0 +1,14 @@
+{
+ "_about": "The mix for scripts/mix.py (format: films/emu/sound.json). Bed and effects made in code (tools/music_jig.py at 116 bpm seed 59; effects reused). Effects on story actions: the rifle's shot, the stamp, the bell for the parties, a whistle for the ships, a knock for the refusal.",
+ "end": "last+0.45",
+ "music": "music.mp3",
+ "bed_under": 24,
+ "events": [
+  ["burst.wav", "shot", 0.0, -12, null, 0.3],
+  ["whistle.wav", "warships#0", 0.0, -14, null, 0.3],
+  ["knock.wav", "refused", 0.0, -11, null, 0.1],
+  ["bell.wav", "parties", 0.0, -14, null, 0.6],
+  ["knock.wav", "Americans#4", 0.0, -10, null, 0.1],
+  ["tick.wav", "pig#3", 0.0, -14, null, 0.1]
+ ]
+}
