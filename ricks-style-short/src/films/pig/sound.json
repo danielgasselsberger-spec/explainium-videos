@@ -8,7 +8,7 @@
   ["whistle.wav", "warships#0", 0.0, -14, null, 0.3],
   ["knock.wav", "refused", 0.0, -11, null, 0.1],
   ["bell.wav", "parties", 0.0, -14, null, 0.6],
-  ["knock.wav", "Americans#4", 0.0, -10, null, 0.1],
-  ["tick.wav", "pig#3", 0.0, -14, null, 0.1]
+  ["knock.wav", "Americans#3", 0.0, -10, null, 0.1],
+  ["tick.wav", "pig#4", 0.0, -14, null, 0.1]
  ]
 }
