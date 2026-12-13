@@ -1,0 +1,15 @@
+{
+ "_about": "The mix for scripts/mix.py (format: films/emu/sound.json). Bed and effects made in code (tools/music_jig.py at 122 bpm seed 21, tools/sfx_noon.py). Effects on story actions: the tower bell at noon (hook and 'twice'), a clock's tick on 'clock problem', the train's whistle on 'chaos' and 'railways', the telegraph key, the bell again for noon again.",
+ "end": "last+0.45",
+ "music": "music.mp3",
+ "bed_under": 24,
+ "events": [
+  ["bell.wav", "noon#0", 0.0, -11, null, 0.6],
+  ["bell.wav", "twice", 0.0, -13, null, 0.6],
+  ["tick.wav", "clock#0", 0.0, -12, null, 0.1],
+  ["whistle.wav", "chaos", 0.0, -13, null, 0.3],
+  ["whistle.wav", "railways#1", 0.0, -13, null, 0.3],
+  ["tap.wav", "telegraph", 0.0, -12, null, 0.1],
+  ["bell.wav", "again", 0.0, -12, null, 0.6]
+ ]
+}

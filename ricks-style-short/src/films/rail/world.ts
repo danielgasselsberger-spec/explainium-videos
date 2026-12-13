@@ -30,7 +30,7 @@ export const HOT_DIR = V(-0.2, 0.9, 0.38).normalize();
 export const DUSK_DIR = V(-0.85, 0.16, -0.5).normalize();
 export const MOON_SKY = V(0.3, 0.4, 0.86).normalize();
 
-function mesh(g: THREE.BufferGeometry, m: THREE.Material | THREE.Material[], parent: THREE.Object3D, x = 0, y = 0, z = 0, shadow = true) {
+export function mesh(g: THREE.BufferGeometry, m: THREE.Material | THREE.Material[], parent: THREE.Object3D, x = 0, y = 0, z = 0, shadow = true) {
   const o = new THREE.Mesh(g, m);
   o.position.set(x, y, z);
   o.castShadow = shadow;
@@ -38,20 +38,20 @@ function mesh(g: THREE.BufferGeometry, m: THREE.Material | THREE.Material[], par
   parent.add(o);
   return o;
 }
-function box(w: number, h: number, d: number, m: THREE.Material | THREE.Material[], parent: THREE.Object3D, x: number, y: number, z: number) {
+export function box(w: number, h: number, d: number, m: THREE.Material | THREE.Material[], parent: THREE.Object3D, x: number, y: number, z: number) {
   const g = new THREE.BoxGeometry(w, h, d);
   boxUVs(g, w, h, d, R);
   return mesh(g, m, parent, x, y, z);
 }
-const flat = (color: string, rough = 0.85, metal = 0) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal });
-const wool = (c: string, seed: number) => new THREE.MeshStandardMaterial({ map: woolTex(c, seed), roughness: 1 });
-const WOOD = paint('wood', { base: '#6a4a32' });
-const ROOF = paint('tiles', { base: '#6a5a5a', rotate: true });
-const BRICK = paint('brick', { base: '#9a5442', grime: 0.3 });
-const PLASTER = [paint('plaster', { base: '#efe6d2' }), paint('plaster', { base: '#e8d8b4', seed: 2 })];
-const DARK = flat('#2a1e1a', 1);
+export const flat = (color: string, rough = 0.85, metal = 0) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal });
+export const wool = (c: string, seed: number) => new THREE.MeshStandardMaterial({ map: woolTex(c, seed), roughness: 1 });
+export const WOOD = paint('wood', { base: '#6a4a32' });
+export const ROOF = paint('tiles', { base: '#6a5a5a', rotate: true });
+export const BRICK = paint('brick', { base: '#9a5442', grime: 0.3 });
+export const PLASTER = [paint('plaster', { base: '#efe6d2' }), paint('plaster', { base: '#e8d8b4', seed: 2 })];
+export const DARK = flat('#2a1e1a', 1);
 
-function roof(w: number, d: number, rise: number, m: THREE.Material, parent: THREE.Object3D, x: number, y: number, z: number, yaw = 0) {
+export function roof(w: number, d: number, rise: number, m: THREE.Material, parent: THREE.Object3D, x: number, y: number, z: number, yaw = 0) {
   const s = new THREE.Shape([new THREE.Vector2(-d / 2 - 0.3, 0), new THREE.Vector2(d / 2 + 0.3, 0), new THREE.Vector2(0, rise)]);
   const g = new THREE.ExtrudeGeometry(s, { depth: w + 0.5, bevelEnabled: false });
   g.translate(0, 0, -(w + 0.5) / 2);
@@ -60,7 +60,7 @@ function roof(w: number, d: number, rise: number, m: THREE.Material, parent: THR
   o.rotation.y = yaw;
   return o;
 }
-function cottage(parent: THREE.Object3D, x: number, z: number, yaw: number) {
+export function cottage(parent: THREE.Object3D, x: number, z: number, yaw: number) {
   const g = new THREE.Group();
   g.position.set(x, 0, z);
   g.rotation.y = yaw;
@@ -122,7 +122,7 @@ function gravelTex() {
   return t;
 }
 /** jar labels in the lab */
-function labelTex(text: string, bg: string) {
+export function labelTex(text: string, bg: string) {
   return canvasTexture(256, 160, (c) => {
     c.fillStyle = bg;
     c.fillRect(0, 0, 256, 160);
@@ -282,7 +282,7 @@ export interface Train {
   lengths: number[];
   smoke: THREE.Mesh[];
 }
-function makeTrain(root: THREE.Object3D): Train {
+export function makeTrain(root: THREE.Object3D): Train {
   const group = new THREE.Group();
   root.add(group);
   const red = wool('#c8423a', 71);
