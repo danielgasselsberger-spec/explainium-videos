@@ -15,3 +15,7 @@ Biggest gaps, all fixed in this round:
   yellow upper case, a small pop as each comes up.
 - Script line 1: "made of yarn" -> "stitched with thread" (same word count, so every shot keeps its word index).
 - Night close-up widened so the name tag stays in frame; night lit a little brighter.
+Rendered in 1318 s; mix -14.26 LUFS / -1.40 dBTP.
+Compared with the references afterwards: still the biggest gap is framing. The references sit close on the
+characters (head and torso fill the frame); v2 has many wide town shots where the people are tiny. Next round: more
+character close-ups (reaction shots of Milo and Mayor Bob), and fix the "Gone" shot where a head is cut at the bottom.
