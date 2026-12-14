@@ -168,7 +168,7 @@ interface Limb {
   hand: THREE.Mesh;
 }
 
-const ARM_POSE: Record<YarnArms, [number, number, number, number]> = {
+export const ARM_POSE: Record<YarnArms, [number, number, number, number]> = {
   // [left raise, left forward, right raise, right forward] in radians; raise: 0 hangs down, PI points up
   down: [0.25, 0, 0.25, 0],
   up: [2.7, 0.2, 2.7, 0.2],

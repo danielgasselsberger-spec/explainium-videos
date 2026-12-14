@@ -27,6 +27,9 @@ export interface CaptionStyle {
   stroke: number; // outline width, px (0: none)
   strokeColor: string;
   shadow: string; // CSS text-shadow
+  highlight?: string[]; // words (lower case, no punctuation) shown in hiColor and upper case
+  hiColor?: string;
+  pop?: number; // seconds of a scale pop as a caption comes up (0: none)
 }
 
 export interface FilmEngine {

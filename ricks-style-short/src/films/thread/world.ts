@@ -4,7 +4,6 @@
 // town, revealed by a draw range and crawling by its texture's offset. On its own ground north of the Rail film's.
 import * as THREE from 'three';
 import { canvasTexture } from '../../engine/paint';
-import { woolTex } from '../../engine/yarn';
 import { rng } from '../../engine/util';
 import { box, buildWorld, flat, mesh, World as RailWorld } from '../rail/world';
 import { Clock, makeClock } from '../noon/world';
@@ -23,21 +22,15 @@ export const HOME = V(-14, 0, 1214); // the narrator's house (door faces +x)
 /** night: a dark blue sky, a moon, stars, cool light */
 export const NIGHT: Look = {
   ...DUSK,
-  hemiSky: '#4a5a8a', hemiGround: '#1a1a2a', hemi: 0.75, key: 0.9, keyColor: '#aac0ff', keyDir: V(0.4, 0.8, -0.45).normalize(),
+  hemiSky: '#5a6aa0', hemiGround: '#2a2a3a', hemi: 1.0, key: 1.0, keyColor: '#aac0ff', keyDir: V(0.4, 0.8, -0.45).normalize(),
   fog: '#1a2240', fogDensity: 0.006, clear: '#1a2240', tint: [0.9, 0.95, 1.08],
   bloom: 0.5, bloomThreshold: 0.8,
   grade: { exposure: 1.0, lift: 0.05, gain: 1.0, sat: 0.95, contrast: 1.05, warm: -0.04, liftTint: [0.9, 0.9, 1.15] },
   sky: { top: '#0a1030', horizon: '#2a3a6a', bottom: '#1a2240', clouds: 0.2, cloudCol: '#4a5a8a', stars: 1, moon: 1, bands: 0, sun: 0 },
 };
 
-const woolMat = (c: string, seed: number, rep: [number, number] = [1, 1]) => {
-  const t = woolTex(c, seed);
-  if (rep[0] !== 1 || rep[1] !== 1) {
-    t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(rep[0], rep[1]);
-  }
-  return new THREE.MeshStandardMaterial({ map: t, roughness: 1 });
-};
+// v2 (2026-12-14): the reference's look: smooth flat-coloured plastic blocks, no wool. The name stays for the diff.
+const woolMat = (c: string, _seed: number, _rep: [number, number] = [1, 1]) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.62, metalness: 0 });
 
 /** a knitted house: a wool box, a wool roof, a door and two windows (door to +z before yaw) */
 function house(parent: THREE.Object3D, x: number, z: number, yaw: number, wall: string, roofC: string, seed: number, s = 1) {
@@ -99,7 +92,7 @@ export function buildThread(scene: THREE.Scene): World {
   mesh(new THREE.PlaneGeometry(5, 80).rotateX(-Math.PI / 2), woolMat('#c8b08a', 83, [1, 16]), root, S.x, 0.025, S.z + 40, false).receiveShadow = true;
   mesh(new THREE.PlaneGeometry(300, 5).rotateX(-Math.PI / 2), woolMat('#c8b08a', 84, [60, 1]), root, S.x + 150, 0.025, RIVER_Z + 22, false).receiveShadow = true;
   // the river: a knitted blue band
-  mesh(new THREE.PlaneGeometry(900, 7).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: woolTex('#3a6aa8', 85), roughness: 0.6 }), root, 0, 0.05, RIVER_Z, false);
+  mesh(new THREE.PlaneGeometry(900, 7).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#3a8ae0', roughness: 0.25 }), root, 0, 0.05, RIVER_Z, false);
 
   // the town hall: a cream wool block, steps, the tower of rings, its cap and clock
   const H = HALL;
@@ -127,8 +120,8 @@ export function buildThread(scene: THREE.Scene): World {
   for (const s of [-1, 1]) for (let i = 0; i < 3; i++) house(root, S.x + s * 17, S.z - 8 + i * 7.5, -s * Math.PI / 2, walls[k % 7], roofs[k++ % 5], 100 + k);
   for (let i = 0; i < 4; i++) house(root, S.x - 12 + i * 8, S.z + 20, Math.PI, walls[k % 7], roofs[k++ % 5], 100 + k);
   for (let i = 0; i < 6; i++) house(root, S.x - 30 + i * 12 - (i > 2 ? -12 : 0), S.z - 22 - r() * 4, 0, walls[k % 7], roofs[k++ % 5], 100 + k, 1.1);
-  const trees = new THREE.InstancedMesh(new THREE.SphereGeometry(1.4, 16, 12), new THREE.MeshStandardMaterial({ map: woolTex('#ffffff', 120), roughness: 1 }), 120);
-  const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.16, 0.22, 2.2, 8).translate(0, 1.1, 0), woolMat('#6a4a32', 121), 120);
+  const trees = new THREE.InstancedMesh(new THREE.BoxGeometry(2.6, 2.4, 2.6), new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.6 }), 120);
+  const trunks = new THREE.InstancedMesh(new THREE.BoxGeometry(0.5, 2.2, 0.5).translate(0, 1.1, 0), woolMat('#6a4a32', 121), 120);
   const M = new THREE.Matrix4();
   const q = new THREE.Quaternion();
   const col = new THREE.Color();

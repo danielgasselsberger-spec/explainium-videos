@@ -60,12 +60,30 @@ export const Captions: React.FC<{ words: Word[]; style?: Partial<CaptionStyle> }
   const t = frame / fps;
   const gs = React.useMemo(() => groups(words, c.words, c.minHold), [words, c.words, c.minHold]);
   let shown: string | null = null;
+  let since = 0;
   for (let i = 0; i < gs.length; i++) {
     const on = gs[i].s - c.lead;
     const off = i + 1 < gs.length ? Math.max(gs[i + 1].s - c.lead, gs[i].e) : gs[i].e + 0.6;
-    if (t >= on && t < off) shown = gs[i].text;
+    if (t >= on && t < off) {
+      shown = gs[i].text;
+      since = t - on;
+    }
   }
   if (!shown) return null;
+  const hi = new Set((c.highlight ?? []).map((w) => w.toLowerCase()));
+  const pop = c.pop ? 1 + 0.18 * Math.max(0, 1 - since / c.pop) ** 2 : 1;
+  const body = hi.size
+    ? shown.split(' ').map((w, i) => {
+        const key = w.toLowerCase().replace(/[^a-z0-9']/g, '');
+        const on = hi.has(key);
+        return (
+          <React.Fragment key={i}>
+            {i > 0 ? ' ' : ''}
+            <span style={on ? { color: c.hiColor ?? '#FFE234', textTransform: 'uppercase' } : undefined}>{w}</span>
+          </React.Fragment>
+        );
+      })
+    : shown;
   return (
     <AbsoluteFill style={{ pointerEvents: 'none' }}>
       <div
@@ -74,7 +92,7 @@ export const Captions: React.FC<{ words: Word[]; style?: Partial<CaptionStyle> }
           left: 40,
           right: 40,
           top: height * c.y,
-          transform: 'translateY(-50%)',
+          transform: `translateY(-50%) scale(${pop})`,
           textAlign: 'center',
           fontFamily: c.font,
           fontWeight: c.weight,
@@ -87,7 +105,7 @@ export const Captions: React.FC<{ words: Word[]; style?: Partial<CaptionStyle> }
           whiteSpace: c.words > 1 ? 'nowrap' : undefined,
         }}
       >
-        {shown}
+        {body}
       </div>
     </AbsoluteFill>
   );

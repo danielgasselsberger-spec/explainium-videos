@@ -2,8 +2,8 @@
 import * as THREE from 'three';
 import { Core, DEFAULT_GRADE, Grade } from '../../engine/core';
 import { Sky } from '../../engine/sky';
-import { YarnPerson, YarnPose } from '../../engine/yarn';
-import { YarnCrowd } from '../../engine/yarncrowd';
+import { YarnPose } from '../../engine/yarn';
+import { BlockCrowd, BlockPerson } from '../../engine/block';
 import { easeInOutCubic, easeInOutSine, easeSnap, lerp, noise1, remap, smoothstep } from '../../engine/util';
 import { Word } from '../../types';
 import { MOON_SKY, TRACK_DEFAULT, TrackState } from '../rail/world';
@@ -292,7 +292,7 @@ function shots(): Shot[] {
       // "I heard a sound.": he turns; a snap
       id: 'a sound',
       a: wi(72), b: wi(76), look: NIGHT, aperture: 2.4, shutterMax: 0.3,
-      cam: (t) => ({ pos: HEAD(HOME, 0.95).add(V(2.6, 0, 1.2)), tgt: HEAD(HOME.clone().add(V(1.4, 0, 0.3)), 0.92), fov: snap(t, wi(73) - 0.05, 42, 32) }),
+      cam: (t) => ({ pos: HEAD(HOME, 0.95).add(V(2.6, 0, 1.2)), tgt: HEAD(HOME.clone().add(V(1.4, 0, 0.3)), 0.98), fov: snap(t, wi(73) - 0.05, 50, 41) }),
       act: (t, f) => {
         f.night();
         f.put('me', HOME.clone().add(V(1.4, 0, 0.3)), { face: 'shock', arms: 'down', turn: 0.6 * smoothstep(wi(72), wi(74), t) });
@@ -383,9 +383,9 @@ export class Film {
   scene = new THREE.Scene();
   world: World;
   sky = new Sky();
-  cast: Record<Who, YarnPerson>;
-  workers: YarnCrowd;
-  blue: YarnCrowd;
+  cast: Record<Who, BlockPerson>;
+  workers: BlockCrowd;
+  blue: BlockCrowd;
   hemi = new THREE.HemisphereLight();
   key = new THREE.DirectionalLight('#ffffff', 1);
   fog = new THREE.FogExp2('#000000', 0.01);
@@ -417,17 +417,17 @@ export class Film {
     this.sky.mat.uniforms.uMoonDir.value.copy(MOON_SKY);
     this.world = buildThread(s);
     this.cast = {
-      // the narrator: mustard wool, a blue beanie
-      me: new YarnPerson({ wool: '#d89a3a', wool2: '#f4e6c8', button: '#2a1e1a', hat: 'beanie', hatColor: '#3a6aa8', height: 1.1, seed: 141 }),
-      // the mayor: plum wool, a black cap
-      mayor: new YarnPerson({ wool: '#6a4a8a', wool2: '#e8d8c0', button: '#d8b04a', hat: 'cap', hatColor: '#1a1418', height: 1.25, seed: 142 }),
+      // the narrator: blue-and-white striped shirt, messy brown hair
+      me: new BlockPerson({ skin: '#f2c89a', shirt: '#2f7fd8', shirt2: '#ffffff', print: 'stripes', pants: '#2a3a5a', hair: 'messy', hairColor: '#6a3a1e', tag: 'Milo', tagColors: ['#ffe14a', '#4ab8ff'], height: 1.1, seed: 141 }),
+      // the mayor: a dark suit, a top hat
+      mayor: new BlockPerson({ skin: '#e8b48a', shirt: '#2a2a3a', shirt2: '#ffffff', print: 'suit', pants: '#2a2a3a', hair: 'tophat', hairColor: '#18181e', tag: 'Mayor Bob', tagColors: ['#7ae05a', '#ffffff'], height: 1.25, seed: 142 }),
     };
     for (const a of Object.values(this.cast)) {
       s.add(a.group);
       a.hide();
     }
-    this.workers = new YarnCrowd({ wool: '#d86a4a', plume: '#e8c25a', helmet: '#3a6a4a', n: 30, seed: 91 });
-    this.blue = new YarnCrowd({ wool: '#6aa8c8', plume: '#e89ab0', helmet: '#6a3a8a', n: 30, seed: 92 });
+    this.workers = new BlockCrowd({ shirts: ['#e8483a', '#f0b62a', '#3ab86a', '#e86ab0'], pants: ['#2a3a5a', '#3a3a3a', '#5a3a2a'], skins: ['#f2c89a', '#e0a878', '#a8704a', '#f8dcc0'], hair: ['#2a1a10', '#6a3a1e', '#e8c25a', '#1a1a1a'], n: 30, seed: 91 });
+    this.blue = new BlockCrowd({ shirts: ['#4a9ae8', '#9a6ae8', '#f07a3a', '#ffffff'], pants: ['#2a3a5a', '#4a4a50', '#2a2a2a'], skins: ['#f2c89a', '#c88a5a', '#8a5a3a', '#f8dcc0'], hair: ['#2a1a10', '#b84a2a', '#4a2a1a', '#1a1a1a'], n: 30, seed: 92 });
     s.add(this.workers.group, this.blue.group);
     this.core.collect(s); // last: every mesh built so far gets its normal material for the ink pass
   }
@@ -664,7 +664,7 @@ export class Film {
     this.scene.updateMatrixWorld();
     this.core.view(this.scene, weight, {
       clear: new THREE.Color(p.look.clear),
-      ink: p.look.ink,
+      ink: 0,
       inkFar: 60,
       bloom: p.look.bloom,
       bloomThreshold: p.look.bloomThreshold,
