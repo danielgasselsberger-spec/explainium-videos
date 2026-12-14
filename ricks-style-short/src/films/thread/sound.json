@@ -7,6 +7,6 @@
   ["unravel.wav", "pulled", 0.0, -12, null, 0.3],
   ["unravel.wav", "sock", 0.0, -13, null, 0.3],
   ["tick.wav", "sound", 0.0, -13, null, 0.1],
-  ["bell.wav", "Gone#1", 0.0, -16, null, 0.6]
+  ["bell.wav", "Gone", 0.0, -16, null, 0.6]
  ]
 }
