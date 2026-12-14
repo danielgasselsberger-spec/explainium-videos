@@ -1,0 +1,12 @@
+{
+ "_about": "The mix for scripts/mix.py (format: films/emu/sound.json). A soft bed (tools/music_jig.py at 96 bpm seed 71), effects reused: the unravel on the pull and the tower, the clock's tick at night, a bell for the gone bridge. Placeholder until the references are measured.",
+ "end": "last+0.6",
+ "music": "music.mp3",
+ "bed_under": 22,
+ "events": [
+  ["unravel.wav", "pulled", 0.0, -12, null, 0.3],
+  ["unravel.wav", "sock", 0.0, -13, null, 0.3],
+  ["tick.wav", "sound", 0.0, -13, null, 0.1],
+  ["bell.wav", "Gone#1", 0.0, -16, null, 0.6]
+ ]
+}
