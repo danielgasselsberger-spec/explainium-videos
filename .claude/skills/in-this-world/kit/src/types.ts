@@ -12,9 +12,10 @@ export type Action =
 
 export type Hair =
   | 'short' | 'spiky' | 'long' | 'bald' | 'bun' | 'cap' | 'crown' | 'tophat' | 'helmet' | 'mohawk' | 'pigtails'
-  | 'beanie' | 'hood' | 'none';
+  | 'beanie' | 'hood' | 'swoop' | 'messy' | 'none';
 
 export interface Look {
+  kind?: 'person' | 'dog' | 'cat'; // a pet is a four-legged blocky animal (skin = fur colour)
   skin?: string; // hex
   shirt?: string;
   pants?: string;
@@ -24,6 +25,10 @@ export interface Look {
   glasses?: boolean;
   beard?: boolean;
   shirtText?: string; // one or two letters / a short word printed on the chest
+  jacket?: boolean; // a puffy jacket: collar, zip, darker hem
+  gloves?: string; // mitten colour (default: skin)
+  scarf?: string; // scarf colour
+  faceStyle?: 'simple' | 'toon'; // simple (default): small dark eyes, thin brows; toon: big white cartoon eyes
   height?: number; // 1 = adult (about 2.9 m tall in world units), 0.7 = child
   width?: number; // 1 = normal
 }
@@ -85,7 +90,7 @@ export interface SceneSpec {
   // 'snow', 'sparkle:bob', 'explode', 'glitch', 'freeze', 'redalert', 'lightning', 'beam:bob', 'tears:bob'
   sfx?: string[]; // extra sound effects: 'pop', 'ding', 'boing', 'whoosh', 'thud', 'cash', 'buzz', 'magic',
   // 'riser', 'boom', 'grow', 'shrink', 'click', 'tick', 'gasp', 'laugh', 'scream'; 'name@0.5' plays at half the scene
-  music?: 'happy' | 'tense' | 'sad' | 'epic' | 'mystery' | 'silly' | 'stop' | 'drop';
+  music?: 'dreamy' | 'happy' | 'tense' | 'sad' | 'epic' | 'mystery' | 'silly' | 'stop' | 'drop';
   hud?: string; // a text bar at the top ("DAY 1", "RULE: NO LYING")
   big?: string; // big centred text that pops in (the rule, a number, "BUT...")
   check?: 'yes' | 'no'; // a big green tick or red cross
@@ -108,7 +113,9 @@ export interface FilmSpec {
   fps?: number; // default 30
   cast: Record<string, CastMember>;
   scenes: SceneSpec[];
-  captions?: 'chunk' | 'word' | 'off';
+  music?: string; // the bed when no scene sets one: dreamy (default), happy, silly, tense, sad, epic, mystery
+  sfx?: 'minimal' | 'auto'; // minimal (default): only sounds a scene asks for; auto: whooshes on cuts and fx sounds
+  captions?: 'pop' | 'chunk' | 'word' | 'off'; // pop (default): one word at a time, lime yellow
   upload?: { title?: string; description?: string; tags?: string[] };
 }
 

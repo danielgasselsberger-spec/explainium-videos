@@ -70,7 +70,7 @@ export const Overlay: React.FC<{ tl: Timeline; t: number }> = ({ tl, t }) => {
   }
 
   // a soft vignette and a fade out over the last half second
-  layers.push(<div key="vig" style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,0.28) 100%)' }} />);
+  // round 1: no vignette (the reference has none)
   const end = clamp((t - (tl.duration - 0.45)) / 0.45);
   if (end > 0) layers.push(<div key="end" style={{ position: 'absolute', inset: 0, background: '#000', opacity: end }} />);
   return <>{layers}</>;

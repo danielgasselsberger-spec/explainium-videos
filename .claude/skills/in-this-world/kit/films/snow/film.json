@@ -1,0 +1,637 @@
+{
+  "id": "snow",
+  "title": "In this town, it has snowed every day for 300 years",
+  "rule": "it has snowed every single day for 300 years",
+  "voice": {
+    "name": "en-US-BrianMultilingualNeural",
+    "rate": "+3%",
+    "pitch": "+10Hz"
+  },
+  "captions": "pop",
+  "cast": {
+    "max": {
+      "name": "Max",
+      "jacket": true,
+      "shirt": "#2f7de1",
+      "pants": "#26365a",
+      "shoes": "#6b3f22",
+      "gloves": "#d32f2f",
+      "scarf": "#d32f2f",
+      "hair": "swoop",
+      "hairColor": "#7a4a26",
+      "skin": "#f3cfa8"
+    },
+    "pixel": {
+      "kind": "cat",
+      "skin": "#f0a64a",
+      "shirt": "#2f7de1"
+    },
+    "mom": {
+      "jacket": true,
+      "shirt": "#e0457b",
+      "pants": "#3b2b4a",
+      "shoes": "#4e342e",
+      "gloves": "#ffffff",
+      "hair": "long",
+      "hairColor": "#3b2414",
+      "skin": "#e8b98f"
+    },
+    "kid1": {
+      "jacket": true,
+      "shirt": "#43a047",
+      "gloves": "#fdd835",
+      "hair": "beanie",
+      "height": 0.8
+    },
+    "kid2": {
+      "jacket": true,
+      "shirt": "#fb8c00",
+      "gloves": "#1e88e5",
+      "hair": "pigtails",
+      "hairColor": "#d9a441",
+      "height": 0.8
+    },
+    "old": {
+      "jacket": true,
+      "shirt": "#6d4c41",
+      "hair": "bald",
+      "beard": true,
+      "hairColor": "#e8e0d0",
+      "skin": "#e0ac7e"
+    }
+  },
+  "scenes": [
+    {
+      "say": "In this town, it has snowed every single day for three hundred years.",
+      "set": "snowtown",
+      "cam": "establish",
+      "actors": [
+        {
+          "who": "max",
+          "x": 0,
+          "z": 3,
+          "face": "neutral",
+          "turn": 180
+        }
+      ]
+    },
+    {
+      "say": "The snow is so deep, we dig tunnels just to get to school.",
+      "set": "tunnel",
+      "cam": [
+        "follow:max",
+        "wide"
+      ],
+      "actors": [
+        {
+          "who": "max",
+          "x": 0,
+          "z": 6,
+          "to": [
+            0,
+            -4
+          ],
+          "do": "walk",
+          "face": "neutral"
+        },
+        {
+          "who": "kid1",
+          "x": -1.4,
+          "z": 4,
+          "to": [
+            -1.4,
+            -6
+          ],
+          "do": "walk"
+        }
+      ]
+    },
+    {
+      "say": "Nobody here knows why the snow never stops falling.",
+      "set": "snowtown",
+      "actors": [
+        {
+          "who": "old",
+          "x": 0.6,
+          "z": 2,
+          "face": "sad",
+          "do": "shrug"
+        }
+      ],
+      "cam": "close:old"
+    },
+    {
+      "say": "But the old people tell a story about it.",
+      "set": "snowtown",
+      "time": "sunset",
+      "actors": [
+        {
+          "who": "old",
+          "x": 0,
+          "z": 2,
+          "face": "smug",
+          "do": "talk"
+        },
+        {
+          "who": "kid2",
+          "x": -1.6,
+          "z": 3,
+          "face": "shock",
+          "look": "old"
+        }
+      ],
+      "cam": "over:old"
+    },
+    {
+      "say": "Somewhere under all this snow is the very first snowflake.",
+      "set": "tunnel",
+      "props": [
+        {
+          "kind": "snowflake",
+          "x": 0,
+          "z": -6,
+          "y": 0.5,
+          "spin": true
+        }
+      ],
+      "fx": [
+        "sparkle"
+      ],
+      "cam": "push"
+    },
+    {
+      "say": "And whoever finds it can make the snow stop. Forever.",
+      "set": "snowtown",
+      "big": "STOP THE SNOW?",
+      "actors": [
+        {
+          "who": "kid1",
+          "x": -1.5,
+          "z": 2,
+          "face": "excited",
+          "do": "cheer"
+        },
+        {
+          "who": "kid2",
+          "x": 1.5,
+          "z": 2,
+          "face": "shock"
+        }
+      ],
+      "cam": "wide"
+    },
+    {
+      "say": "My name is Max, and this is everything I own.",
+      "set": "cabin",
+      "actors": [
+        {
+          "who": "max",
+          "x": 0,
+          "z": 1.2,
+          "face": "happy",
+          "do": "wave"
+        }
+      ],
+      "cam": [
+        "wide",
+        "close:max"
+      ]
+    },
+    {
+      "say": "I have six hundred snow shovels, all of them broken.",
+      "set": "cabin",
+      "props": [
+        {
+          "kind": "shovels",
+          "x": 0,
+          "z": -2.8
+        },
+        {
+          "kind": "shovels",
+          "x": 0,
+          "z": -1.9
+        }
+      ],
+      "actors": [
+        {
+          "who": "max",
+          "x": 2.2,
+          "z": 0.6,
+          "face": "neutral",
+          "look": "cam"
+        }
+      ],
+      "cam": "push"
+    },
+    {
+      "say": "I have twelve pairs of boots, and none of them dry.",
+      "set": "cabin",
+      "props": [
+        {
+          "kind": "boots",
+          "x": -1.2,
+          "z": 1
+        },
+        {
+          "kind": "boots",
+          "x": 0,
+          "z": 1.2,
+          "color": "#1e88e5"
+        },
+        {
+          "kind": "boots",
+          "x": 1.2,
+          "z": 1,
+          "color": "#e53935"
+        }
+      ],
+      "cam": "push"
+    },
+    {
+      "say": "And one photo of the sun. I've never actually seen it.",
+      "set": "cabin",
+      "actors": [
+        {
+          "who": "max",
+          "x": 0,
+          "z": 1.2,
+          "face": "sad",
+          "do": "hold"
+        }
+      ],
+      "props": [
+        {
+          "kind": "photo",
+          "hold": "max",
+          "text": "sun"
+        }
+      ],
+      "cam": [
+        "close:max",
+        "face:max"
+      ]
+    },
+    {
+      "say": "This is my cat, Pixel. She hates the snow even more than I do.",
+      "set": "cabin",
+      "actors": [
+        {
+          "who": "pixel",
+          "x": 0.8,
+          "z": 1.6,
+          "face": "angry",
+          "turn": -30
+        },
+        {
+          "who": "max",
+          "x": -1,
+          "z": 1,
+          "face": "happy",
+          "look": "pixel"
+        }
+      ],
+      "cam": [
+        "close:pixel",
+        "wide"
+      ]
+    },
+    {
+      "say": "So this winter, we're going to find the first snowflake.",
+      "set": "snowtown",
+      "actors": [
+        {
+          "who": "max",
+          "x": -0.6,
+          "z": 2,
+          "face": "excited",
+          "do": "point",
+          "turn": 20
+        },
+        {
+          "who": "pixel",
+          "x": 0.9,
+          "z": 2.6,
+          "face": "neutral"
+        }
+      ],
+      "cam": "low:max"
+    },
+    {
+      "say": "So we dig and dig for days and days.",
+      "set": "tunnel",
+      "actors": [
+        {
+          "who": "max",
+          "x": 0,
+          "z": 0,
+          "do": "push",
+          "face": "angry",
+          "turn": 180
+        },
+        {
+          "who": "pixel",
+          "x": 1,
+          "z": 1.5,
+          "turn": 180
+        }
+      ],
+      "fx": [
+        "smoke:max"
+      ],
+      "cam": "wide"
+    },
+    {
+      "say": "We go deeper than anyone in town has ever gone.",
+      "set": "tunnel",
+      "actors": [
+        {
+          "who": "max",
+          "x": 0,
+          "z": 2,
+          "to": [
+            0,
+            -10
+          ],
+          "do": "walk"
+        },
+        {
+          "who": "pixel",
+          "x": 1,
+          "z": 3,
+          "to": [
+            1,
+            -9
+          ],
+          "do": "walk"
+        }
+      ],
+      "cam": "follow:max"
+    },
+    {
+      "say": "Until one night, Pixel suddenly stops and stares.",
+      "set": "tunnel",
+      "actors": [
+        {
+          "who": "pixel",
+          "x": 0.5,
+          "z": 1.5,
+          "face": "shock"
+        },
+        {
+          "who": "max",
+          "x": -1,
+          "z": 0.5,
+          "face": "neutral",
+          "look": "pixel"
+        }
+      ],
+      "cam": "face:pixel",
+      "fx": [
+        "zoom@0.3"
+      ]
+    },
+    {
+      "say": "Something under the snow in front of us is glowing.",
+      "set": "tunnel",
+      "props": [
+        {
+          "kind": "snowflake",
+          "x": 0,
+          "z": -1,
+          "y": 0.2,
+          "spin": true
+        }
+      ],
+      "actors": [
+        {
+          "who": "max",
+          "x": -1.2,
+          "z": 1.5,
+          "face": "shock",
+          "look": "pixel"
+        },
+        {
+          "who": "pixel",
+          "x": 1,
+          "z": 1.8,
+          "face": "shock"
+        }
+      ],
+      "fx": [
+        "sparkle@0.2",
+        "glow"
+      ],
+      "cam": "push"
+    },
+    {
+      "say": "It's the very first snowflake, sitting right there.",
+      "set": "tunnel",
+      "big": "THE FIRST SNOWFLAKE",
+      "props": [
+        {
+          "kind": "snowflake",
+          "x": 0,
+          "z": 0,
+          "y": 0.6,
+          "spin": true,
+          "scale": 1.6
+        }
+      ],
+      "fx": [
+        "beam"
+      ],
+      "cam": "low"
+    },
+    {
+      "say": "I take off my glove, and I touch it.",
+      "set": "tunnel",
+      "actors": [
+        {
+          "who": "max",
+          "x": 0,
+          "z": 1,
+          "face": "nervous",
+          "do": "point",
+          "turn": 180
+        }
+      ],
+      "props": [
+        {
+          "kind": "snowflake",
+          "x": 0,
+          "z": -0.6,
+          "y": 0.6,
+          "spin": true
+        }
+      ],
+      "fx": [
+        "whiteout@0.6"
+      ],
+      "cam": "over:max"
+    },
+    {
+      "say": "And for the first time in three hundred years, the snow stops.",
+      "set": "snowtown",
+      "fx": [
+        "clear"
+      ],
+      "actors": [
+        {
+          "who": "max",
+          "x": 0,
+          "z": 2.5,
+          "face": "shock",
+          "turn": 180
+        }
+      ],
+      "cam": [
+        "establish",
+        "wide"
+      ]
+    },
+    {
+      "say": "The whole town runs outside, and everybody starts cheering.",
+      "set": "snowtown",
+      "fx": [
+        "clear",
+        "confetti@0.3"
+      ],
+      "actors": [
+        {
+          "who": "kid1",
+          "x": -2,
+          "z": 2,
+          "do": "cheer",
+          "face": "excited"
+        },
+        {
+          "who": "kid2",
+          "x": 2,
+          "z": 2.4,
+          "do": "dance",
+          "face": "excited"
+        },
+        {
+          "who": "old",
+          "x": 0,
+          "z": 0.5,
+          "do": "clap",
+          "face": "happy"
+        },
+        {
+          "who": "max",
+          "x": 0.6,
+          "z": 3.4,
+          "do": "cheer",
+          "face": "happy"
+        }
+      ],
+      "cam": [
+        "wide",
+        "close:max"
+      ]
+    },
+    {
+      "say": "Then my mom asks the one question nobody thought about.",
+      "set": "snowtown",
+      "fx": [
+        "clear"
+      ],
+      "actors": [
+        {
+          "who": "mom",
+          "x": 0.8,
+          "z": 2,
+          "face": "nervous",
+          "do": "think"
+        },
+        {
+          "who": "max",
+          "x": -0.9,
+          "z": 2.4,
+          "face": "neutral",
+          "look": "mom"
+        }
+      ],
+      "cam": "over:mom"
+    },
+    {
+      "say": "Where is all this snow going to go?",
+      "speaker": "mom",
+      "set": "snowtown",
+      "fx": [
+        "clear"
+      ],
+      "actors": [
+        {
+          "who": "mom",
+          "x": 0,
+          "z": 2,
+          "face": "scared",
+          "do": "talk"
+        }
+      ],
+      "cam": "face:mom"
+    },
+    {
+      "say": "The next morning, the whole town starts to melt.",
+      "set": "snowtown",
+      "time": "dawn",
+      "fx": [
+        "clear"
+      ],
+      "actors": [
+        {
+          "who": "max",
+          "x": 0,
+          "z": 2,
+          "face": "scared",
+          "do": "panic"
+        }
+      ],
+      "cam": [
+        "establish",
+        "close:max"
+      ]
+    },
+    {
+      "say": "And now, it rains every single day.",
+      "set": "snowtown",
+      "time": "storm",
+      "fx": [
+        "clear"
+      ],
+      "actors": [
+        {
+          "who": "max",
+          "x": 0,
+          "z": 2,
+          "face": "sad",
+          "do": "idle"
+        },
+        {
+          "who": "pixel",
+          "x": 1.1,
+          "z": 2.4,
+          "face": "angry"
+        }
+      ],
+      "cam": [
+        "wide",
+        "face:pixel"
+      ]
+    }
+  ],
+  "upload": {
+    "title": "In this town, it never stops snowing ❄️",
+    "description": "It has snowed every day for 300 years... until one kid and his cat dig deeper than anyone. #inthisworld #shorts #animation #story #winter",
+    "tags": [
+      "in this world",
+      "in this town",
+      "story",
+      "animation",
+      "shorts",
+      "winter"
+    ]
+  }
+}

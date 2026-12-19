@@ -30,29 +30,37 @@ export interface Shot {
 /** Split each scene into shots: the cam list if given, else one shot, cut in two when it runs long (a shot about
  * every 2 s keeps these Shorts moving). Cuts land on word starts. */
 export function shotsFor(sc: TimedScene): Shot[] {
+  // round 1: the reference cuts every 1.7 s (median 1.6, never over 3.3 s); a scene gets as many shots as it needs
+  // to keep each one near 1.8 s, cycling through the cams it lists, then through tighter/wider alternatives
   const d = sc.t1 - sc.t0;
-  const main = sc.speaker ?? sc.actors?.find((a) => !a.hidden)?.who;
-  let cams: string[];
-  if (Array.isArray(sc.cam)) cams = sc.cam;
-  else {
-    const c = sc.cam ?? 'wide';
-    cams = [c];
-    if (d > 3.4 && main) {
-      const base = c.split(':')[0];
-      const tight = ['close', 'face', 'low', 'hero', 'over'].includes(base);
-      cams.push(tight ? 'wide' : `face:${c.split(':')[1] ?? main}`);
-    }
+  const actorsOn = (sc.actors ?? []).filter((a) => !a.hidden);
+  const main = sc.speaker ?? actorsOn[0]?.who;
+  const given = Array.isArray(sc.cam) ? sc.cam : [sc.cam ?? 'wide'];
+  // round 2: our first cut came at 1.9 s and 17 % of shots were under 1 s (reference: 3.3 s and 8 %); aim at
+  // 2.1 s shots and hold the opening shot
+  const n = sc.t0 < 0.01 && d < 4.4 && given.length === 1 ? 1 : Math.max(given.length, Math.round(d / 2.1) || 1);
+  const alts = main
+    ? actorsOn.length > 1
+      ? ['wide', `close:${main}`, `over:${main}`, `face:${main}`, 'side']
+      : [`close:${main}`, 'wide', `face:${main}`, `low:${main}`]
+    : ['wide', 'push'];
+  const cams: string[] = [...given];
+  let k = 0;
+  while (cams.length < n) {
+    let c = alts[k++ % alts.length];
+    if (c.split(':')[0] === cams[cams.length - 1].split(':')[0]) c = alts[k++ % alts.length];
+    cams.push(c);
   }
   const out: Shot[] = [];
   const starts = sc.words.map((w) => w.s);
   for (let i = 0; i < cams.length; i++) {
     let t0 = sc.t0 + (d * i) / cams.length;
     if (i > 0 && starts.length) {
-      // snap to the nearest word start
+      // cuts land on word starts (77 % of the reference's cuts do)
       let best = t0;
       let bd = 1e9;
-      for (const s of starts) if (Math.abs(s - t0) < bd && s > sc.t0 + 0.4 && s < sc.t1 - 0.4) (bd = Math.abs(s - t0)), (best = s);
-      t0 = best - 0.05;
+      for (const s of starts) if (Math.abs(s - t0) < bd && s > out[i - 1].t0 + 1.0 && s < sc.t1 - 0.9) (bd = Math.abs(s - t0)), (best = s);
+      if (bd < 1.0) t0 = best - 0.03;
     }
     const [cam, target] = cams[i].split(':');
     out.push({ cam, target: target ?? main, t0, t1: sc.t1 });
@@ -84,7 +92,6 @@ interface Built {
   sun: THREE.DirectionalLight;
 }
 
-const HEAD = 2.42; // head centre height of an adult at scale 1
 
 export class Director {
   renderer: THREE.WebGLRenderer;
@@ -101,8 +108,9 @@ export class Director {
     this.renderer.setSize(width, height, false);
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.05;
+    // round 1: neutral tone mapping keeps the reference's saturated toy colours (ACES washed them out)
+    this.renderer.toneMapping = THREE.NeutralToneMapping;
+    this.renderer.toneMappingExposure = 1.0;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.camera = new THREE.PerspectiveCamera(50, width / height, 0.1, 600);
   }
@@ -177,11 +185,12 @@ export class Director {
         fx.push({ call, fx: f });
       }
     });
-    // a storm always rains
-    if (time === 'storm' && !fxCalls.some((f) => f.name === 'rain')) {
-      const f = makeFx('rain', `${i}|storm`)!;
+    // a storm always rains; the snow town always has light snow
+    const auto = time === 'storm' ? 'rain' : sc.set === 'snowtown' && !fxCalls.some((f) => f.name === 'clear') ? 'flakes' : null;
+    if (auto && !fxCalls.some((f) => f.name === auto)) {
+      const f = makeFx(auto, `${i}|auto`)!;
       scene.add(f.obj);
-      fx.push({ call: { name: 'rain', at: 0 }, fx: f });
+      fx.push({ call: { name: auto, at: 0 }, fx: f });
     }
     const b: Built = { scene, actors, props, fx, shots: shotsFor(sc), indoor: set.indoor, sun };
     this.cache.set(i, b);
@@ -267,7 +276,7 @@ export class Director {
       const bt = (u + b.seed * 3.1) % 3.4;
       const blink = !frozen && face !== 'dead' && bt > 3.25;
       const fm = b.face.material as THREE.MeshBasicMaterial;
-      const tex = faceTex(face, open, blink);
+      const tex = faceTex(face, open, blink, b.face.userData.style);
       if (fm.map !== tex) {
         fm.map = tex;
         fm.needsUpdate = true;
@@ -380,14 +389,19 @@ export class Director {
   }
 
   placeCamera(B: Built, sc: TimedScene, shot: Shot, t: number, pos: Map<string, THREE.Vector3>) {
+    // Round 1 against the reference (goopie "In this town", measured): a wide lens (about 72 deg vertical), the
+    // camera near chest height, characters in the lower middle with the world above them, and a slow push in
+    // on 77 % of shots (median 6.5 % per second). Every shot here pushes in unless it is a pull, pan or crane.
     const sd = Math.max(0.01, shot.t1 - shot.t0);
     const u = clamp((t - shot.t0) / sd);
     const e = easeInOut(u);
+    const ut = t - shot.t0; // seconds into the shot
     const cam = this.camera;
-    cam.fov = 50;
+    cam.fov = 72;
     cam.up.set(0, 1, 0);
+    const tanV = Math.tan(THREE.MathUtils.degToRad(36));
+    const tanH = tanV * (this.width / this.height);
 
-    // what is in the frame
     const vis = [...B.actors.values()].filter((a) => !a.spec.hidden);
     let minX = Infinity;
     let maxX = -Infinity;
@@ -399,114 +413,140 @@ export class Director {
         maxX = Math.max(maxX, p.x);
       }
       cz += a.spec.z ?? 0;
-      maxH = Math.max(maxH, 2.8 * Math.max(a.base.scale, a.base.scaleTo) * a.b.height);
+      maxH = Math.max(maxH, (a.b.headY + 0.45) * Math.max(a.base.scale, a.base.scaleTo) * a.b.height);
     }
     if (!vis.length) (minX = -2), (maxX = 2), (maxH = 2.8);
     cz = vis.length ? cz / vis.length : 0;
     const spread = maxX - minX;
     const F = new THREE.Vector3((minX + maxX) / 2, 0, cz);
-    const tanH = Math.tan(THREE.MathUtils.degToRad(25)) * (this.width / this.height);
-    // round 2: frame the group tight (edges may crop a little), never closer than the tallest one needs
-    const Dw = Math.max(maxH * 2.1, ((spread / 2 + 0.35 * maxH + 0.4) / tanH) * 0.85);
-    const camH = clamp(maxH * 1.05, 1.1, 3.2);
+    // the tallest one fills about 40 % of the frame height; the group fits the width with a little room
+    const Dw = Math.max(maxH / (0.66 * tanV), (spread / 2 + 0.9 + 0.25 * maxH) / tanH);
+    const eyeH = clamp(maxH * 0.55, 0.6, 1.7);
+    // wide shots sit a little higher and look slightly down, so the world fills the frame
+    const camH = clamp(maxH * 0.95, 1.2, 3.2);
 
     const T = shot.target && pos.has(shot.target) ? shot.target : vis[0]?.spec.who;
     const TA = T ? B.actors.get(T) : undefined;
     const tp = T ? pos.get(T)!.clone() : F.clone();
     const ts = TA ? TA.b.root.scale.x : 1;
-    // the head's own size (children have bigger heads): close shots are framed on it
-    const hk = TA ? TA.b.root.scale.x * TA.b.head.scale.x : 1;
-    const head = tp.clone().setY(tp.y + HEAD * ts);
+    // head size in metres / an adult's: close shots scale with it (a cat's face shot stays a face shot)
+    const hk = TA ? ((TA.b.root.scale.x * TA.b.headSize) / 0.86) * (TA.b.look.kind === 'dog' || TA.b.look.kind === 'cat' ? 1.9 : 1) : 1;
+    const head = tp.clone().setY(tp.y + (TA ? TA.b.headY : 2.42) * ts);
     const yaw = TA ? TA.b.root.rotation.y : 0;
 
     const P = new THREE.Vector3();
     const Lk = new THREE.Vector3();
     let roll = 0;
-    const lookY = clamp(maxH * 0.5, 0.5, 1.7);
+    let push = 0.065; // share of the distance closed per second
     const around = (ctr: THREE.Vector3, ang: number, dist: number, h: number) => P.set(ctr.x + Math.sin(ang) * dist, h, ctr.z + Math.cos(ang) * dist);
+    // a fixed per-shot angle so consecutive shots differ even with the same name
+    const side = (Math.floor(shot.t0 * 7.13) % 3) - 1;
 
     switch (shot.cam) {
       case 'push':
-        around(F, lerp(-0.08, 0.04, e), lerp(Dw * 1.05, Dw * 0.6, e), lerp(camH, camH * 0.8, e));
-        Lk.set(F.x, lookY, F.z);
+        around(F, 0.12 * side, Dw * 1.1, camH);
+        Lk.set(F.x, eyeH * 0.7, F.z);
+        push = 0.12;
         break;
       case 'pull':
-        around(F, lerp(0.05, -0.05, e), lerp(Dw * 0.55, Dw * 1.1, e), lerp(camH * 0.75, camH * 1.1, e));
-        Lk.set(F.x, lookY, F.z);
+        around(F, 0.1 * side, lerp(Dw * 0.75, Dw * 1.15, e), camH);
+        Lk.set(F.x, eyeH * 0.92, F.z);
+        push = 0;
         break;
       case 'orbit':
-        around(F, lerp(-0.55, 0.55, e), Dw * 0.85, camH);
-        Lk.set(F.x, lookY, F.z);
+        around(F, lerp(-0.5, 0.5, e) * (side || 1), Dw, eyeH * 1.1);
+        Lk.set(F.x, eyeH * 0.9, F.z);
+        push = 0.03;
         break;
       case 'top':
-        P.set(F.x + lerp(-0.6, 0.6, e), Math.max(12, Dw * 1.2), F.z + 3);
+        P.set(F.x, Math.max(9, Dw * 1.6), F.z + Dw * 0.5);
         Lk.set(F.x, 0, F.z);
+        break;
+      case 'establish':
+        // the place first: high and far, the cast small
+        around(F, 0.15 * side, Math.max(18, Dw * 3), Math.max(6, maxH * 2.2));
+        Lk.set(F.x, maxH * 0.8, F.z - 4);
+        push = 0.05;
         break;
       case 'low':
       case 'hero': {
-        const ang = shot.cam === 'hero' ? yaw + lerp(-0.35, 0.35, e) : yaw + 0.25;
-        around(tp, ang, 6.0 * hk, 0.45 * ts);
-        Lk.copy(head).setY(head.y + 0.2 * ts);
+        const ang = yaw + (shot.cam === 'hero' ? lerp(-0.3, 0.3, e) : 0.3 * (side || 1));
+        around(tp, ang, 3.4 * hk, 0.35 * ts);
+        Lk.copy(head).setY(head.y * 0.85);
         break;
       }
-      // round 2: the head sits in the upper third so the captions (at 60 %) never cover the face
+      // round 2: the reference's closest shots still show head and chest; a face never fills the frame
       case 'close':
-        around(tp, yaw + 0.18, lerp(5.8, 5.0, e) * hk, head.y - 0.1 * hk);
-        Lk.copy(head).setY(head.y - 0.95 * hk);
+        around(tp, yaw + 0.22 * (side || 1), 4.2 * hk, head.y * 0.85);
+        Lk.copy(tp).setY(head.y * 0.7);
         break;
       case 'face':
-        around(tp, yaw + 0.12, lerp(3.9, 3.4, e) * hk, head.y + 0.05 * hk);
-        Lk.copy(head).setY(head.y - 0.55 * hk);
+        around(tp, yaw + 0.15 * (side || 1), 2.7 * hk, head.y - 0.1 * hk);
+        Lk.copy(head).setY(head.y - 0.75 * hk);
         break;
       case 'over': {
-        // over the other actor's shoulder, looking at the target
         const others = vis.filter((a) => a.spec.who !== T);
         if (others.length) {
           const o = pos.get(others[0].spec.who)!;
           const dir = o.clone().sub(tp).setY(0).normalize();
           const perp = new THREE.Vector3(-dir.z, 0, dir.x);
-          P.copy(o).addScaledVector(dir, 2.4).addScaledVector(perp, 0.9).setY(HEAD * ts + 0.3);
-        } else around(tp, yaw + 0.5, 4.5, head.y);
-        Lk.copy(head).setY(head.y - 0.3 * ts);
+          const oa = B.actors.get(others[0].spec.who)!;
+          // round 2: wider and lower over the shoulder so the near actor only frames the edge
+          P.copy(o).addScaledVector(dir, 2.6).addScaledVector(perp, 1.3).setY(oa.b.headY * oa.b.root.scale.x * 0.72);
+        } else around(tp, yaw + 0.5, 3.2 * hk, head.y * 0.8);
+        Lk.copy(head).setY(head.y * 0.8);
         break;
       }
       case 'follow':
-        P.set(tp.x + 2.2, 3.0 * ts, tp.z + 8 * ts);
-        Lk.set(tp.x, 1.6 * ts, tp.z);
+        // behind and above the walker, looking where they go (the reference's walking shots)
+        P.set(tp.x + 0.8, eyeH * 1.15, tp.z - 3.2 * ts);
+        if (TA?.spec.to) {
+          const dx = TA.spec.to[0] - (TA.spec.x ?? 0);
+          const dz = TA.spec.to[1] - (TA.spec.z ?? 0);
+          const l = Math.hypot(dx, dz) || 1;
+          P.set(tp.x - (dx / l) * 3.4 * ts + 0.6, eyeH * 1.15, tp.z - (dz / l) * 3.4 * ts);
+          Lk.set(tp.x + (dx / l) * 3, eyeH * 0.8, tp.z + (dz / l) * 3);
+        } else Lk.set(tp.x, eyeH * 0.8, tp.z + 3);
+        push = 0.02;
         break;
       case 'side':
-        P.set(F.x + Dw * 0.8, camH, F.z + 1.2);
-        Lk.set(F.x, lookY, F.z);
+        P.set(F.x + Dw * 0.9, eyeH, F.z + 0.6);
+        Lk.set(F.x, eyeH * 0.9, F.z);
         break;
       case 'dutch':
-        around(F, -0.2, Dw * 0.8, camH * 0.7);
-        Lk.set(F.x, lookY, F.z);
-        roll = 0.2;
+        around(F, -0.25, Dw * 0.9, eyeH * 0.8);
+        Lk.set(F.x, eyeH * 0.9, F.z);
+        roll = 0.18;
         break;
       case 'pan':
-        P.set(F.x, camH, F.z + Dw * 0.75);
-        Lk.set(lerp(minX, maxX, e), lookY, F.z);
+        P.set(F.x, eyeH, F.z + Dw);
+        Lk.set(lerp(minX - 0.5, maxX + 0.5, e), eyeH * 0.9, F.z);
+        push = 0;
         break;
       case 'crane':
-        around(F, 0, Dw * 0.9, lerp(1.2, 9, e));
-        Lk.set(F.x, lookY, F.z);
+        around(F, 0, Dw * 1.1, lerp(eyeH, Math.max(7, maxH * 3), e));
+        Lk.set(F.x, eyeH * 0.8, F.z);
+        push = 0;
         break;
       case 'wide':
       default:
-        around(F, lerp(-0.07, 0.07, e), Dw, camH);
-        Lk.set(F.x, lookY, F.z);
+        around(F, 0.14 * side, Dw, camH);
+        Lk.set(F.x, eyeH * 0.7, F.z);
     }
+    // the push in: move along the view line, a share of the distance per second
+    const k = Math.min(0.45, push * ut);
+    P.lerp(Lk, k);
     if (B.indoor) {
       P.x = clamp(P.x, -6.8, 6.8);
       P.z = Math.max(P.z, -2.5);
     }
     // handheld: a little life in every shot
-    P.x += noise1(t * 0.7, 11) * 0.06;
-    P.y += noise1(t * 0.8, 12) * 0.05;
-    Lk.x += noise1(t * 0.9, 13) * 0.04;
+    P.x += noise1(t * 0.7, 11) * 0.04;
+    P.y += noise1(t * 0.8, 12) * 0.03;
+    Lk.x += noise1(t * 0.9, 13) * 0.03;
     cam.position.copy(P);
     cam.lookAt(Lk);
-    cam.rotation.z += roll + noise1(t * 0.5, 14) * 0.006;
+    cam.rotation.z += roll + noise1(t * 0.5, 14) * 0.004;
     cam.updateProjectionMatrix();
   }
 

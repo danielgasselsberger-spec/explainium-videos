@@ -18,6 +18,7 @@ export function loadFonts() {
     const faces = [
       new FontFace('Inter', `url(${staticFile('fonts/Inter-Black.ttf')}) format('truetype')`, { weight: '900' }),
       new FontFace('Inter', `url(${staticFile('fonts/Inter-Black.ttf')}) format('truetype')`, { weight: '700' }),
+      new FontFace('CapBold', `url(${staticFile('fonts/Inter-Bold.ttf')}) format('truetype')`, { weight: '700' }),
       new FontFace('CapSans', `url(${staticFile('fonts/ArchivoBlack-Regular.ttf')}) format('truetype')`, { weight: '900' }),
     ];
     fontsReady = Promise.all(faces.map((f) => f.load())).then((fs) => {
@@ -66,7 +67,8 @@ export const Film: React.FC<FilmProps> = ({ timeline, captions }) => {
   const t = frame / fps;
   return (
     <AbsoluteFill style={{ backgroundColor: '#000' }}>
-      <canvas ref={canvas} width={width} height={height} style={{ width, height }} />
+      {/* round 2: measured against the reference our picture was more saturated (0.64 vs 0.48) and cooler */}
+      <canvas ref={canvas} width={width} height={height} style={{ width, height, filter: 'saturate(0.7) sepia(0.2) brightness(1.03)' }} />
       <Overlay tl={timeline} t={t} />
       {captions && timeline.captions !== 'off' ? <Captions tl={timeline} t={t} /> : null}
     </AbsoluteFill>

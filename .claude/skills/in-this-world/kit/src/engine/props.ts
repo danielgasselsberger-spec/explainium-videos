@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import type { PropSpec } from '../types';
 import { block, house, M, tree } from './sets';
-import { col, rng, shade, strHash, textPlane } from './util';
+import { canvasTex, col, rng, shade, strHash, textPlane } from './util';
 
 function shiny(c: string) {
   return new THREE.MeshStandardMaterial({ color: col(c), metalness: 0.75, roughness: 0.25, emissive: col(c), emissiveIntensity: 0.12 });
@@ -27,6 +27,39 @@ function heart(c = '#ff2d55') {
   const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: c, roughness: 0.35, emissive: c, emissiveIntensity: 0.2 }));
   m.castShadow = true;
   return m;
+}
+
+/** A small painted picture: 'sun' (a sunny meadow) or any text. */
+function canvasPic(kind: string) {
+  const tex = canvasTex(`pic|${kind}`, 256, 200, (g, W, H) => {
+    const gr = g.createLinearGradient(0, 0, 0, H);
+    gr.addColorStop(0, '#4fa8ff');
+    gr.addColorStop(1, '#bfe4ff');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, W, H);
+    g.fillStyle = '#5cc35a';
+    g.fillRect(0, H * 0.7, W, H * 0.3);
+    if (kind === 'sun') {
+      g.fillStyle = '#ffd43b';
+      g.beginPath();
+      g.arc(W * 0.7, H * 0.32, 34, 0, 7);
+      g.fill();
+      g.strokeStyle = '#ffd43b';
+      g.lineWidth = 6;
+      for (let a = 0; a < 12; a++) {
+        g.beginPath();
+        g.moveTo(W * 0.7 + Math.cos(a / 1.91) * 44, H * 0.32 + Math.sin(a / 1.91) * 44);
+        g.lineTo(W * 0.7 + Math.cos(a / 1.91) * 60, H * 0.32 + Math.sin(a / 1.91) * 60);
+        g.stroke();
+      }
+    } else {
+      g.fillStyle = '#111';
+      g.font = '900 40px Inter';
+      g.textAlign = 'center';
+      g.fillText(kind, W / 2, H / 2);
+    }
+  });
+  return new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.0), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
 }
 
 export function makeProp(p: PropSpec, key: string): THREE.Group {
@@ -217,6 +250,49 @@ export function makeProp(p: PropSpec, key: string): THREE.Group {
       const pct = Math.max(0, Math.min(100, Number(p.text ?? 50))) / 100;
       g.add(block(0.9, 4.2, 0.3, '#263238', 0, 0, 0, 0.05));
       g.add(block(0.7, 4.0 * pct, 0.32, c ?? (pct > 0.6 ? '#00e676' : pct > 0.3 ? '#ffca28' : '#ff1744'), 0, 0.1, 0.02, 0.02));
+      break;
+    }
+    case 'snowflake': {
+      // a glowing six-armed flake standing on its point
+      const m = new THREE.MeshBasicMaterial({ color: c ?? '#bff3ff', toneMapped: false });
+      for (let k = 0; k < 3; k++) {
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.4, 0.08), m);
+        arm.rotation.z = (k * Math.PI) / 3;
+        g.add(arm);
+        for (const sgn of [-1, 1]) {
+          const tw = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.35, 0.06), m);
+          tw.position.set(Math.sin((k * Math.PI) / 3) * -0.45 * sgn, Math.cos((k * Math.PI) / 3) * 0.45 * sgn, 0);
+          tw.rotation.z = (k * Math.PI) / 3 + 0.8;
+          g.add(tw);
+        }
+      }
+      const light = new THREE.PointLight(c ?? '#9fe8ff', 10, 8, 1.5);
+      g.add(light);
+      g.children.forEach((o) => (o.position.y += 1.0));
+      break;
+    }
+    case 'shovel':
+      g.add(block(0.08, 1.4, 0.08, '#8d5a35', 0, 0.4, 0, 0.02), block(0.45, 0.5, 0.06, c ?? '#e53935', 0, 0, 0, 0.03), block(0.3, 0.08, 0.08, '#222', 0, 1.8, 0, 0.02));
+      break;
+    case 'shovels':
+      // a rack of many shovels
+      for (let i = 0; i < 14; i++) {
+        const sh = new THREE.Group();
+        const cc = ['#e53935', '#1e88e5', '#43a047', '#fdd835', '#fb8c00', '#8e24aa'][i % 6];
+        sh.add(block(0.08, 1.4, 0.08, '#8d5a35', 0, 0.4, 0, 0.02), block(0.45, 0.5, 0.06, cc, 0, 0, 0, 0.03));
+        sh.position.set(-2.6 + i * 0.4, 0, (i % 2) * 0.15);
+        sh.rotation.z = (r() - 0.5) * 0.15;
+        g.add(sh);
+      }
+      break;
+    case 'boots':
+      for (let i = 0; i < 2; i++) g.add(block(0.4, 0.7, 0.45, c ?? '#6d4c41', -0.25 + i * 0.5, 0, 0, 0.06), block(0.42, 0.2, 0.75, c ?? '#6d4c41', -0.25 + i * 0.5, 0, 0.15, 0.05));
+      break;
+    case 'photo': {
+      const pic = canvasPic(p.text ?? 'sun');
+      g.add(block(1.5, 1.2, 0.1, '#6d4c41', 0, 1.2, 0, 0.02));
+      pic.position.set(0, 1.8, 0.06);
+      g.add(pic);
       break;
     }
     default:

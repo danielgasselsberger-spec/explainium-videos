@@ -123,13 +123,17 @@ def main():
                     print(f"  retry scene {i}: {e}")
             wj.write_text(json.dumps(words))
         a = decode(mp3)
-        end = (words[-1]["e"] + 0.1) if words else len(a) / SR
+        # round 2: cut each clip's lead-in silence (the reference talks 95 % of the time)
+        lead = max(0.0, words[0]["s"] - 0.03) if words else 0.0
+        a = a[int(lead * SR):]
+        words = [{**w, "s": w["s"] - lead, "e": w["e"] - lead} for w in words]
+        end = (words[-1]["e"] + 0.06) if words else len(a) / SR
         a = a[: int(min(len(a) / SR, end) * SR)]
         # a 15 ms fade at the cut so no click
         n = min(len(a), int(0.015 * SR))
         if n:
             a[-n:] *= np.linspace(1, 0, n)
-        gap = float(sc.get("pause", 0.12))
+        gap = float(sc.get("pause", 0.05))
         dur = len(a) / SR + gap
         ws = [{"w": w["w"], "s": round(t + w["s"], 3), "e": round(t + w["e"], 3)} for w in attach_punct(words, text)]
         scenes.append({**sc, "t0": round(t if i else 0.0, 3), "t1": round(t + dur, 3), "words": ws})

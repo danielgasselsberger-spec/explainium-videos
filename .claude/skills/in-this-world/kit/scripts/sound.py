@@ -17,7 +17,7 @@ from pathlib import Path
 import numpy as np
 
 SR = 48000
-BPM = 120
+BPM = 108  # round 2: the reference's bed is ~108 BPM
 BEAT = 60 / BPM
 rng = np.random.default_rng(7)
 
@@ -42,6 +42,15 @@ def pluck(f, d=0.5, bright=1.0):
     t = t_(d)
     x = np.sin(2 * np.pi * f * t) + 0.5 * bright * np.sin(4 * np.pi * f * t) + 0.25 * bright * np.sin(6 * np.pi * f * t)
     return np.tanh(1.4 * x) * env(d, 0.003, d * 0.35)
+
+
+def flute(f, d=0.5):
+    t = t_(d)
+    vib = 1 + 0.006 * np.sin(2 * np.pi * 5.2 * t) * np.minimum(1, t / 0.2)
+    x = np.sin(2 * np.pi * np.cumsum(f * vib) / SR) + 0.12 * np.sin(4 * np.pi * np.cumsum(f * vib) / SR)
+    breath = lp(rng.standard_normal(len(t)), 0.3) * 0.04
+    a = np.minimum(1, t / 0.06) * np.minimum(1, (d - t) / 0.08)
+    return (x + breath) * np.clip(a, 0, 1)
 
 
 def bassn(f, d=0.4):
@@ -114,6 +123,7 @@ PROG = {
     "tense": ([57, 57, 58, 57], True),
     "sad": ([57, 53, 48, 52], True),
     "mystery": ([57, 60, 56, 55], True),
+    "dreamy": ([62, 59, 55, 57], False),
 }
 
 
@@ -160,6 +170,17 @@ def music_track(mood, dur):
                     place(buf, SNARE, t0 + k * BEAT, 0.45)
             for k in range(8):
                 place(buf, HAT, t0 + k * BEAT / 2, 0.2)
+        elif mood == "dreamy":
+            # round 2, after listening to the reference: one continuous, dreamy bed: pizzicato plucks, a soft
+            # flute-like lead with vibrato, a string pad, no drums (AST: flute, violin; CLAP: dreamy 0.60)
+            place(buf, pad([note(n) for n in ch] + [note(ch[0] - 12)], 4 * BEAT + 0.3), t0, 0.16)
+            for k in range(8):
+                f = note(ch[[0, 2, 1, 2, 0, 2, 1, 2][k]] + 12)
+                place(buf, pluck(f, 0.35, 0.5), t0 + k * BEAT / 2, 0.13)
+            mel = [ch[2] + 12, ch[1] + 12, ch[0] + 12, ch[1] + 12]
+            for k, m in enumerate(mel):
+                place(buf, flute(note(m), BEAT * 0.95), t0 + k * BEAT, 0.1 if (b % 2 == 0 or k % 2 == 0) else 0.0)
+            place(buf, bassn(note(r - 24), 4 * BEAT * 0.9), t0, 0.28)
         elif mood == "mystery":
             for k in (0, 0.75, 1.5, 2.5, 3.25):
                 place(buf, pluck(note(ch[int(k * 2) % 3] + 12), 0.8, 0.5), t0 + k * BEAT, 0.14)
@@ -247,18 +268,22 @@ AUTO = {  # fx name -> sound
 
 
 def cuts(sc):
-    """Shot starts inside a scene, the same way the renderer splits them (approximately)."""
+    """Shot starts inside a scene, computed the same way as shotsFor() in src/engine/director.ts."""
     d = sc["t1"] - sc["t0"]
     cam = sc.get("cam")
-    n = len(cam) if isinstance(cam, list) else (2 if d > 3.4 and (sc.get("speaker") or sc.get("actors")) else 1)
-    out = []
+    given = len(cam) if isinstance(cam, list) else 1
+    n = 1 if (sc["t0"] < 0.01 and d < 4.4 and given == 1) else max(given, round(d / 2.1) or 1)
+    starts = [w["s"] for w in sc["words"]]
+    out = [sc["t0"]]
     for i in range(1, n):
-        t = sc["t0"] + d * i / n
-        ws = [w["s"] for w in sc["words"] if sc["t0"] + 0.4 < w["s"] < sc["t1"] - 0.4]
-        if ws:
-            t = min(ws, key=lambda s: abs(s - t)) - 0.05
-        out.append(t)
-    return out
+        t0 = sc["t0"] + d * i / n
+        cand = [s for s in starts if out[-1] + 1.0 < s < sc["t1"] - 0.9]
+        if cand:
+            best = min(cand, key=lambda s: abs(s - t0))
+            if abs(best - t0) < 1.0:
+                t0 = best - 0.03
+        out.append(t0)
+    return out[1:]
 
 
 def parse(s):
@@ -290,8 +315,9 @@ def main():
     voice = np.pad(voice, (0, max(0, N - len(voice))))[:N]
 
     # ---- music: one track per mood, switched by scene with short crossfades ----
+    sfx_style = tl.get("sfx", "minimal")  # minimal (default, like the reference): only the sounds a scene asks for
     moods = []
-    cur = "happy"
+    cur = tl.get("music", "dreamy")
     for sc in tl["scenes"]:
         cur = sc.get("music") or (cur if cur not in ("drop",) else "tense")
         moods.append(cur)
@@ -315,7 +341,8 @@ def main():
     win = int(0.05 * SR)
     lvl = np.sqrt(np.convolve(voice ** 2, np.ones(win) / win, "same"))
     talking = np.convolve((lvl > 0.02).astype(float), np.ones(int(0.25 * SR)) / int(0.25 * SR), "same")
-    music *= (0.55 - 0.32 * np.clip(talking, 0, 1)) * float(opt("--music", 1.0))
+    # round 2: the reference's bed sits ~14 dB under the voice and barely ducks (+1.6 dB in pauses)
+    music *= (0.23 - 0.04 * np.clip(talking, 0, 1)) * float(opt("--music", 1.0))
 
     # ---- sound effects ----
     fx = np.zeros(N + 3 * SR)
@@ -326,19 +353,21 @@ def main():
             n, _, at = parse(s)
             asked.append((n, sc["t0"] + at * d))
         names = {n for n, _ in asked}
-        for s in sc.get("fx", []):
+        for s in (sc.get("fx", []) if sfx_style != "minimal" else []):
             n, _, at = parse(s)
             snd = AUTO.get(n)
             if snd and snd not in names:
                 asked.append((snd, sc["t0"] + (at + (0.2 if n in ("shrink", "grow") else 0)) * d))
                 names.add(snd)
-        if sc.get("check") == "yes" and "ding" not in names:
+        if sfx_style == "minimal":
+            pass
+        elif sc.get("check") == "yes" and "ding" not in names:
             asked.append(("ding", sc["t0"] + 0.15))
         if sc.get("check") == "no" and "buzz" not in names:
             asked.append(("buzz", sc["t0"] + 0.15))
-        if sc.get("big"):
+        if sc.get("big") and sfx_style != "minimal":
             asked.append(("thud", sc["t0"] + 0.05))
-        if sc.get("music") == "drop":
+        if sc.get("music") == "drop" and sfx_style != "minimal":
             asked.append(("boom", sc["t0"]))
         for n, at in asked:
             if n not in SFX:
@@ -349,8 +378,9 @@ def main():
                 at = max(0, at - len(x) / SR + 0.05)
             place(fx, x, at, SFX_GAIN.get(n, 0.7))
         # a soft whoosh on every cut (scene changes and shots inside)
-        for c in ([sc["t0"]] if i else []) + cuts(sc):
-            place(fx, sfx("whoosh"), c - 0.2, 0.22)
+        if sfx_style != "minimal":
+            for c in ([sc["t0"]] if i else []) + cuts(sc):
+                place(fx, sfx("whoosh"), c - 0.2, 0.22)
     fx = fx[:N] * float(opt("--sfx", 1.0))
 
     mix = voice + music + fx

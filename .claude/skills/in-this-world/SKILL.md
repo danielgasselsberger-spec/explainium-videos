@@ -1,6 +1,6 @@
 ---
 name: in-this-world
-description: "Make a blocky-3D 'In this world...' story Short (9:16) from one line: the user gives a rule ('In this world, every lie makes you shrink') or just a topic, and Claude finds the rule, writes a 35-55 s story with a twist, voices narrator and characters with free neural voices, builds every shot in three.js (toy-block people with drawn faces, block-built sets, a cutting camera, punchy word-by-word captions), synthesises music and sound effects, and hands over the mp4 plus title, description and tags. Use for 'Roblox-style' or blocky 'In this world' Shorts, rule-based what-if story Shorts, /in-this-world, or 'make an In this world video about ...'."
+description: "Make a blocky-3D 'In this world...' story Short (9:16) from one line: the user gives a rule ('In this world, every lie makes you shrink') or just a topic, and Claude finds the rule, writes a 45-80 s story with a twist, voices narrator and characters with free neural voices, builds every shot in three.js (toy-block people with drawn faces, block-built sets, a cutting camera, punchy word-by-word captions), synthesises music and sound effects, and hands over the mp4 plus title, description and tags. Use for 'Roblox-style' or blocky 'In this world' Shorts, rule-based what-if story Shorts, /in-this-world, or 'make an In this world video about ...'."
 ---
 
 # In This World
@@ -38,7 +38,8 @@ Work inside `kit/` (the skill's own copy is fine: each film lives in its own fol
 
 Read `references/story.md` first: it has the structure, the timing rules, rule ideas and what makes a twist.
 From the user's line, pick one rule (or offer three if they only gave a topic, then go with their pick). Write the
-script as 10-16 scenes, each one line of 4-14 words. Show the user the script in a few lines only if they asked to
+script as 14-26 scenes, each one sentence of 6-14 words (shorter lines make too many quick cuts). The
+default voice is first person: "In this town, ...", then "My name is ...". Read `references/story.md`. Show the user the script in a few lines only if they asked to
 see it first; otherwise go straight on.
 
 ### 2. Write films/<id>/film.json
@@ -48,13 +49,16 @@ who speak), and `scenes`, each with `say` (the line), `set`, `actors`, `cam`, an
 `music`, `big`, `hud`, `check`. `films/sample/film.json` is a full worked example: copy its shape.
 
 Directing rules (they make it look like a real Short, not a slideshow):
-- The first scene puts the rule on screen with `big` and starts on a moving camera (`push`).
-- A new shot about every 2 s: give scenes over ~3 s two cams (`["wide", "face:max"]`); long scenes split
-  automatically. Alternate wide and close; never two wides in a row in the same set.
+- The first scene is one long `establish` shot of the world (3-4 s, no cut), the rule said plainly.
+- A new shot about every 2 s (the director splits scenes and puts cuts on word starts). Alternate wide and
+  close; wides show lots of world, characters about 35-45 % of the frame height.
+- Fill the world: shelves packed with things, walls of gifts, snow, crowds. Empty sets look cheap.
 - Every scene has a visible reaction: faces change (`faceAt`), actions (`do`/`doAt`), effects on the rule's
   moment (`shrink:max@0.4`).
 - Characters who speak get `speaker` (their own voice, mouth moves). Narration stays the default voice.
-- Mark the turn ("But...") with `big`, `music: "drop"`; mark the ending's mood with `music`.
+- Defaults match the viral style: one continuous dreamy music bed under the voice (`music: "dreamy"`),
+  no automatic sound effects (`sfx: "minimal"`, put a sound in a scene's `sfx` only where it really lands),
+  one-word lime pop captions (`captions: "pop"`). Use `big` sparingly (the hook or the turn).
 - Use labels (`label: "HP 3"`, `"AGE 90"`) and `hud` when the rule has a number.
 
 ### 3. Make it
@@ -88,13 +92,16 @@ unless the user wants faster drafts.
 
 ## Files
 
-- `kit/src/engine/blocky.ts`: the characters (looks, 15 faces, 26 actions, talking mouths, labels).
-- `kit/src/engine/sets.ts`: 15 sets (void, spawn, street, park, city, house, bedroom, classroom, shop, office,
-  kitchen, field, hospital, plain, beach) and day/sunset/dawn/night/storm lighting.
+- `kit/src/engine/blocky.ts`: the characters (looks, jackets, scarves, gloves, pets (dog, cat),
+  15 faces, 26 actions, talking mouths, labels).
+- `kit/src/engine/sets.ts`: 18 sets (void, spawn, street, park, city, house, bedroom, classroom, shop, office,
+  kitchen, field, hospital, plain, beach, snowtown, cabin, tunnel) and day/sunset/dawn/night/storm lighting.
+  `films/snow/film.json` is the worked example in the reference style (24 scenes, first person, pets).
 - `kit/src/engine/props.ts`: props (sign, board, bigtext, coins, money, phone, trophy, heart, crown, box, gift,
-  cake, car, tree, house, bed, table, chair, door, arrow, clock, tv, sofa, cage, portal, scale, meter ...).
+  cake, car, tree, house, bed, table, chair, door, arrow, clock, tv, sofa, cage, portal, scale, meter, snowflake,
+  shovel, shovels, boots, photo ...).
 - `kit/src/engine/fx.ts`: particles (confetti, coins, money, hearts, sparkle, smoke, explode, rain, snow, tears,
-  zzz, beam, glow) and the list of overlay and actor effects.
+  zzz, beam, glow, flakes) and the list of overlay and actor effects.
 - `kit/src/engine/director.ts`: scenes, shots, camera moves, actor timing, effects on the timeline.
 - `kit/src/Captions.tsx`, `kit/src/Overlay.tsx`: captions, big text, HUD, ticks, flashes, alerts.
 - `kit/scripts/`: voice.py, sound.py (synthesised music and effects, no samples), render.mjs, stills.mjs,

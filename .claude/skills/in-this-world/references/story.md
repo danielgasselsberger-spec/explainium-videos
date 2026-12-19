@@ -1,6 +1,13 @@
 # Writing an "In this world" Short
 
-## The shape (35-55 s, 10-16 scenes)
+## The voice of the viral format
+
+First person, told by the hero: "In this town, it has snowed every single day for 300 years." ... "My name is
+Max, and ...". Plain spoken sentences of about 6-14 words (average ~8), ~190 words a minute, one scene per
+sentence, so a cut lands about every 2 s. The world comes first (2-4 scenes of how life works under the rule),
+then the hero, then the plan, the find, the win, and a twist that makes the win a new problem.
+
+## The shape (45-80 s, 14-26 scenes)
 
 | beat | time | what happens | example (rule: every lie makes you shrink) |
 |---|---|---|---|
@@ -15,11 +22,11 @@
 
 ## Line rules
 
-- One idea per scene, 4-14 words. Short words. Present tense ("Max lies", not "Max lied").
+- One idea per scene, 6-14 words (lines under 5 words make jumpy 1 s shots). Short words. Present tense ("Max lies", not "Max lied").
 - Numbers beat adjectives ("2.9 metres tall", "47 lies").
 - A character's spoken line goes in its own scene with `speaker`; keep it under 8 words and give it attitude.
 - The narrator never explains the twist; the picture shows it, the line names it.
-- The first line always starts "In this world," and the rule follows in the same sentence.
+- The first line starts "In this world," or "In this town," and the rule follows in the same sentence.
 
 ## What makes a good rule
 
@@ -63,7 +70,7 @@ A good rule is simple to say, easy to show, and has an obvious loser and a surpr
 - 1 hero, 1 foil, 1-3 side characters, extras for crowds. Give every named character a different shirt colour
   and hair so they read at a glance in a 9:16 frame. Children: `height: 0.75-0.8`.
 - The voice is a free Microsoft neural voice (edge-tts). The default narrator is
-  `en-US-BrianMultilingualNeural +12% +15Hz`. Children: `en-US-AnaNeural`, or a male voice with
+  `en-US-BrianMultilingualNeural +3% +10Hz`. Children: `en-US-AnaNeural`, or a male voice with
   `pitch: "+25Hz"`. Other good ones: en-US-AndrewNeural, en-US-ChristopherNeural, en-US-EmmaNeural,
   en-US-JennyNeural, en-US-GuyNeural, en-GB-RyanNeural. For a German video, use de-DE-ConradNeural,
   de-DE-KatjaNeural, de-DE-FlorianMultilingualNeural.

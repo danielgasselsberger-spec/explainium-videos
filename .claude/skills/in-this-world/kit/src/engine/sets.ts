@@ -192,20 +192,236 @@ function car(r: R, x: number, z: number, turn = 90, color?: string) {
 }
 
 function sky(g: THREE.Group, time: string) {
-  // a few chunky clouds high up
+  // round 1: big puffy clouds made of spheres, close enough to read (the reference's skies are full of them)
   if (time === 'night' || time === 'storm') return;
   const r = rng(0.37);
-  for (let i = 0; i < 7; i++) {
+  const m = new THREE.MeshStandardMaterial({ color: time === 'sunset' ? '#ffd7c2' : '#ffffff', roughness: 1, emissive: '#c8d8ff', emissiveIntensity: 0.25 });
+  const geo = new THREE.SphereGeometry(1, 18, 12);
+  for (let i = 0; i < 12; i++) {
     const c = new THREE.Group();
-    const m = M(time === 'sunset' ? '#ffd7c2' : '#ffffff', 1);
-    c.add(block(4, 1.2, 2.4, m, 0, 0, 0, 0.3));
-    c.add(block(2.6, 1.0, 2.0, m, 1.4, 0.7, 0, 0.3));
-    c.add(block(2.2, 0.9, 1.8, m, -1.3, 0.5, 0.2, 0.3));
-    c.position.set(-40 + r() * 80, 16 + r() * 8, -30 - r() * 25);
-    c.scale.setScalar(1 + r());
-    c.traverse((o) => ((o as THREE.Mesh).castShadow = false));
+    const n = 4 + Math.floor(r() * 4);
+    for (let k = 0; k < n; k++) {
+      const p = new THREE.Mesh(geo, m);
+      const s = 1.6 + r() * 1.6;
+      p.scale.set(s * 1.2, s, s);
+      p.position.set((k - n / 2) * 2.0 + r(), r() * 1.4 + (k % 2) * 0.6, r() * 1.5);
+      c.add(p);
+    }
+    c.position.set(-60 + r() * 120, 18 + r() * 18, -35 - r() * 45);
+    c.scale.setScalar(1.2 + r() * 1.6);
     g.add(c);
   }
+}
+
+/** Gift-wrap textures: a base colour with dots, stripes, diamonds, zigzags, stars or checks, often a ribbon. */
+export function giftTex(i: number) {
+  const cols = ['#e53935', '#1e88e5', '#43a047', '#fdd835', '#8e24aa', '#fb8c00', '#00acc1', '#f06292', '#3949ab', '#ffffff', '#c62828', '#2e7d32'];
+  const base = cols[i % cols.length];
+  const ink = ['#ffffff', '#fdd835', '#c62828', '#1e88e5', '#ffffff', '#2e7d32'][(i * 7) % 6];
+  const pat = i % 6;
+  return canvasTex(`gift|${i}`, 128, 128, (g, W, H) => {
+    g.fillStyle = base;
+    g.fillRect(0, 0, W, H);
+    g.fillStyle = ink === base ? '#ffffff' : ink;
+    g.strokeStyle = g.fillStyle;
+    if (pat === 0) for (let y = 8; y < H; y += 20) for (let x = (y / 20) % 2 ? 18 : 8; x < W; x += 20) (g.beginPath(), g.arc(x, y, 4, 0, 7), g.fill());
+    if (pat === 1) for (let x = -H; x < W; x += 22) (g.lineWidth = 7, g.beginPath(), g.moveTo(x, H), g.lineTo(x + H, 0), g.stroke());
+    if (pat === 2) for (let y = 0; y < H; y += 32) for (let x = 0; x < W; x += 32) (g.beginPath(), g.moveTo(x + 16, y), g.lineTo(x + 32, y + 16), g.lineTo(x + 16, y + 32), g.lineTo(x, y + 16), g.fill());
+    if (pat === 3) {
+      g.lineWidth = 5;
+      for (let y = 10; y < H; y += 24) {
+        g.beginPath();
+        for (let x = 0; x <= W; x += 16) g.lineTo(x, y + ((x / 16) % 2 ? 8 : -2));
+        g.stroke();
+      }
+    }
+    if (pat === 4) for (let y = 12; y < H; y += 32) for (let x = 12; x < W; x += 32) g.fillRect(x, y, 10, 10);
+    if (pat === 5) for (let y = 0; y < H; y += 32) for (let x = (y / 32) % 2 ? 0 : 16; x < W; x += 32) g.fillRect(x, y, 16, 16);
+    if (i % 3 === 0) {
+      g.fillStyle = '#ffe36e';
+      g.fillRect(W / 2 - 8, 0, 16, H);
+      g.fillRect(0, H / 2 - 8, W, 16);
+    }
+  });
+}
+
+const giftMats: THREE.MeshStandardMaterial[] = [];
+export function giftMat(i: number) {
+  const k = i % 24;
+  if (!giftMats[k]) giftMats[k] = new THREE.MeshStandardMaterial({ map: giftTex(k), roughness: 0.55 });
+  return giftMats[k];
+}
+
+/** A wall of stacked wrapped boxes (instanced): width w, height h, centred at x, facing +z at z. */
+export function giftWall(r: R, w: number, h: number, x: number, z: number, turn = 0) {
+  const g = new THREE.Group();
+  const per: THREE.Matrix4[][] = Array.from({ length: 24 }, () => []);
+  for (let y = 0; y < h; ) {
+    const rh = 0.7 + r() * 0.6;
+    for (let xx = -w / 2; xx < w / 2; ) {
+      const bw = 0.7 + r() * 0.8;
+      const m4 = new THREE.Matrix4().compose(
+        new THREE.Vector3(xx + bw / 2, y + rh / 2, (r() - 0.5) * 0.25),
+        new THREE.Quaternion().setFromEuler(new THREE.Euler(0, (r() - 0.5) * 0.1, (r() - 0.5) * 0.04)),
+        new THREE.Vector3(bw * 0.97, rh * 0.97, 0.9),
+      );
+      per[Math.floor(r() * 24)].push(m4);
+      xx += bw;
+    }
+    y += rh;
+  }
+  const geo = new THREE.BoxGeometry(1, 1, 1);
+  per.forEach((list, i) => {
+    if (!list.length) return;
+    const im = new THREE.InstancedMesh(geo, giftMat(i), list.length);
+    list.forEach((m, k) => im.setMatrixAt(k, m));
+    im.castShadow = true;
+    im.receiveShadow = true;
+    g.add(im);
+  });
+  g.position.set(x, 0, z);
+  g.rotation.y = (turn * Math.PI) / 180;
+  return g;
+}
+
+function pine(r: R, x: number, z: number, s = 1, snow = true) {
+  const t = new THREE.Group();
+  t.add(block(0.4 * s, 1.0 * s, 0.4 * s, '#6d4326', 0, 0, 0));
+  const green = ['#1f8a4c', '#23974f', '#1b7a43'][Math.floor(r() * 3)];
+  for (let k = 0; k < 3; k++) {
+    const rad = (1.8 - k * 0.45) * s;
+    const hgt = 1.8 * s;
+    const c = new THREE.Mesh(new THREE.ConeGeometry(rad, hgt, 7), M(green, 0.8));
+    c.position.y = 1.4 * s + k * 1.1 * s;
+    c.castShadow = true;
+    t.add(c);
+    if (snow) {
+      const cap = new THREE.Mesh(new THREE.ConeGeometry(rad * 0.72, hgt * 0.42, 7), M('#f4f7ff', 0.9));
+      cap.position.y = c.position.y + hgt * 0.3;
+      t.add(cap);
+    }
+  }
+  t.position.set(x, 0, z);
+  return t;
+}
+
+function snowHouse(r: R, x: number, z: number, turn = 0, night = false) {
+  const h = house(r, 0, 0, { night, color: ['#5aa9e6', '#f28b82', '#ffd166', '#a5d6a7', '#ce93d8'][Math.floor(r() * 5)], roof: '#c62828' });
+  // snow on the roof
+  h.add(block(6.8, 0.35, 5.9, '#f6f9ff', 0, 5.5, 0, 0.15));
+  h.add(block(7.0, 0.3, 6.0, '#f6f9ff', 0, 4.35, 0, 0.12));
+  const wreath = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.14, 8, 20), M('#2e7d32', 0.8));
+  wreath.position.set(0, 3.3, 2.6);
+  h.add(wreath);
+  h.position.set(x, 0, z);
+  h.rotation.y = (turn * Math.PI) / 180;
+  return h;
+}
+
+function fence(x0: number, x1: number, z: number) {
+  const g = new THREE.Group();
+  for (let x = x0; x <= x1; x += 0.5) g.add(block(0.14, 1.1, 0.1, '#ffffff', x, 0, z, 0.03));
+  g.add(block(x1 - x0, 0.12, 0.08, '#ffffff', (x0 + x1) / 2, 0.75, z - 0.05, 0.02));
+  g.add(block(x1 - x0, 0.12, 0.08, '#ffffff', (x0 + x1) / 2, 0.3, z - 0.05, 0.02));
+  return g;
+}
+
+function snowman(x: number, z: number) {
+  const g = new THREE.Group();
+  const w = M('#ffffff', 0.9);
+  const b1 = new THREE.Mesh(new THREE.SphereGeometry(0.7, 20, 14), w);
+  b1.position.y = 0.65;
+  const b2 = new THREE.Mesh(new THREE.SphereGeometry(0.5, 20, 14), w);
+  b2.position.y = 1.6;
+  const b3 = new THREE.Mesh(new THREE.SphereGeometry(0.36, 20, 14), w);
+  b3.position.y = 2.3;
+  g.add(b1, b2, b3, block(0.5, 0.5, 0.5, '#151515', 0, 2.55, 0, 0.02), block(0.8, 0.06, 0.8, '#151515', 0, 2.55, 0, 0.02));
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.35, 8), M('#ff7a1a'));
+  nose.rotation.x = Math.PI / 2;
+  nose.position.set(0, 2.3, 0.45);
+  g.add(nose, block(0.9, 0.16, 0.6, '#1e3fd0', 0, 1.95, 0, 0.05));
+  g.traverse((o) => ((o as THREE.Mesh).castShadow = true));
+  g.position.set(x, 0, z);
+  return g;
+}
+
+/** Shelves packed with small colourful things (instanced): the reference's crowded rooms. */
+function packedShelf(r: R, w: number, h: number, x: number, z: number, turn = 0) {
+  // round 2: packed edge to edge with chunky things in many shapes (the reference's shelves read as a wall of
+  // colour); a light back so gaps don't read as brown
+  const g = new THREE.Group();
+  g.add(block(w, h, 0.5, '#e9d9bd', 0, 0, -0.15, 0.02));
+  const n = Math.floor(h / 0.7);
+  const cols = ['#e53935', '#1e88e5', '#43a047', '#fdd835', '#8e24aa', '#fb8c00', '#00acc1', '#f06292', '#ffffff', '#3949ab'];
+  const geos = [new THREE.BoxGeometry(1, 1, 1), new THREE.CylinderGeometry(0.5, 0.5, 1, 12), new THREE.SphereGeometry(0.5, 12, 8)];
+  const per: THREE.Matrix4[][][] = geos.map(() => Array.from({ length: 10 }, () => []));
+  for (let lv = 0; lv < n; lv++) {
+    g.add(block(w, 0.08, 0.6, '#b07a4c', 0, lv * 0.7 + 0.02, 0, 0));
+    for (let xx = -w / 2 + 0.1; xx < w / 2 - 0.12; ) {
+      const ww = 0.18 + r() * 0.22;
+      const hh = 0.3 + r() * 0.28;
+      const kind = Math.floor(r() * 3);
+      per[kind][Math.floor(r() * 10)].push(
+        new THREE.Matrix4().compose(new THREE.Vector3(xx + ww / 2, lv * 0.7 + 0.1 + hh / 2, 0.05 + (r() - 0.5) * 0.1), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, r(), (r() - 0.5) * 0.25)), new THREE.Vector3(ww, kind === 2 ? ww : hh, ww)),
+      );
+      xx += ww + 0.02;
+    }
+  }
+  per.forEach((byCol, gi) =>
+    byCol.forEach((list, ci) => {
+      if (!list.length) return;
+      const im = new THREE.InstancedMesh(geos[gi], M(cols[ci], 0.45), list.length);
+      list.forEach((m, k) => im.setMatrixAt(k, m));
+      im.castShadow = true;
+      g.add(im);
+    }),
+  );
+  g.position.set(x, 0, z);
+  g.rotation.y = (turn * Math.PI) / 180;
+  return g;
+}
+
+function plankTex(c: string) {
+  return canvasTex(`plank|${c}`, 256, 256, (g, W, H) => {
+    for (let x = 0; x < W; x += 32) {
+      g.fillStyle = shade(c, 0.94 + ((x / 32) % 3) * 0.05);
+      g.fillRect(x, 0, 32, H);
+      g.fillStyle = shade(c, 0.55);
+      g.fillRect(x, 0, 3, H);
+    }
+  });
+}
+
+function plankFloor(c: string, w: number, d: number, rot = false) {
+  const t = plankTex(c).clone();
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(w / 4, d / 4);
+  if (rot) t.rotation = Math.PI / 2;
+  t.needsUpdate = true;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshStandardMaterial({ map: t, roughness: 0.6 }));
+  m.rotation.x = -Math.PI / 2;
+  m.receiveShadow = true;
+  return m;
+}
+
+function snowGround(size = 200) {
+  const t = canvasTex('snowgr', 256, 256, (g, W, H) => {
+    g.fillStyle = '#eef1f8';
+    g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 500; i++) {
+      g.fillStyle = `rgba(${200 + (i % 40)},${210 + (i % 30)},240,0.35)`;
+      g.beginPath();
+      g.arc((i * 73) % W, (i * 151) % H, 2 + (i % 5), 0, 7);
+      g.fill();
+    }
+  }).clone();
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(size / 10, size / 10);
+  t.needsUpdate = true;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 }));
+  m.rotation.x = -Math.PI / 2;
+  m.receiveShadow = true;
+  return m;
 }
 
 // ---------- the sets ----------
@@ -445,6 +661,91 @@ const SETS: Record<string, Builder> = {
     return { indoor: false, ground: '#6fc95a' };
   },
 
+  /** A snowy village: snow, pines with snow, houses with snowy roofs, fences, stepping stones, a snowman, a big
+   * mountain behind. Light snow falls on its own. */
+  snowtown(g, r, night) {
+    g.add(snowGround());
+    g.add(snowHouse(r, 0, -7, 0, night), snowHouse(r, -11, -9, 15, night), snowHouse(r, 11, -9, -15, night), snowHouse(r, -20, -16, 10, night), snowHouse(r, 21, -15, -10, night));
+    for (let i = 0; i < 26; i++) {
+      const x = -34 + r() * 68;
+      const z = -12 - r() * 30;
+      if (Math.abs(x) < 4 && z > -12) continue;
+      g.add(pine(r, x, z, 0.9 + r() * 0.8));
+    }
+    g.add(pine(r, -6, -2, 1.1), pine(r, 6.5, -3, 1.2));
+    g.add(fence(-9, -3, 0.5), fence(3, 9, 0.5));
+    for (let i = 0; i < 7; i++) {
+      const st = new THREE.Mesh(new THREE.CylinderGeometry(0.45 + r() * 0.2, 0.5, 0.12, 14), M('#d8c7a8', 0.9));
+      st.position.set(Math.sin(i * 0.6) * 0.6, 0.06, 4 - i * 1.4);
+      st.receiveShadow = true;
+      g.add(st);
+    }
+    g.add(snowman(-4.5, 2.5));
+    const mtn = new THREE.Mesh(new THREE.ConeGeometry(45, 55, 9), M('#e9eef8', 0.95));
+    mtn.position.set(10, 26, -110);
+    const mtn2 = new THREE.Mesh(new THREE.ConeGeometry(35, 40, 8), M('#dfe6f3', 0.95));
+    mtn2.position.set(-45, 19, -100);
+    g.add(mtn, mtn2);
+    return { indoor: false, ground: '#eef1f8' };
+  },
+
+  /** A wooden cabin room: plank floor, blue walls, sloped beams, shelves packed with colourful things, a round
+   * blue rug with a yellow rim, a warm ceiling lamp. */
+  cabin(g, r) {
+    g.add(plankFloor('#c07a3e', 16, 14));
+    const wz = -4;
+    g.add(block(16, 6.5, 0.3, '#7ec3ef', 0, 0, wz - 0.15, 0));
+    g.add(block(0.3, 6.5, 14, '#74b8e6', -8, 0, 2, 0), block(0.3, 6.5, 14, '#74b8e6', 8, 0, 2, 0));
+    g.add(block(16, 0.5, 0.36, '#ffffff', 0, 0, wz, 0.02));
+    for (let i = -2; i <= 2; i++) {
+      const beam = block(0.5, 0.5, 14, '#7a4a28', i * 3.6, 6.2, 2, 0.03);
+      g.add(beam);
+    }
+    g.add(block(16, 0.3, 14, '#f3ead8', 0, 6.7, 2, 0));
+    g.add(packedShelf(r, 7, 4.8, -3.6, wz + 0.4), packedShelf(r, 7, 4.8, 3.8, wz + 0.4), packedShelf(r, 10, 4.8, -7.6, 1, 90));
+    const rug = new THREE.Mesh(new THREE.CircleGeometry(3.2, 40), M('#1f5fd6', 0.9));
+    rug.rotation.x = -Math.PI / 2;
+    rug.position.set(0, 0.02, 1.2);
+    rug.receiveShadow = true;
+    const rim = new THREE.Mesh(new THREE.RingGeometry(3.2, 3.45, 48), M('#f5c518', 0.6));
+    rim.rotation.x = -Math.PI / 2;
+    rim.position.set(0, 0.025, 1.2);
+    g.add(rug, rim);
+    const lampShade = new THREE.Mesh(new THREE.ConeGeometry(0.5, 0.4, 16, 1, true), new THREE.MeshBasicMaterial({ color: '#ffe08a', side: THREE.DoubleSide, toneMapped: false }));
+    lampShade.position.set(0, 5.6, 1);
+    const pl = new THREE.PointLight('#ffd9a0', 14, 14, 1.4);
+    pl.position.set(0, 5.2, 1);
+    g.add(lampShade, pl);
+    return { indoor: true, ground: '#c07a3e' };
+  },
+
+  /** A tunnel dug through a mountain of wrapped boxes: wooden frames, lanterns, a long view down the middle. */
+  tunnel(g, r) {
+    g.add(plankFloor('#9a6436', 8, 80, true));
+    for (let z = 10; z > -60; z -= 4) {
+      g.add(block(0.4, 4.2, 0.4, '#6b3f22', -3.4, 0, z, 0.03), block(0.4, 4.2, 0.4, '#6b3f22', 3.4, 0, z, 0.03), block(7.4, 0.45, 0.45, '#6b3f22', 0, 4.2, z, 0.03));
+      if (Math.abs(z % 8) < 1) {
+        const lan = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.4, 0.3), new THREE.MeshBasicMaterial({ color: '#ffd36b', toneMapped: false }));
+        lan.position.set(0, 3.8, z);
+        const pl = new THREE.PointLight('#ffc070', 7, 10, 1.6);
+        pl.position.set(0, 3.5, z);
+        g.add(lan, pl);
+      }
+    }
+    g.add(giftWall(r, 8, 5, 0, -60, 0)); // the far end
+    const left = giftWall(r, 72, 5, 0, 0, 90);
+    left.position.set(-3.7, 0, -25);
+    const right = giftWall(r, 72, 5, 0, 0, -90);
+    right.position.set(3.7, 0, -25);
+    const roof = block(8, 0.6, 80, '#8a5a36', 0, 4.6, -20, 0);
+    // round 2: the reference's tunnels are bright: a soft fill along the whole length
+    const fill = new THREE.PointLight('#fff0d8', 18, 30, 1.2);
+    fill.position.set(0, 3.8, 4);
+    g.add(fill);
+    g.add(left, right, roof);
+    return { indoor: true, ground: '#9a6436' };
+  },
+
   /** A beach: sand, sea, palms. */
   beach(g, r) {
     g.add(ground('#f3dc9b'));
@@ -485,14 +786,15 @@ export function buildSet(name: string, time: string, seed: string): SetInfo {
 /** Sky colours, light colours and fog per time of day. */
 export function lighting(time: string, indoor: boolean) {
   const T: Record<string, { top: string; bottom: string; sun: string; sunI: number; amb: string; ambI: number; fog: string }> = {
-    day: { top: '#3a9cff', bottom: '#bfe6ff', sun: '#fff6e0', sunI: 2.6, amb: '#cfe6ff', ambI: 1.25, fog: '#cfeaff' },
+    // round 1: the reference's deep saturated blue sky (#212095 at the top), bright snow-white light
+    day: { top: '#1d23a3', bottom: '#8ec0ff', sun: '#fff4e2', sunI: 2.8, amb: '#dbe8ff', ambI: 1.35, fog: '#a9cdfa' },
     sunset: { top: '#4a3d8f', bottom: '#ffb36b', sun: '#ffb070', sunI: 2.2, amb: '#ffd2b0', ambI: 1.0, fog: '#f5b58a' },
     dawn: { top: '#7aa7e0', bottom: '#ffd8c0', sun: '#ffe0c0', sunI: 2.0, amb: '#ffe8d8', ambI: 1.1, fog: '#f8dccc' },
     night: { top: '#050a24', bottom: '#1b2a5a', sun: '#9fb4ff', sunI: 0.7, amb: '#5a6fb0', ambI: 0.75, fog: '#121c40' },
     storm: { top: '#2b3038', bottom: '#59616d', sun: '#c0c8d8', sunI: 0.9, amb: '#8090a8', ambI: 0.9, fog: '#4a525e' },
   };
   const L = T[time] ?? T.day;
-  if (indoor) return { ...L, sunI: L.sunI * 0.8, ambI: Math.max(1.1, L.ambI + 0.2) };
+  if (indoor) return { ...L, sunI: L.sunI * 0.8, ambI: Math.max(1.4, L.ambI + 0.35) };
   return L;
 }
 
@@ -500,7 +802,8 @@ export function skyTexture(top: string, bottom: string) {
   return canvasTex(`sky|${top}|${bottom}`, 4, 256, (g, W, H) => {
     const gr = g.createLinearGradient(0, 0, 0, H);
     gr.addColorStop(0, top);
-    gr.addColorStop(0.75, bottom);
+    gr.addColorStop(0.45, '#' + col(top).lerp(col(bottom), 0.55).getHexString());
+    gr.addColorStop(0.8, bottom);
     gr.addColorStop(1, bottom);
     g.fillStyle = gr;
     g.fillRect(0, 0, W, H);

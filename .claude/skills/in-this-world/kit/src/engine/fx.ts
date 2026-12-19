@@ -132,6 +132,11 @@ export function makeFx(name: string, key: string): Fx | null {
         count: 300, geo: new THREE.BoxGeometry(0.1, 0.1, 0.1), colors: ['#ffffff'], life: 5, spawn: 5, loop: true,
         origin: (r) => V((r() - 0.5) * 30, 10, (r() - 0.5) * 24), vel: (r) => V((r() - 0.5) * 0.6, -2, 0), gravity: 0, spin: 2, emissive: true,
       });
+    case 'flakes':
+      return burst(key, {
+        count: 160, geo: new THREE.SphereGeometry(0.05, 6, 4), colors: ['#ffffff'], life: 7, spawn: 7, loop: true,
+        origin: (r) => V((r() - 0.5) * 24, 9, (r() - 0.5) * 20 + 2), vel: (r) => V((r() - 0.5) * 0.4, -1.3, 0), gravity: 0, emissive: true,
+      });
     case 'tears':
       return burst(key, {
         // round 2: few and small, or a close-up turns into a blue blob
