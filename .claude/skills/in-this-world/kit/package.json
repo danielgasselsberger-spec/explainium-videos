@@ -1,0 +1,23 @@
+{
+  "name": "in-this-world-kit",
+  "private": true,
+  "description": "In This World kit: blocky 3D 'In this world...' story Shorts drawn in three.js and rendered in Remotion, built from one film.json.",
+  "scripts": {
+    "studio": "remotion studio",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.530",
+    "@remotion/cli": "4.0.530",
+    "@remotion/renderer": "4.0.530",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "remotion": "4.0.530",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.0.0",
+    "@types/three": "0.187.0",
+    "typescript": "5.8.2"
+  }
+}
