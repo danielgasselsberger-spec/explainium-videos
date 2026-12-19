@@ -51,6 +51,7 @@ The full types are in `kit/src/types.ts`. `kit/films/sample/film.json` is a comp
 | hud | a bar at the top ("DAY 1", "LIES: 3") |
 | check | "yes" (green tick) or "no" (red cross), top right |
 | pause | seconds of silence after the line |
+| crowd | number of background extras walking or standing behind the action (8-14 outdoors, 3-6 in rooms) |
 
 Fractions (`@0.4`, `faceAt`, `doAt`, `appearAt`) are parts of the scene: 0 = start, 1 = end.
 
@@ -91,7 +92,7 @@ Fractions (`@0.4`, `faceAt`, `doAt`, `appearAt`) are parts of the scene: 0 = sta
 | cam | shot |
 |---|---|
 | wide | everyone in frame with lots of world, camera a little high, slow push in |
-| establish | high and far: the whole place (the opening shot) |
+| establish / aerial | outdoors: a drone view looking down over the whole town; indoors: high and far (the opening shot) |
 | push / pull | dolly in / out on the group |
 | orbit | swing around the group |
 | top | from above |
@@ -99,7 +100,7 @@ Fractions (`@0.4`, `faceAt`, `doAt`, `appearAt`) are parts of the scene: 0 = sta
 | hero:who | low angle, slowly circling |
 | close:who | head and chest |
 | face:who | face only (reactions, spoken lines) |
-| over:who | over another actor's shoulder, looking at who |
+| over:who | a front three-quarter two-shot: who near the middle, the other actor at the edge |
 | follow:who | tracks someone walking |
 | side | from the side |
 | dutch | tilted wide (something is wrong) |

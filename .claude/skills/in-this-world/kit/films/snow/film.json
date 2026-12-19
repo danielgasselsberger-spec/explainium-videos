@@ -73,7 +73,8 @@
           "face": "neutral",
           "turn": 180
         }
-      ]
+      ],
+      "crowd": 14
     },
     {
       "say": "The snow is so deep, we dig tunnels just to get to school.",
@@ -118,7 +119,8 @@
           "do": "shrug"
         }
       ],
-      "cam": "close:old"
+      "cam": "close:old",
+      "crowd": 10
     },
     {
       "say": "But the old people tell a story about it.",
@@ -140,7 +142,8 @@
           "look": "old"
         }
       ],
-      "cam": "over:old"
+      "cam": "over:old",
+      "crowd": 10
     },
     {
       "say": "Somewhere under all this snow is the very first snowflake.",
@@ -178,7 +181,8 @@
           "face": "shock"
         }
       ],
-      "cam": "wide"
+      "cam": "wide",
+      "crowd": 10
     },
     {
       "say": "My name is Max, and this is everything I own.",
@@ -314,7 +318,8 @@
           "face": "neutral"
         }
       ],
-      "cam": "low:max"
+      "cam": "low:max",
+      "crowd": 10
     },
     {
       "say": "So we dig and dig for days and days.",
@@ -487,7 +492,8 @@
       "cam": [
         "establish",
         "wide"
-      ]
+      ],
+      "crowd": 10
     },
     {
       "say": "The whole town runs outside, and everybody starts cheering.",
@@ -529,7 +535,8 @@
       "cam": [
         "wide",
         "close:max"
-      ]
+      ],
+      "crowd": 10
     },
     {
       "say": "Then my mom asks the one question nobody thought about.",
@@ -553,7 +560,8 @@
           "look": "mom"
         }
       ],
-      "cam": "over:mom"
+      "cam": "over:mom",
+      "crowd": 10
     },
     {
       "say": "Where is all this snow going to go?",
@@ -571,7 +579,8 @@
           "do": "talk"
         }
       ],
-      "cam": "face:mom"
+      "cam": "face:mom",
+      "crowd": 10
     },
     {
       "say": "The next morning, the whole town starts to melt.",
@@ -592,7 +601,8 @@
       "cam": [
         "establish",
         "close:max"
-      ]
+      ],
+      "crowd": 10
     },
     {
       "say": "And now, it rains every single day.",
@@ -619,7 +629,8 @@
       "cam": [
         "wide",
         "face:pixel"
-      ]
+      ],
+      "crowd": 10
     }
   ],
   "upload": {

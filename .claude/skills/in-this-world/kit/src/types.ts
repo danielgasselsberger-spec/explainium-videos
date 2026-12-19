@@ -76,7 +76,7 @@ export interface PropSpec {
 
 export type CamName =
   | 'wide' | 'push' | 'pull' | 'orbit' | 'top' | 'low' | 'close' | 'face' | 'over' | 'follow' | 'side' | 'dutch'
-  | 'pan' | 'crane' | 'hero';
+  | 'pan' | 'crane' | 'hero' | 'establish' | 'aerial';
 
 export interface SceneSpec {
   say: string; // the narration (or the line a character speaks)
@@ -94,7 +94,8 @@ export interface SceneSpec {
   hud?: string; // a text bar at the top ("DAY 1", "RULE: NO LYING")
   big?: string; // big centred text that pops in (the rule, a number, "BUT...")
   check?: 'yes' | 'no'; // a big green tick or red cross
-  pause?: number; // extra seconds of silence after the line (default 0.12)
+  pause?: number; // extra seconds of silence after the line (default 0.05)
+  crowd?: number; // background extras walking about behind the action (outdoor sets: 6-14 looks busy)
 }
 
 export interface CastMember extends Look {

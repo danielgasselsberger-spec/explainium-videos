@@ -38,12 +38,12 @@ export const Captions: React.FC<{ tl: Timeline; t: number }> = ({ tl, t }) => {
     const p = clamp((t - (w.s - 0.03)) / 0.17);
     const sc2 = p < 1 ? backOut(p) : 1; // 0 -> ~1.1 -> 1
     return (
-      <div style={{ position: 'absolute', left: 0, right: 0, top: height * 0.67, height: 0, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+      <div style={{ position: 'absolute', left: 0, right: 0, top: height * 0.7, height: 0, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
         <div
           style={{
             fontFamily: 'CapBold',
             fontWeight: 700,
-            fontSize: 92 * k,
+            fontSize: 102 * k,
             lineHeight: 1,
             color: '#E3F52C',
             WebkitTextStroke: `${9 * k}px #0b0b06`,

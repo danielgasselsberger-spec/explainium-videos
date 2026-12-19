@@ -6,7 +6,7 @@ import { Blocky, faceTex, makeBlocky, pose, setLabel } from './blocky';
 import { ACTOR_FX, Fx, makeFx } from './fx';
 import { makeProp } from './props';
 import { buildSet, lighting, skyTexture } from './sets';
-import { backOut, clamp, col, easeIn, easeInOut, easeOut, lerp, noise1, smooth } from './util';
+import { backOut, clamp, col, easeIn, easeInOut, easeOut, lerp, noise1, rng, smooth, strHash } from './util';
 
 export interface FxCall {
   name: string;
@@ -41,7 +41,7 @@ export function shotsFor(sc: TimedScene): Shot[] {
   const n = sc.t0 < 0.01 && d < 4.4 && given.length === 1 ? 1 : Math.max(given.length, Math.round(d / 2.1) || 1);
   const alts = main
     ? actorsOn.length > 1
-      ? ['wide', `close:${main}`, `over:${main}`, `face:${main}`, 'side']
+      ? ['wide', `close:${main}`, 'push', `face:${main}`, 'side']
       : [`close:${main}`, 'wide', `face:${main}`, `low:${main}`]
     : ['wide', 'push'];
   const cams: string[] = [...given];
@@ -90,6 +90,7 @@ interface Built {
   shots: Shot[];
   indoor: boolean;
   sun: THREE.DirectionalLight;
+  crowd: { b: Blocky; x0: number; z0: number; span: number; speed: number; ph: number; walk: boolean }[];
 }
 
 
@@ -137,7 +138,7 @@ export class Director {
     scene.add(set.group);
     const L = lighting(time, set.indoor);
     scene.background = set.indoor ? col('#f3e9d8') : skyTexture(L.top, L.bottom);
-    if (!set.indoor) scene.fog = new THREE.Fog(col(L.fog), 45, 160);
+    if (!set.indoor) scene.fog = new THREE.Fog(col(L.fog), 90, 280); // far enough for the aerial view over the town
     const hemi = new THREE.HemisphereLight(col(L.amb), col(set.ground), L.ambI);
     scene.add(hemi);
     const sun = new THREE.DirectionalLight(col(L.sun), L.sunI);
@@ -192,7 +193,21 @@ export class Director {
       scene.add(f.obj);
       fx.push({ call: { name: auto, at: 0 }, fx: f });
     }
-    const b: Built = { scene, actors, props, fx, shots: shotsFor(sc), indoor: set.indoor, sun };
+    // background extras: the reference's worlds are always busy
+    const crowd: Built['crowd'] = [];
+    const nCrowd = sc.crowd ?? 0;
+    const cr = rng(strHash(`${this.tl.id}|${i}|crowd`));
+    const snowy = sc.set.startsWith('snow');
+    for (let k = 0; k < nCrowd; k++) {
+      const cb = makeBlocky({ jacket: snowy || undefined, height: cr() < 0.25 ? 0.8 : 1 }, `crowd${i}_${k}`);
+      const side = k % 2 ? 1 : -1;
+      const x0 = set.indoor ? side * (3 + cr() * 4) : side * (3.5 + cr() * 12);
+      const z0 = set.indoor ? -1 - cr() * 2 : -3 - cr() * 12;
+      const walk = cr() < 0.6;
+      crowd.push({ b: cb, x0, z0, span: walk ? 2 + cr() * 4 : 0, speed: 0.25 + cr() * 0.25, ph: cr() * 6.28, walk });
+      scene.add(cb.root);
+    }
+    const b: Built = { scene, actors, props, fx, shots: shotsFor(sc), indoor: set.indoor, sun, crowd };
     this.cache.set(i, b);
     return b;
   }
@@ -213,6 +228,17 @@ export class Director {
     const d = Math.max(0.01, sc.t1 - sc.t0);
     const u = clamp(t - sc.t0, 0, d);
     const f = u / d;
+
+    // ---- background extras ----
+    for (const c of B.crowd) {
+      const ph = c.ph + t * c.speed;
+      const x = c.x0 + Math.sin(ph) * c.span;
+      const vx = Math.cos(ph) * c.span * c.speed;
+      c.b.root.position.set(x, 0, c.z0);
+      c.b.root.scale.setScalar(c.b.height);
+      c.b.root.rotation.y = c.walk ? (vx > 0 ? Math.PI / 2 : -Math.PI / 2) : Math.sin(c.ph * 3) * 0.6;
+      pose(c.b, c.walk ? 'walk' : 'idle', t + c.ph, c.walk ? Math.abs(vx) + 0.6 : 0);
+    }
 
     // ---- actors ----
     const pos = new Map<string, THREE.Vector3>();
@@ -462,7 +488,16 @@ export class Director {
         P.set(F.x, Math.max(9, Dw * 1.6), F.z + Dw * 0.5);
         Lk.set(F.x, 0, F.z);
         break;
+      case 'aerial':
       case 'establish':
+        if (!B.indoor) {
+          // both references open on a drone view over the whole town, the cast tiny, sinking slowly
+          // round 5: over the town looking down into it, so roofs fill the frame (not empty foreground)
+          around(F, 0.12 * side, 18, 42);
+          Lk.set(F.x, 0, F.z - 48);
+          push = 0.06;
+          break;
+        }
         // the place first: high and far, the cast small
         around(F, 0.15 * side, Math.max(18, Dw * 3), Math.max(6, maxH * 2.2));
         Lk.set(F.x, maxH * 0.8, F.z - 4);
@@ -485,16 +520,19 @@ export class Director {
         Lk.copy(head).setY(head.y - 0.75 * hk);
         break;
       case 'over': {
+        // round 5: a front three-quarter two-shot (the references never let a back fill the frame):
+        // the target near the middle, the other at the edge, seen from the target's side
         const others = vis.filter((a) => a.spec.who !== T);
         if (others.length) {
           const o = pos.get(others[0].spec.who)!;
-          const dir = o.clone().sub(tp).setY(0).normalize();
-          const perp = new THREE.Vector3(-dir.z, 0, dir.x);
-          const oa = B.actors.get(others[0].spec.who)!;
-          // round 2: wider and lower over the shoulder so the near actor only frames the edge
-          P.copy(o).addScaledVector(dir, 2.6).addScaledVector(perp, 1.3).setY(oa.b.headY * oa.b.root.scale.x * 0.72);
-        } else around(tp, yaw + 0.5, 3.2 * hk, head.y * 0.8);
-        Lk.copy(head).setY(head.y * 0.8);
+          const ctr = tp.clone().lerp(o, 0.3);
+          const ang = (o.x > tp.x ? -1 : 1) * 0.45;
+          around(ctr, ang, Math.max(5.5 * ts, tp.distanceTo(o) * 2.6), head.y * 0.9);
+          Lk.copy(ctr).setY(head.y * 0.78);
+        } else {
+          around(tp, yaw + 0.5, 3.2 * hk, head.y * 0.8);
+          Lk.copy(head).setY(head.y * 0.8);
+        }
         break;
       }
       case 'follow':

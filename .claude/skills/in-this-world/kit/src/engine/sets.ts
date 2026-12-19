@@ -318,6 +318,58 @@ function snowHouse(r: R, x: number, z: number, turn = 0, night = false) {
   return h;
 }
 
+/** A whole town in the distance for the aerial opening: hundreds of small houses as three instanced meshes
+ * (walls, roof, snow cap), in blocks with streets between, around an empty middle where the action is. */
+export function sprawl(r: R, opts: { snow?: boolean; walls?: string[]; roofs?: string[]; x?: number; z0?: number; z1?: number; night?: boolean } = {}) {
+  const walls = opts.walls ?? ['#5aa9e6', '#f28b82', '#ffd166', '#a5d6a7', '#ce93d8', '#ffab76', '#90caf9', '#fff1c1'];
+  const roofs = opts.roofs ?? ['#c62828', '#8d4b2a', '#2e5aa8', '#3c8d40'];
+  const X = opts.x ?? 110;
+  const z0 = opts.z0 ?? -14;
+  const z1 = opts.z1 ?? -170;
+  const spots: [number, number, number, number, number][] = []; // x, z, w, h, turn
+  for (let z = z0; z > z1; z -= 7) {
+    if (Math.abs(Math.round(z / 7)) % 4 === 0) continue; // a street every fourth row
+    for (let x = -X; x < X; x += 7) {
+      if (Math.abs(x) % 28 < 6) continue; // cross streets
+      if (Math.abs(x) < 26 && z > -34) continue; // keep the middle for the set's own houses
+      if (r() < 0.12) continue;
+      spots.push([x + (r() - 0.5) * 2, z + (r() - 0.5) * 2, 3.6 + r() * 2.2, 2.6 + r() * 2.4, (r() - 0.5) * 0.3]);
+    }
+  }
+  const n = spots.length;
+  const body = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ roughness: 0.7 }), n);
+  const roofG = new THREE.ConeGeometry(0.75, 1, 4, 1);
+  roofG.rotateY(Math.PI / 4);
+  const roof = new THREE.InstancedMesh(roofG, new THREE.MeshStandardMaterial({ roughness: 0.7 }), n);
+  const cap = new THREE.InstancedMesh(roofG, M('#f6f9ff', 0.9), opts.snow ? n : 0);
+  const glow = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: '#ffd27a', toneMapped: false }), opts.night ? n : 0);
+  const m = new THREE.Matrix4();
+  const q = new THREE.Quaternion();
+  const up = new THREE.Vector3(0, 1, 0);
+  spots.forEach(([x, z, w, h, t], k) => {
+    q.setFromAxisAngle(up, t);
+    m.compose(new THREE.Vector3(x, h / 2, z), q, new THREE.Vector3(w, h, w * 0.85));
+    body.setMatrixAt(k, m);
+    body.setColorAt(k, col(walls[Math.floor(r() * walls.length)]));
+    const rh = w * 0.55;
+    m.compose(new THREE.Vector3(x, h + rh / 2, z), q, new THREE.Vector3(w * 1.5, rh, w * 1.3));
+    roof.setMatrixAt(k, m);
+    roof.setColorAt(k, col(roofs[Math.floor(r() * roofs.length)]));
+    if (opts.snow) {
+      m.compose(new THREE.Vector3(x, h + rh * 0.62, z), q, new THREE.Vector3(w * 1.12, rh * 0.78, w * 0.98));
+      cap.setMatrixAt(k, m);
+    }
+    if (opts.night) {
+      m.compose(new THREE.Vector3(x, h * 0.5, z + (w * 0.85) / 2 + 0.02), q, new THREE.Vector3(w * 0.3, h * 0.28, 1));
+      glow.setMatrixAt(k, m);
+    }
+  });
+  for (const im of [body, roof, cap]) im.receiveShadow = true;
+  const g = new THREE.Group();
+  g.add(body, roof, cap, glow);
+  return g;
+}
+
 function fence(x0: number, x1: number, z: number) {
   const g = new THREE.Group();
   for (let x = x0; x <= x1; x += 0.5) g.add(block(0.14, 1.1, 0.1, '#ffffff', x, 0, z, 0.03));
@@ -681,10 +733,11 @@ const SETS: Record<string, Builder> = {
       g.add(st);
     }
     g.add(snowman(-4.5, 2.5));
-    const mtn = new THREE.Mesh(new THREE.ConeGeometry(45, 55, 9), M('#e9eef8', 0.95));
-    mtn.position.set(10, 26, -110);
-    const mtn2 = new THREE.Mesh(new THREE.ConeGeometry(35, 40, 8), M('#dfe6f3', 0.95));
-    mtn2.position.set(-45, 19, -100);
+    g.add(sprawl(r, { snow: true, night }));
+    const mtn = new THREE.Mesh(new THREE.ConeGeometry(80, 95, 9), M('#e9eef8', 0.95));
+    mtn.position.set(20, 46, -215);
+    const mtn2 = new THREE.Mesh(new THREE.ConeGeometry(65, 75, 8), M('#dfe6f3', 0.95));
+    mtn2.position.set(-90, 36, -200);
     g.add(mtn, mtn2);
     return { indoor: false, ground: '#eef1f8' };
   },

@@ -7,6 +7,16 @@ Max, and ...". Plain spoken sentences of about 6-14 words (average ~8), ~190 wor
 sentence, so a cut lands about every 2 s. The world comes first (2-4 scenes of how life works under the rule),
 then the hero, then the plan, the find, the win, and a twist that makes the win a new problem.
 
+### The world section (from both reference reels)
+
+After the hook, spend 15-25 s showing how ordinary people live under the rule, as a run of quick jokes: each
+one a neighbour or a group with a funny, specific consequence, in your own words (rule "your shadow does your
+chores": "Mrs. Lee's shadow cleans so hard her house has no paint left"; "the mayor's shadow quit last week").
+Number details sell it.
+Then the hero introduces himself ("My name is ..., and ...") with his own unlucky situation, then the plan.
+A rule people must never break ("never ... after midnight") is a strong engine for the second half.
+Music mood follows the story: dreamy for wonder, tense for a forbidden rule (`music` at film level).
+
 ## The shape (45-80 s, 14-26 scenes)
 
 | beat | time | what happens | example (rule: every lie makes you shrink) |

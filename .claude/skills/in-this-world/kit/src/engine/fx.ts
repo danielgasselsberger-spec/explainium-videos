@@ -163,6 +163,27 @@ export function makeFx(name: string, key: string): Fx | null {
       g.add(m);
       return { obj: g, update: (u, at) => { g.position.set(at.x, 0.05, at.z); const s = 1 + 0.12 * Math.sin(u * 6); g.scale.set(s, 1, s); } };
     }
+    case 'rocks':
+      // chunks thrown up from the ground over and over (digging, a wall breaking)
+      return burst(key, {
+        count: 48, geo: new THREE.DodecahedronGeometry(0.16), colors: ['#7a6a5a', '#5d5148', '#9a8a76', '#e9eef8'], life: 1.1, spawn: 1.1, loop: true,
+        origin: (r) => V(0.9 + (r() - 0.5) * 0.6, 0.2, 0.6 + (r() - 0.5) * 0.6), vel: (r) => V((r() - 0.3) * 4, 3.5 + r() * 3, (r() - 0.5) * 3), gravity: 11, spin: 9, size: [0.6, 1.8],
+      });
+    case 'bats':
+      return burst(key, {
+        count: 22, geo: new THREE.BoxGeometry(0.7, 0.05, 0.28), colors: ['#1d1726', '#2c2338'], life: 2.6, spawn: 2.6, loop: true,
+        origin: (r) => V(-12 + r() * 2, 3 + r() * 3, -4 + r() * 6), vel: (r) => V(8 + r() * 4, (r() - 0.5) * 1.5, (r() - 0.5) * 2), gravity: 0, spin: 14,
+      });
+    case 'dust':
+      return burst(key, {
+        count: 90, geo: new THREE.BoxGeometry(0.05, 0.05, 0.05), colors: ['#d9c7a8', '#bfae92'], life: 2.2, spawn: 2.2, loop: true,
+        origin: (r) => V((r() - 0.5) * 10, 5.5 + r(), (r() - 0.5) * 8), vel: (r) => V((r() - 0.5) * 0.3, -2 - r(), 0), gravity: 0, spin: 3,
+      });
+    case 'gifts':
+      return burst(key, {
+        count: 40, geo: new THREE.BoxGeometry(0.55, 0.45, 0.55), colors: ['#e53935', '#1e88e5', '#43a047', '#fdd835', '#8e24aa', '#fb8c00'], life: 2.4, spawn: 1.6,
+        origin: (r) => V((r() - 0.5) * 7, 8 + r() * 3, (r() - 0.5) * 4), vel: (r) => V((r() - 0.5) * 1.5, -1 - r() * 2, (r() - 0.5)), gravity: 7, spin: 6,
+      });
     default:
       return null;
   }

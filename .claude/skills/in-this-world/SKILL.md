@@ -49,7 +49,9 @@ who speak), and `scenes`, each with `say` (the line), `set`, `actors`, `cam`, an
 `music`, `big`, `hud`, `check`. `films/sample/film.json` is a full worked example: copy its shape.
 
 Directing rules (they make it look like a real Short, not a slideshow):
-- The first scene is one long `establish` shot of the world (3-4 s, no cut), the rule said plainly.
+- The first scene is one long `establish` shot (3-5 s, no cut): outdoors a drone view looking down over the
+  whole town, the rule said plainly. Both reference reels open this way.
+- Outdoor scenes get `crowd: 8-14` (extras walking about behind the action): the worlds always look busy.
 - A new shot about every 2 s (the director splits scenes and puts cuts on word starts). Alternate wide and
   close; wides show lots of world, characters about 35-45 % of the frame height.
 - Fill the world: shelves packed with things, walls of gifts, snow, crowds. Empty sets look cheap.
