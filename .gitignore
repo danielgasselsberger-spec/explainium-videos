@@ -1,2 +1,4 @@
 teardowns/*/work/
 teardowns/*/ours*/
+teardowns/*/old_partial/
+teardowns/*/ours*.log
