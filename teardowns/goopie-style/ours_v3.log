@@ -1,0 +1,15 @@
+[   0.1s] pass 1: every frame at 160 px (cuts, motion)
+[   6.3s] cuts and transitions
+[  13.7s] 720x1280 30.0fps 62.4s, 1870 frames read
+[  13.7s] camera moves (ECC every 3 frames)
+[  17.0s] frames at 4 fps, 540x960
+[  22.7s] colour and palette
+[  23.7s] faces (YuNet)
+[  24.7s] transcribe (faster-whisper medium, CPU int8)
+[  97.9s] separating voice from music (Demucs htdemucs)
+[ 197.9s] boards and charts
+[ 200.6s] done with 2 warnings
+  ! faces: no YuNet model (HTTP Error 403: Forbidden)
+  ! grab: wanted 101 frames, got 0 (Unrecognized option '/filter:v'.
+Error splitting the argument list: Option not found
+)
